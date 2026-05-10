@@ -9,15 +9,12 @@ import { Label } from "@/components/ui/label";
 function getDefaultRoute(user: AuthUser, agencies: AgencyMembership[], accounts: AccountMembership[]): string {
   if (user.systemRole === "superadmin") return "/admin/agencies";
 
-  // Agency-level access
   if (agencies.length === 1) return `/agency/${agencies[0].agencyId}/dashboard`;
   if (agencies.length > 1) return "/products/crm";
 
-  // Account-level only (no agency memberships)
   if (accounts.length === 1) return `/accounts/${accounts[0].accountId}`;
   if (accounts.length > 1) return "/select-account";
 
-  // No memberships yet
   return "/products";
 }
 
@@ -52,7 +49,6 @@ export function LoginPage() {
   return (
     <div className="min-h-screen bg-background flex items-center justify-center p-4">
       <div className="w-full max-w-sm space-y-8">
-        {/* Logo / branding */}
         <div className="flex flex-col items-center gap-3">
           <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary">
             <Shield className="h-6 w-6 text-primary-foreground" />
@@ -63,7 +59,6 @@ export function LoginPage() {
           </div>
         </div>
 
-        {/* Form */}
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="email">Email</Label>

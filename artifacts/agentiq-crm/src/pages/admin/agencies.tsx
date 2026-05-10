@@ -118,7 +118,15 @@ export function AdminAgencies() {
         )}
       </div>
 
-      {/* Search + count */}
+      <div className="flex items-center gap-2">
+        <Button variant="outline" size="sm" onClick={() => navigate("/products/crm")} className="gap-1.5">
+          <ExternalLink className="h-3.5 w-3.5" /> Open CRM
+        </Button>
+        <Button variant="outline" size="sm" onClick={() => navigate("/admin/manage-products")} className="gap-1.5">
+          <Building2 className="h-3.5 w-3.5" /> Products
+        </Button>
+      </div>
+
       {agencies.length > 0 && (
         <div className="flex items-center gap-3">
           <div className="relative flex-1 max-w-sm">
@@ -160,7 +168,6 @@ export function AdminAgencies() {
           <Card key={a.id} className="border-gray-200 shadow-sm hover:shadow-md transition-all group">
             <CardContent className="p-0">
               <div className="flex items-stretch">
-                {/* Main clickable area — opens agency workspace */}
                 <button
                   className="flex-1 flex items-center gap-4 p-4 text-left hover:bg-indigo-50/40 transition-colors rounded-l-lg"
                   onClick={() => navigate(`/admin/manage-agencies/${a.id}`)}
@@ -183,7 +190,6 @@ export function AdminAgencies() {
                   </div>
                 </button>
 
-                {/* Action buttons — superadmin only */}
                 {isSuperAdmin && (
                   <div className="flex items-center gap-1 pr-3 border-l border-gray-100 pl-3">
                     <Button
