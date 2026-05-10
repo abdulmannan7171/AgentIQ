@@ -269,7 +269,7 @@ function ScheduleNowDialog({ open, onClose, onSave, connections, editPost, accou
   const [uploading, setUploading] = useState(false);
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
   const [showHashtagPicker, setShowHashtagPicker] = useState(false);
-  const [hashtagGroups, setHashtagGroups] = useState<{ id: number; name: string; hashtags: string[] }[]>([]);
+  const [hashtagGroups, setHashtagGroups] = useState<{ id: number; name: string; hashtags: string[]; color?: string; platforms?: string[]; usageCount?: number; isDefault?: boolean }[]>([]);
   const [hashtagNewName, setHashtagNewName] = useState("");
   const [hashtagNewTags, setHashtagNewTags] = useState("");
   const [hashtagCreating, setHashtagCreating] = useState(false);
@@ -285,6 +285,17 @@ function ScheduleNowDialog({ open, onClose, onSave, connections, editPost, accou
   const [showRecurringDialog, setShowRecurringDialog] = useState(false);
   const [recurringConfig, setRecurringConfig] = useState({ frequency: "weekly", days: ["monday"], time: "09:00", endDate: "", dayOfMonth: 1, yearlyMonth: 1 });
   const [saving, setSaving] = useState(false);
+  const [showAiPanel, setShowAiPanel] = useState(false);
+  const [aiTab, setAiTab] = useState<"generate" | "rewrite" | "ideas">("generate");
+  const [aiTopic, setAiTopic] = useState("");
+  const [aiTone, setAiTone] = useState("professional");
+  const [aiIncludeEmojis, setAiIncludeEmojis] = useState(true);
+  const [aiIncludeHashtags, setAiIncludeHashtags] = useState(true);
+  const [aiIncludeCta, setAiIncludeCta] = useState(true);
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiSuggestions, setAiSuggestions] = useState<any[]>([]);
+  const [aiGenerated, setAiGenerated] = useState<{ caption: string; hashtags: string[] } | null>(null);
+  const [aiRewriteTone, setAiRewriteTone] = useState("shorter");
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const imageInputRef = useRef<HTMLInputElement>(null);
   const videoInputRef = useRef<HTMLInputElement>(null);
@@ -416,7 +427,7 @@ function ScheduleNowDialog({ open, onClose, onSave, connections, editPost, accou
     setHashtagGroups(prev => prev.filter(g => g.id !== id));
   };
 
-  const applyHashtagGroup = (group: { hashtags: string[] }) => {
+  const applyHashtagGroup = (group: { id: number; hashtags: string[] }) => {
     const text = " " + group.hashtags.join(" ");
     if (customizeEach && activePlatformTab) {
       setPlatformContents(prev => ({ ...prev, [activePlatformTab]: (prev[activePlatformTab] || "") + text }));
@@ -424,6 +435,60 @@ function ScheduleNowDialog({ open, onClose, onSave, connections, editPost, accou
       insertAtCursor(text);
     }
     setShowHashtagPicker(false);
+    fetch(`/api/accounts/${accountId}/hashtag-groups/${group.id}/use`, { method: "POST" })
+      .then(r => r.json())
+      .then(updated => setHashtagGroups(prev => prev.map(g => g.id === group.id ? { ...g, usageCount: updated.usageCount } : g)))
+      .catch(() => {});
+  };
+
+  const fetchAiSuggestions = async () => {
+    setAiLoading(true);
+    try {
+      const res = await fetch(`/api/accounts/${accountId}/social/ai/suggestions`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ platforms: selectedPlatforms, count: 6 }),
+      });
+      const data = await res.json();
+      setAiSuggestions(data.suggestions ?? []);
+    } catch { setAiSuggestions([]); } finally { setAiLoading(false); }
+  };
+
+  const handleAiGenerate = async () => {
+    if (!aiTopic.trim()) return;
+    setAiLoading(true);
+    setAiGenerated(null);
+    try {
+      const platform = selectedPlatforms[0] ?? "instagram";
+      const res = await fetch(`/api/accounts/${accountId}/social/ai/generate-caption`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ topic: aiTopic, platform, tone: aiTone, includeEmojis: aiIncludeEmojis, includeHashtags: aiIncludeHashtags, includeCallToAction: aiIncludeCta }),
+      });
+      const data = await res.json();
+      setAiGenerated(data);
+    } catch { } finally { setAiLoading(false); }
+  };
+
+  const handleAiRewrite = async () => {
+    if (!activeContent.trim()) return;
+    setAiLoading(true);
+    try {
+      const platform = selectedPlatforms[0] ?? "instagram";
+      const res = await fetch(`/api/accounts/${accountId}/social/ai/rewrite`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ originalCaption: activeContent, tone: aiRewriteTone, platform }),
+      });
+      const data = await res.json();
+      if (data.caption) setActiveContent(data.caption);
+      setShowAiPanel(false);
+    } catch { } finally { setAiLoading(false); }
+  };
+
+  const applyAiCaption = (caption: string, hashtags: string[] = []) => {
+    const full = caption + (hashtags.length > 0 ? "\n\n" + hashtags.join(" ") : "");
+    setActiveContent(full);
+    setShowAiPanel(false);
+    setAiGenerated(null);
+    setAiTopic("");
   };
 
   const doSave = async (action: string) => {
@@ -612,7 +677,8 @@ function ScheduleNowDialog({ open, onClose, onSave, connections, editPost, accou
                 {/* Toolbar */}
                 <div className="flex items-center gap-1 px-3 py-2 border-t bg-gray-50/60">
                   <div className="flex items-center gap-0.5 border-r pr-2 mr-1">
-                    <button className="w-7 h-7 flex items-center justify-center rounded hover:bg-white hover:shadow-sm text-blue-600 transition-colors bg-blue-50" title="AI Assist">
+                    <button onClick={() => { setShowAiPanel(!showAiPanel); if (!showAiPanel && aiTab === "ideas" && aiSuggestions.length === 0) fetchAiSuggestions(); }}
+                      className={`w-7 h-7 flex items-center justify-center rounded hover:bg-white hover:shadow-sm transition-colors ${showAiPanel ? "bg-violet-100 text-violet-700 shadow-sm" : "bg-blue-50 text-blue-600 hover:shadow-sm"}`} title="AI Assist">
                       <Sparkles className="w-3.5 h-3.5" />
                     </button>
                   </div>
@@ -634,12 +700,17 @@ function ScheduleNowDialog({ open, onClose, onSave, connections, editPost, accou
                           {hashtagGroups.length === 0 ? (
                             <div className="text-xs text-gray-400 text-center py-2">No groups yet. Create one below.</div>
                           ) : (
-                            <div className="flex flex-col gap-1.5 max-h-40 overflow-y-auto">
-                              {hashtagGroups.map(g => (
-                                <div key={g.id} className="flex items-center gap-2 group">
+                            <div className="flex flex-col gap-1.5 max-h-48 overflow-y-auto">
+                              {[...hashtagGroups].sort((a, b) => (b.usageCount ?? 0) - (a.usageCount ?? 0)).map(g => (
+                                <div key={g.id} className="flex items-center gap-2 group rounded-lg hover:bg-gray-50 px-1 py-0.5 transition-colors">
+                                  <div className="w-3 h-3 rounded-full shrink-0 border border-black/10" style={{ backgroundColor: g.color ?? "#6366f1" }} />
                                   <div className="flex-1 min-w-0">
-                                    <div className="text-xs font-medium text-gray-800 truncate">{g.name}</div>
-                                    <div className="text-[10px] text-gray-400 truncate">{g.hashtags.slice(0, 5).join(" ")}{g.hashtags.length > 5 ? " +" + (g.hashtags.length - 5) : ""}</div>
+                                    <div className="flex items-center gap-1.5">
+                                      <span className="text-xs font-medium text-gray-800 truncate">{g.name}</span>
+                                      {(g.usageCount ?? 0) > 0 && <span className="text-[9px] text-gray-400 shrink-0">{g.usageCount}×</span>}
+                                      {g.isDefault && <span className="text-[9px] bg-blue-50 text-blue-600 px-1 rounded shrink-0">default</span>}
+                                    </div>
+                                    <div className="text-[10px] text-gray-400 truncate">{g.hashtags.slice(0, 4).join(" ")}{g.hashtags.length > 4 ? ` +${g.hashtags.length - 4}` : ""}</div>
                                   </div>
                                   <button onClick={() => applyHashtagGroup(g)}
                                     className="text-[10px] px-2 py-1 rounded bg-blue-50 text-blue-700 hover:bg-blue-100 font-medium shrink-0">Apply</button>
@@ -671,6 +742,148 @@ function ScheduleNowDialog({ open, onClose, onSave, connections, editPost, accou
                   </div>
                 </div>
               </div>
+
+              {/* AI Assist Panel */}
+              {showAiPanel && (
+                <div className="border rounded-xl overflow-hidden bg-gradient-to-b from-violet-50 to-white">
+                  {/* AI panel header */}
+                  <div className="flex items-center gap-2 px-3 py-2 bg-violet-100/60 border-b">
+                    <Sparkles className="w-3.5 h-3.5 text-violet-600" />
+                    <span className="text-xs font-semibold text-violet-800">AI Post Assistant</span>
+                    <div className="flex gap-1 ml-2">
+                      {(["generate", "rewrite", "ideas"] as const).map(tab => (
+                        <button key={tab} onClick={() => { setAiTab(tab); if (tab === "ideas" && aiSuggestions.length === 0) fetchAiSuggestions(); }}
+                          className={`px-2.5 py-0.5 rounded-full text-[10px] font-medium capitalize transition-colors ${aiTab === tab ? "bg-violet-600 text-white" : "bg-white text-violet-700 hover:bg-violet-200"}`}>
+                          {tab === "generate" ? "✨ Generate" : tab === "rewrite" ? "✏️ Rewrite" : "💡 Ideas"}
+                        </button>
+                      ))}
+                    </div>
+                    <button onClick={() => setShowAiPanel(false)} className="ml-auto w-5 h-5 flex items-center justify-center rounded hover:bg-violet-200 text-violet-600 transition-colors">
+                      <X className="w-3 h-3" />
+                    </button>
+                  </div>
+
+                  {/* Generate tab */}
+                  {aiTab === "generate" && (
+                    <div className="p-3 space-y-3">
+                      <div>
+                        <label className="text-[10px] font-semibold text-gray-500 uppercase tracking-wide">What's this post about?</label>
+                        <input value={aiTopic} onChange={e => setAiTopic(e.target.value)} onKeyDown={e => e.key === "Enter" && handleAiGenerate()}
+                          placeholder="e.g. AC maintenance tips for summer, New listing in Houston..."
+                          className="w-full mt-1 text-xs border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-violet-300 focus:border-violet-400" />
+                      </div>
+                      <div className="flex flex-wrap gap-3">
+                        <div className="flex-1 min-w-36">
+                          <label className="text-[10px] font-semibold text-gray-500 uppercase tracking-wide">Tone</label>
+                          <select value={aiTone} onChange={e => setAiTone(e.target.value)}
+                            className="w-full mt-1 text-xs border rounded-lg px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-violet-300 bg-white">
+                            {["professional", "casual", "funny", "inspirational", "urgent"].map(t => (
+                              <option key={t} value={t} className="capitalize">{t.charAt(0).toUpperCase() + t.slice(1)}</option>
+                            ))}
+                          </select>
+                        </div>
+                        <div className="flex flex-col gap-1 mt-1">
+                          {[["Emojis", aiIncludeEmojis, setAiIncludeEmojis], ["Hashtags", aiIncludeHashtags, setAiIncludeHashtags], ["Call-to-action", aiIncludeCta, setAiIncludeCta]].map(([label, val, setter]: any) => (
+                            <label key={label as string} className="flex items-center gap-1.5 cursor-pointer">
+                              <input type="checkbox" checked={val as boolean} onChange={e => setter(e.target.checked)} className="accent-violet-600 w-3 h-3" />
+                              <span className="text-[10px] text-gray-600">{label as string}</span>
+                            </label>
+                          ))}
+                        </div>
+                      </div>
+                      {aiGenerated ? (
+                        <div className="space-y-2">
+                          <div className="p-3 bg-white border rounded-lg text-xs text-gray-800 whitespace-pre-wrap leading-relaxed max-h-40 overflow-y-auto">{aiGenerated.caption}</div>
+                          {aiGenerated.hashtags.length > 0 && (
+                            <div className="flex flex-wrap gap-1">{aiGenerated.hashtags.map(h => (
+                              <span key={h} className="text-[10px] px-2 py-0.5 bg-violet-50 text-violet-700 rounded-full border border-violet-200">{h}</span>
+                            ))}</div>
+                          )}
+                          <div className="flex gap-2">
+                            <button onClick={() => applyAiCaption(aiGenerated.caption, aiGenerated.hashtags)}
+                              className="flex-1 text-xs px-3 py-1.5 rounded-lg bg-violet-600 text-white hover:bg-violet-700 font-medium">
+                              Use This Caption
+                            </button>
+                            <button onClick={handleAiGenerate} disabled={aiLoading}
+                              className="text-xs px-3 py-1.5 rounded-lg border border-violet-300 text-violet-700 hover:bg-violet-50 font-medium disabled:opacity-50">
+                              {aiLoading ? "…" : "Regenerate"}
+                            </button>
+                          </div>
+                        </div>
+                      ) : (
+                        <button onClick={handleAiGenerate} disabled={aiLoading || !aiTopic.trim()}
+                          className="w-full text-xs px-3 py-2 rounded-lg bg-violet-600 text-white hover:bg-violet-700 font-medium disabled:opacity-50 flex items-center justify-center gap-1.5">
+                          {aiLoading ? <><Loader2 className="w-3 h-3 animate-spin" /> Generating…</> : <><Sparkles className="w-3 h-3" /> Generate Caption</>}
+                        </button>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Rewrite tab */}
+                  {aiTab === "rewrite" && (
+                    <div className="p-3 space-y-3">
+                      <div>
+                        <label className="text-[10px] font-semibold text-gray-500 uppercase tracking-wide">Rewrite mode</label>
+                        <div className="flex flex-wrap gap-1.5 mt-2">
+                          {[["shorter", "Make Shorter"], ["longer", "Make Longer"], ["professional", "More Professional"], ["casual", "More Casual"], ["funny", "Add Humor"], ["inspirational", "Inspire"], ["urgent", "Add Urgency"], ["add-hooks", "Stronger Hook"], ["add-emojis", "Add Emojis"]].map(([val, label]) => (
+                            <button key={val} onClick={() => setAiRewriteTone(val)}
+                              className={`text-[10px] px-2.5 py-1 rounded-full border font-medium transition-colors ${aiRewriteTone === val ? "bg-violet-600 text-white border-violet-600" : "bg-white text-gray-700 border-gray-200 hover:border-violet-300 hover:text-violet-700"}`}>
+                              {label}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                      {!activeContent.trim() && (
+                        <p className="text-[10px] text-amber-600 bg-amber-50 px-2 py-1.5 rounded-lg border border-amber-200">Write some content in the editor first, then rewrite it here.</p>
+                      )}
+                      <button onClick={handleAiRewrite} disabled={aiLoading || !activeContent.trim()}
+                        className="w-full text-xs px-3 py-2 rounded-lg bg-violet-600 text-white hover:bg-violet-700 font-medium disabled:opacity-50 flex items-center justify-center gap-1.5">
+                        {aiLoading ? <><Loader2 className="w-3 h-3 animate-spin" /> Rewriting…</> : <><Sparkles className="w-3 h-3" /> Rewrite Caption</>}
+                      </button>
+                    </div>
+                  )}
+
+                  {/* Ideas tab */}
+                  {aiTab === "ideas" && (
+                    <div className="p-3 space-y-2 max-h-80 overflow-y-auto">
+                      {aiLoading ? (
+                        <div className="flex items-center justify-center py-8 gap-2 text-xs text-violet-600">
+                          <Loader2 className="w-4 h-4 animate-spin" /> Generating ideas…
+                        </div>
+                      ) : aiSuggestions.length === 0 ? (
+                        <div className="text-center py-6">
+                          <Sparkles className="w-8 h-8 mx-auto mb-2 text-violet-300" />
+                          <p className="text-xs text-gray-500">No ideas loaded yet.</p>
+                          <button onClick={fetchAiSuggestions} className="mt-2 text-xs text-violet-600 hover:underline font-medium">Fetch ideas for my niche</button>
+                        </div>
+                      ) : aiSuggestions.map((s: any, i: number) => (
+                        <div key={i} className="p-2.5 bg-white border rounded-lg hover:border-violet-300 transition-colors group">
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center gap-1.5 mb-1">
+                                <span className="text-[10px] font-semibold text-violet-700 bg-violet-50 px-1.5 py-0.5 rounded">{s.category}</span>
+                                <span className="text-[10px] text-gray-400">{s.tone}</span>
+                              </div>
+                              <div className="text-xs font-medium text-gray-900 mb-0.5">{s.title}</div>
+                              <div className="text-[10px] text-gray-500 line-clamp-2 leading-relaxed">{s.caption?.slice(0, 100)}…</div>
+                            </div>
+                            <button onClick={() => applyAiCaption(s.caption, s.hashtags)}
+                              className="shrink-0 text-[10px] px-2 py-1 rounded bg-violet-50 text-violet-700 hover:bg-violet-600 hover:text-white font-medium transition-colors opacity-0 group-hover:opacity-100">
+                              Use
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                      {aiSuggestions.length > 0 && (
+                        <button onClick={fetchAiSuggestions} disabled={aiLoading}
+                          className="w-full text-[10px] text-violet-600 hover:text-violet-800 py-1 font-medium">
+                          {aiLoading ? "Loading…" : "↻ Refresh ideas"}
+                        </button>
+                      )}
+                    </div>
+                  )}
+                </div>
+              )}
 
               {/* Follow up comment */}
               <div>
