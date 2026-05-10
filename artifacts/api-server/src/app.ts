@@ -15,7 +15,12 @@ app.set("trust proxy", 1);
 // ── CORS ──────────────────────────────────────────────────────────────────────
 const allowedOrigins = process.env["CORS_ORIGINS"]
   ? process.env["CORS_ORIGINS"].split(",").map((o) => o.trim())
-  : ["http://localhost:5173", "http://localhost:5174"];
+  : [
+      "http://localhost:5173",
+      "http://localhost:5174",
+      "http://localhost:5000",
+      "https://localhost:5000",
+    ];
 
 app.use(
   cors({
@@ -23,6 +28,7 @@ app.use(
       // Allow requests with no origin (curl, server-to-server, same-origin Vite proxy)
       if (!origin) return callback(null, true);
       if (allowedOrigins.includes(origin)) return callback(null, true);
+      if (/^https:\/\/.*\.pike\.replit\.dev$/.test(origin)) return callback(null, true);
       return callback(new Error(`CORS: origin ${origin} not allowed`), false);
     },
     credentials: true,
