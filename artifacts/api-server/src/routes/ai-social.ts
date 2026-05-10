@@ -1,7 +1,7 @@
 import { Router, type IRouter } from "express";
 import { db, accountsTable } from "@workspace/db";
 import { eq } from "drizzle-orm";
-import { getPostSuggestions, generateCaption, rewriteCaption, suggestHashtags } from "../services/ai-social";
+import { getPostSuggestions, generateCaption, rewriteCaption, suggestHashtags, getSeasonalContext } from "../services/ai-social";
 
 const router: IRouter = Router();
 
@@ -10,22 +10,57 @@ async function getAccount(accountId: number) {
   return acc;
 }
 
-// POST /accounts/:accountId/social/ai/suggestions
-// Returns AI-generated post ideas based on niche/industry
-router.post("/accounts/:accountId/social/ai/suggestions", async (req, res): Promise<void> => {
+// GET /accounts/:accountId/social/suggestions
+// Primary planner-level suggestions endpoint — month-aware, seasonal, cached per account+month
+router.get("/accounts/:accountId/social/suggestions", async (req, res): Promise<void> => {
   const accountId = parseInt(req.params.accountId);
   if (isNaN(accountId)) { res.status(400).json({ error: "Invalid accountId" }); return; }
-  const { platforms = [], count = 6 } = req.body;
+
+  const monthParam = req.query.month !== undefined ? parseInt(req.query.month as string) : undefined;
+  const platformsParam = req.query.platforms ? (req.query.platforms as string).split(",") : [];
+  const count = Math.min(parseInt((req.query.count as string) ?? "6"), 12);
+  const monthIndex = (monthParam !== undefined && !isNaN(monthParam)) ? Math.max(0, Math.min(11, monthParam)) : new Date().getMonth();
 
   const account = await getAccount(accountId);
   const niche = account?.niche ?? "";
+  const businessName = account?.name ?? "";
+  const city = account?.city ?? "";
 
-  const suggestions = getPostSuggestions(niche, platforms, Math.min(count, 12));
+  const cacheKey = `${accountId}:${monthIndex}`;
+  const suggestions = getPostSuggestions(niche, platformsParam, count, monthIndex, cacheKey);
+  const { month: monthName, topics: seasonalTopics } = getSeasonalContext(niche, monthIndex);
+
+  res.json({
+    suggestions,
+    meta: {
+      niche,
+      businessName,
+      city,
+      monthIndex,
+      monthName,
+      seasonalTopics,
+      count: suggestions.length,
+    },
+  });
+});
+
+// POST /accounts/:accountId/social/ai/suggestions
+// (kept for backward compatibility with composer Ideas tab)
+router.post("/accounts/:accountId/social/ai/suggestions", async (req, res): Promise<void> => {
+  const accountId = parseInt(req.params.accountId);
+  if (isNaN(accountId)) { res.status(400).json({ error: "Invalid accountId" }); return; }
+  const { platforms = [], count = 6, month } = req.body;
+
+  const account = await getAccount(accountId);
+  const niche = account?.niche ?? "";
+  const monthIndex = (month !== undefined && !isNaN(parseInt(month))) ? parseInt(month) : new Date().getMonth();
+
+  const suggestions = getPostSuggestions(niche, platforms, Math.min(count, 12), monthIndex);
   res.json({ suggestions, niche, platforms });
 });
 
 // POST /accounts/:accountId/social/ai/generate-caption
-// Generates a caption from a topic/idea
+// Generates a caption using account business profile (name, city, niche)
 router.post("/accounts/:accountId/social/ai/generate-caption", async (req, res): Promise<void> => {
   const accountId = parseInt(req.params.accountId);
   if (isNaN(accountId)) { res.status(400).json({ error: "Invalid accountId" }); return; }
@@ -42,8 +77,10 @@ router.post("/accounts/:accountId/social/ai/generate-caption", async (req, res):
 
   const account = await getAccount(accountId);
   const niche = account?.niche ?? "";
+  const businessName = account?.name ?? "";
+  const city = account?.city ?? "";
 
-  const result = generateCaption({ topic, niche, platform, tone, includeEmojis, includeHashtags, includeCallToAction });
+  const result = generateCaption({ topic, niche, platform, tone, includeEmojis, includeHashtags, includeCallToAction, businessName, city });
   res.json(result);
 });
 

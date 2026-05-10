@@ -17,7 +17,8 @@ import {
   Upload, Rss, Loader2, Share2, Repeat2, Infinity as InfinityIcon,
   CheckCircle2, ChevronDown, Bold, Italic, Smile, Hash, AtSign,
   Link2, Video, Sparkles, ThumbsUp, MessageCircle, ArrowRight,
-  FileText, Globe, Check, AlertCircle,
+  FileText, Globe, Check, AlertCircle, RefreshCw, Palette, Settings2,
+  BookMarked,
 } from "lucide-react";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
@@ -256,9 +257,10 @@ function PostPreview({ content, mediaUrls, platforms, pageName }: {
 }
 
 // ─── ScheduleNowDialog — GHL-style split-pane composer ────────────────────────
-function ScheduleNowDialog({ open, onClose, onSave, connections, editPost, accountId }: {
+function ScheduleNowDialog({ open, onClose, onSave, connections, editPost, accountId, suggestionDraft }: {
   open: boolean; onClose: () => void; onSave: (data: any) => void;
   connections: SocialConnection[]; editPost?: SocialPost | null; accountId: number;
+  suggestionDraft?: { caption: string; hashtags: string[]; platforms: string[] } | null;
 }) {
   const [selectedPlatforms, setSelectedPlatforms] = useState<string[]>([]);
   const [customizeEach, setCustomizeEach] = useState(false);
@@ -317,15 +319,27 @@ function ScheduleNowDialog({ open, onClose, onSave, connections, editPost, accou
         setScheduleTime(d.toISOString().slice(11, 16));
       }
     } else {
-      setSelectedPlatforms(connectedPlatforms.map(c => c.platform));
-      setContent(""); setMediaUrls([]); setScheduleDate(""); setScheduleTime("10:00");
+      const connectedPlatformIds = connectedPlatforms.map(c => c.platform);
+      if (suggestionDraft) {
+        // Pre-fill from AI suggestion
+        const filteredPlatforms = suggestionDraft.platforms.filter(p => connectedPlatformIds.includes(p));
+        setSelectedPlatforms(filteredPlatforms.length > 0 ? filteredPlatforms : connectedPlatformIds);
+        const fullCaption = suggestionDraft.hashtags.length > 0
+          ? `${suggestionDraft.caption}\n\n${suggestionDraft.hashtags.join(" ")}`
+          : suggestionDraft.caption;
+        setContent(fullCaption);
+      } else {
+        setSelectedPlatforms(connectedPlatformIds);
+        setContent("");
+      }
+      setMediaUrls([]); setScheduleDate(""); setScheduleTime("10:00");
       setShowEmojiPicker(false); setCustomizeEach(false);
       setFollowUpComment(""); setShowFollowUp(false); setShowAdvanced(false);
       setShowRecurringDialog(false); setShowSchedulePicker(false);
       setPlatformContents({}); setActivePlatformTab("");
       setShowHashtagPicker(false); setHashtagNewName(""); setHashtagNewTags("");
     }
-  }, [open, editPost]);
+  }, [open, editPost, suggestionDraft]);
 
   const minCharLimit = selectedPlatforms.length > 0
     ? Math.min(...selectedPlatforms.map(p => PLATFORM_MAP[p]?.charLimit || 99999))
@@ -701,7 +715,17 @@ function ScheduleNowDialog({ open, onClose, onSave, connections, editPost, accou
                             <div className="text-xs text-gray-400 text-center py-2">No groups yet. Create one below.</div>
                           ) : (
                             <div className="flex flex-col gap-1.5 max-h-48 overflow-y-auto">
-                              {[...hashtagGroups].sort((a, b) => (b.usageCount ?? 0) - (a.usageCount ?? 0)).map(g => (
+                              {(() => {
+                                const platformMatched = selectedPlatforms.length > 0
+                                  ? hashtagGroups.filter(g => !g.platforms?.length || g.platforms.some(p => selectedPlatforms.includes(p)))
+                                  : hashtagGroups;
+                                const sorted = [...platformMatched].sort((a, b) => {
+                                  if (a.isDefault && !b.isDefault) return -1;
+                                  if (!a.isDefault && b.isDefault) return 1;
+                                  return (b.usageCount ?? 0) - (a.usageCount ?? 0);
+                                });
+                                return sorted;
+                              })().map(g => (
                                 <div key={g.id} className="flex items-center gap-2 group rounded-lg hover:bg-gray-50 px-1 py-0.5 transition-colors">
                                   <div className="w-3 h-3 rounded-full shrink-0 border border-black/10" style={{ backgroundColor: g.color ?? "#6366f1" }} />
                                   <div className="flex-1 min-w-0">
@@ -1526,6 +1550,407 @@ function PostCard({ post, onEdit, onDelete, onPublish, onDuplicate }: {
   );
 }
 
+// ─── SuggestionsView ─────────────────────────────────────────────────────────
+const CATEGORY_CONFIG: Record<string, { label: string; color: string }> = {
+  educational:  { label: "Educational",  color: "bg-blue-50 text-blue-700 border-blue-200"       },
+  promotional:  { label: "Promotional",  color: "bg-violet-50 text-violet-700 border-violet-200" },
+  engagement:   { label: "Engagement",   color: "bg-orange-50 text-orange-700 border-orange-200" },
+  storytelling: { label: "Storytelling", color: "bg-rose-50 text-rose-700 border-rose-200"       },
+  trending:     { label: "Trending",     color: "bg-green-50 text-green-700 border-green-200"    },
+};
+
+function SuggestionsView({ accountId, onUseCaption }: {
+  accountId: number;
+  onUseCaption: (caption: string, hashtags: string[], platforms: string[]) => void;
+}) {
+  const { toast } = useToast();
+  const [suggestions, setSuggestions] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [meta, setMeta] = useState<any>(null);
+  const [platformFilter, setPlatformFilter] = useState<string[]>([]);
+  const [copiedIdx, setCopiedIdx] = useState<number | null>(null);
+
+  const load = useCallback(async (platforms: string[] = []) => {
+    setLoading(true);
+    try {
+      const params = new URLSearchParams({ count: "8" });
+      if (platforms.length > 0) params.set("platforms", platforms.join(","));
+      const data = await apiFetch<any>(`/accounts/${accountId}/social/suggestions?${params}`);
+      setSuggestions(data.suggestions ?? []);
+      setMeta(data.meta ?? null);
+    } catch { toast({ title: "Failed to load suggestions", variant: "destructive" }); }
+    finally { setLoading(false); }
+  }, [accountId]);
+
+  useEffect(() => { load(platformFilter); }, [load]);
+
+  const handlePlatformToggle = (pid: string) => {
+    setPlatformFilter(prev => {
+      const next = prev.includes(pid) ? prev.filter(p => p !== pid) : [...prev, pid];
+      load(next);
+      return next;
+    });
+  };
+
+  const handleCopy = (caption: string, idx: number) => {
+    navigator.clipboard.writeText(caption).then(() => {
+      setCopiedIdx(idx);
+      setTimeout(() => setCopiedIdx(null), 2000);
+    });
+  };
+
+  if (loading) return (
+    <div className="flex items-center justify-center h-full">
+      <Loader2 className="w-6 h-6 animate-spin text-violet-500" />
+    </div>
+  );
+
+  return (
+    <div className="h-full overflow-y-auto bg-gray-50">
+      <div className="max-w-5xl mx-auto px-6 py-6">
+        {/* Header */}
+        <div className="flex items-start justify-between mb-5">
+          <div>
+            <div className="flex items-center gap-2">
+              <div className="w-8 h-8 rounded-lg bg-violet-100 flex items-center justify-center">
+                <Sparkles className="w-4 h-4 text-violet-600" />
+              </div>
+              <h2 className="font-bold text-gray-900 text-base">AI Post Ideas</h2>
+              {meta?.monthName && (
+                <span className="text-xs px-2 py-0.5 bg-violet-50 text-violet-700 rounded-full border border-violet-200 font-medium">
+                  {meta.monthName}
+                </span>
+              )}
+              {meta?.niche && (
+                <span className="text-xs px-2 py-0.5 bg-gray-100 text-gray-600 rounded-full capitalize font-medium">
+                  {meta.niche}
+                </span>
+              )}
+            </div>
+            {meta?.seasonalTopics?.length > 0 && (
+              <p className="text-xs text-muted-foreground mt-1 ml-10">
+                Seasonal focus: {(meta.seasonalTopics as string[]).slice(0, 2).join(" · ")}
+              </p>
+            )}
+          </div>
+          <Button size="sm" variant="outline" onClick={() => load(platformFilter)} className="gap-1.5 h-8 text-xs">
+            <RefreshCw className="w-3.5 h-3.5" /> Refresh Ideas
+          </Button>
+        </div>
+
+        {/* Platform filter chips */}
+        <div className="flex items-center gap-2 mb-5 flex-wrap">
+          <span className="text-xs text-gray-500 font-medium">Filter by platform:</span>
+          {PLATFORMS.map(p => {
+            const active = platformFilter.includes(p.id);
+            return (
+              <button key={p.id} onClick={() => handlePlatformToggle(p.id)}
+                className={`flex items-center gap-1 px-2.5 py-1 rounded-full border text-xs font-medium transition-all ${active ? `${p.bg} ${p.border} ${p.textColor}` : "bg-white border-gray-200 text-gray-500 hover:border-gray-300"}`}>
+                <PlatformIcon id={p.id} size={10} />
+                {p.label}
+              </button>
+            );
+          })}
+          {platformFilter.length > 0 && (
+            <button onClick={() => { setPlatformFilter([]); load([]); }}
+              className="text-xs text-gray-400 hover:text-gray-600 px-1">Clear</button>
+          )}
+        </div>
+
+        {/* Suggestion cards grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {suggestions.map((s: any, i: number) => {
+            const catConf = CATEGORY_CONFIG[s.category] ?? CATEGORY_CONFIG.educational;
+            return (
+              <div key={i} className="bg-white border rounded-xl p-4 hover:shadow-sm transition-shadow flex flex-col gap-3">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <Badge variant="outline" className={`text-[10px] px-1.5 py-0.5 ${catConf.color}`}>
+                        {catConf.label}
+                      </Badge>
+                      {s.tone && <span className="text-[10px] text-gray-400 capitalize">{s.tone}</span>}
+                    </div>
+                    <h3 className="font-semibold text-sm text-gray-900 mt-1.5">{s.title}</h3>
+                  </div>
+                  <div className="flex gap-0.5 shrink-0">
+                    {(s.platforms ?? []).slice(0, 3).map((pid: string) => (
+                      <div key={pid} className={`w-6 h-6 rounded-md flex items-center justify-center border ${PLATFORM_MAP[pid]?.bg ?? "bg-gray-50"} ${PLATFORM_MAP[pid]?.border ?? "border-gray-200"}`}>
+                        <PlatformIcon id={pid} size={11} />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {s.seasonalContext && (
+                  <div className="text-[10px] text-violet-600 bg-violet-50 px-2.5 py-1.5 rounded-lg font-medium">
+                    ✦ Seasonal: {s.seasonalContext}
+                  </div>
+                )}
+
+                <p className="text-xs text-gray-600 leading-relaxed line-clamp-5 flex-1">{s.caption}</p>
+
+                {(s.hashtags?.length ?? 0) > 0 && (
+                  <div className="flex flex-wrap gap-1">
+                    {(s.hashtags as string[]).slice(0, 4).map(h => (
+                      <span key={h} className="text-[10px] px-1.5 py-0.5 bg-gray-50 text-gray-500 rounded border">{h}</span>
+                    ))}
+                    {s.hashtags.length > 4 && <span className="text-[10px] text-gray-400">+{s.hashtags.length - 4}</span>}
+                  </div>
+                )}
+
+                <div className="flex gap-2 pt-1">
+                  <Button size="sm" className="flex-1 h-7 text-xs gap-1.5 bg-violet-600 hover:bg-violet-700"
+                    onClick={() => onUseCaption(s.caption, s.hashtags ?? [], s.platforms ?? [])}>
+                    <ArrowRight className="w-3 h-3" /> Use This
+                  </Button>
+                  <Button size="sm" variant="outline" className="h-7 text-xs gap-1"
+                    onClick={() => handleCopy(s.caption, i)}>
+                    {copiedIdx === i ? <><Check className="w-3 h-3 text-green-600" /> Copied</> : "Copy"}
+                  </Button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {suggestions.length === 0 && !loading && (
+          <div className="text-center py-20">
+            <Sparkles className="w-10 h-10 text-violet-200 mx-auto mb-3" />
+            <p className="font-medium text-gray-600">No suggestions yet</p>
+            <p className="text-sm mt-1 text-muted-foreground">Refresh to generate AI post ideas for your niche.</p>
+            <Button className="mt-4 gap-2" size="sm" onClick={() => load(platformFilter)}>
+              <RefreshCw className="w-4 h-4" /> Generate Ideas
+            </Button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ─── HashtagGroupsDialog ──────────────────────────────────────────────────────
+const COLOR_SWATCHES = ["#6366f1","#3b82f6","#0ea5e9","#10b981","#f59e0b","#ef4444","#ec4899","#8b5cf6","#14b8a6","#f97316","#64748b","#1f2937"];
+
+function HashtagGroupsDialog({ open, onClose, accountId }: { open: boolean; onClose: () => void; accountId: number }) {
+  const { toast } = useToast();
+  const [groups, setGroups] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [editingGroup, setEditingGroup] = useState<any | null>(null);
+  const [showCreateForm, setShowCreateForm] = useState(false);
+  const [form, setForm] = useState({ name: "", hashtags: "", color: "#6366f1", platforms: [] as string[], isDefault: false });
+  const [saving, setSaving] = useState(false);
+
+  const loadGroups = useCallback(async () => {
+    setLoading(true);
+    try {
+      const rows = await apiFetch<any[]>(`/accounts/${accountId}/hashtag-groups`);
+      setGroups(rows);
+    } catch { toast({ title: "Failed to load hashtag groups", variant: "destructive" }); }
+    finally { setLoading(false); }
+  }, [accountId]);
+
+  useEffect(() => { if (open) loadGroups(); }, [open, loadGroups]);
+
+  const openEdit = (g: any) => {
+    setEditingGroup(g);
+    setForm({ name: g.name, hashtags: g.hashtags.join(" "), color: g.color ?? "#6366f1", platforms: g.platforms ?? [], isDefault: g.isDefault ?? false });
+    setShowCreateForm(false);
+  };
+
+  const openCreate = () => {
+    setEditingGroup(null);
+    setForm({ name: "", hashtags: "", color: "#6366f1", platforms: [], isDefault: false });
+    setShowCreateForm(true);
+  };
+
+  const handleSave = async () => {
+    if (!form.name.trim() || !form.hashtags.trim()) return;
+    setSaving(true);
+    try {
+      const tags = form.hashtags.split(/[\s,]+/).filter(Boolean).map((h: string) => h.startsWith("#") ? h : `#${h}`);
+      const body = { name: form.name.trim(), hashtags: tags, color: form.color, platforms: form.platforms, isDefault: form.isDefault };
+      if (editingGroup) {
+        await apiFetch(`/accounts/${accountId}/hashtag-groups/${editingGroup.id}`, { method: "PUT", body: JSON.stringify(body) });
+        toast({ title: "Group updated" });
+      } else {
+        await apiFetch(`/accounts/${accountId}/hashtag-groups`, { method: "POST", body: JSON.stringify(body) });
+        toast({ title: "Group created" });
+      }
+      setEditingGroup(null); setShowCreateForm(false);
+      loadGroups();
+    } catch { toast({ title: "Failed to save group", variant: "destructive" }); }
+    finally { setSaving(false); }
+  };
+
+  const handleDelete = async (id: number) => {
+    try {
+      await apiFetch(`/accounts/${accountId}/hashtag-groups/${id}`, { method: "DELETE" });
+      setGroups(prev => prev.filter(g => g.id !== id));
+      toast({ title: "Group deleted" });
+    } catch { toast({ title: "Failed to delete", variant: "destructive" }); }
+  };
+
+  const handleSetDefault = async (g: any) => {
+    try {
+      await apiFetch(`/accounts/${accountId}/hashtag-groups/${g.id}`, { method: "PUT", body: JSON.stringify({ isDefault: !g.isDefault }) });
+      loadGroups();
+    } catch { toast({ title: "Failed to update", variant: "destructive" }); }
+  };
+
+  const togglePlatform = (pid: string) => {
+    setForm(prev => ({ ...prev, platforms: prev.platforms.includes(pid) ? prev.platforms.filter(p => p !== pid) : [...prev.platforms, pid] }));
+  };
+
+  const showForm = showCreateForm || editingGroup !== null;
+
+  return (
+    <Dialog open={open} onOpenChange={v => !v && onClose()}>
+      <DialogContent className="max-w-2xl max-h-[90vh] flex flex-col p-0">
+        <DialogHeader className="px-6 py-4 border-b shrink-0">
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-8 rounded-lg bg-violet-100 flex items-center justify-center">
+              <BookMarked className="w-4 h-4 text-violet-600" />
+            </div>
+            <DialogTitle>Hashtag Groups</DialogTitle>
+            <span className="text-xs text-muted-foreground">({groups.length} group{groups.length !== 1 ? "s" : ""})</span>
+          </div>
+        </DialogHeader>
+
+        <div className="flex flex-1 overflow-hidden min-h-0">
+          {/* Groups list */}
+          <div className={`flex flex-col ${showForm ? "w-1/2 border-r" : "w-full"} overflow-hidden`}>
+            <div className="flex items-center justify-between px-4 py-2.5 border-b bg-gray-50/50 shrink-0">
+              <span className="text-xs font-semibold text-gray-600 uppercase tracking-wide">All Groups</span>
+              <Button size="sm" variant="outline" className="h-7 text-xs gap-1" onClick={openCreate}>
+                <Plus className="w-3 h-3" /> New Group
+              </Button>
+            </div>
+            <div className="flex-1 overflow-y-auto">
+              {loading ? (
+                <div className="flex items-center justify-center py-12"><Loader2 className="w-5 h-5 animate-spin text-muted-foreground" /></div>
+              ) : groups.length === 0 ? (
+                <div className="text-center py-12 text-muted-foreground">
+                  <BookMarked className="w-8 h-8 mx-auto mb-2 text-gray-200" />
+                  <p className="text-sm">No hashtag groups yet</p>
+                  <button onClick={openCreate} className="text-xs text-blue-600 mt-1 hover:underline">Create your first group</button>
+                </div>
+              ) : (
+                <div className="divide-y">
+                  {groups.map(g => (
+                    <div key={g.id} className={`flex items-center gap-3 px-4 py-3 hover:bg-gray-50 transition-colors group ${editingGroup?.id === g.id ? "bg-violet-50" : ""}`}>
+                      <div className="w-4 h-4 rounded-full shrink-0 border border-black/10 shadow-sm" style={{ backgroundColor: g.color ?? "#6366f1" }} />
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="text-sm font-medium text-gray-800 truncate">{g.name}</span>
+                          {g.isDefault && <span className="text-[9px] bg-blue-50 text-blue-600 px-1.5 py-0.5 rounded font-medium">default</span>}
+                          {(g.usageCount ?? 0) > 0 && <span className="text-[10px] text-gray-400">{g.usageCount}× used</span>}
+                        </div>
+                        <div className="flex items-center gap-1 mt-0.5 flex-wrap">
+                          {(g.platforms ?? []).map((pid: string) => (
+                            <div key={pid} className={`w-4 h-4 rounded flex items-center justify-center ${PLATFORM_MAP[pid]?.bg ?? "bg-gray-50"}`}>
+                              <PlatformIcon id={pid} size={9} />
+                            </div>
+                          ))}
+                          <span className="text-[10px] text-gray-400 truncate ml-0.5">{g.hashtags.slice(0, 4).join(" ")}{g.hashtags.length > 4 ? ` +${g.hashtags.length - 4}` : ""}</span>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
+                        <button onClick={() => handleSetDefault(g)} title={g.isDefault ? "Remove default" : "Set as default"}
+                          className={`w-6 h-6 flex items-center justify-center rounded transition-colors ${g.isDefault ? "text-blue-600 bg-blue-50" : "text-gray-400 hover:text-blue-600 hover:bg-blue-50"}`}>
+                          <Check className="w-3 h-3" />
+                        </button>
+                        <button onClick={() => openEdit(g)}
+                          className="w-6 h-6 flex items-center justify-center rounded text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors">
+                          <Edit3 className="w-3 h-3" />
+                        </button>
+                        <button onClick={() => handleDelete(g.id)}
+                          className="w-6 h-6 flex items-center justify-center rounded text-gray-400 hover:text-red-600 hover:bg-red-50 transition-colors">
+                          <Trash2 className="w-3 h-3" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Edit / Create form */}
+          {showForm && (
+            <div className="w-1/2 flex flex-col overflow-hidden">
+              <div className="flex items-center justify-between px-4 py-2.5 border-b bg-gray-50/50 shrink-0">
+                <span className="text-xs font-semibold text-gray-600 uppercase tracking-wide">{editingGroup ? "Edit Group" : "New Group"}</span>
+                <button onClick={() => { setEditingGroup(null); setShowCreateForm(false); }}
+                  className="w-6 h-6 flex items-center justify-center rounded hover:bg-gray-100 text-gray-400 transition-colors">
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              </div>
+              <div className="flex-1 overflow-y-auto p-4 space-y-4">
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold text-gray-600">Group Name</label>
+                  <Input value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} placeholder="e.g. Summer Promotions" className="h-8 text-sm" />
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold text-gray-600">Color</label>
+                  <div className="flex flex-wrap gap-2">
+                    {COLOR_SWATCHES.map(c => (
+                      <button key={c} onClick={() => setForm(f => ({ ...f, color: c }))}
+                        className={`w-7 h-7 rounded-full border-2 transition-all ${form.color === c ? "border-gray-800 scale-110 shadow-md" : "border-transparent hover:border-gray-300"}`}
+                        style={{ backgroundColor: c }} />
+                    ))}
+                  </div>
+                  <div className="flex items-center gap-2 mt-1">
+                    <div className="w-6 h-6 rounded-full border border-black/10" style={{ backgroundColor: form.color }} />
+                    <Input value={form.color} onChange={e => setForm(f => ({ ...f, color: e.target.value }))} placeholder="#6366f1" className="h-7 text-xs w-28" />
+                  </div>
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold text-gray-600">Platforms (optional — for auto-filtering)</label>
+                  <div className="flex flex-wrap gap-1.5">
+                    {PLATFORMS.map(p => {
+                      const sel = form.platforms.includes(p.id);
+                      return (
+                        <button key={p.id} onClick={() => togglePlatform(p.id)}
+                          className={`flex items-center gap-1 px-2 py-1 rounded-lg border text-xs font-medium transition-all ${sel ? `${p.bg} ${p.border} ${p.textColor}` : "bg-white border-gray-200 text-gray-500 hover:border-gray-300"}`}>
+                          <PlatformIcon id={p.id} size={10} />
+                          {p.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <p className="text-[10px] text-gray-400">Groups pinned to platforms appear first when those platforms are selected.</p>
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold text-gray-600">Hashtags</label>
+                  <Textarea value={form.hashtags} onChange={e => setForm(f => ({ ...f, hashtags: e.target.value }))}
+                    placeholder="#hashtag1 #hashtag2 #hashtag3..." rows={4} className="text-xs resize-none" />
+                  <p className="text-[10px] text-gray-400">Space or comma-separated. Max 30 tags.</p>
+                </div>
+                <div className="flex items-center justify-between py-2 border rounded-lg px-3">
+                  <div>
+                    <div className="text-xs font-medium text-gray-700">Set as Default</div>
+                    <div className="text-[10px] text-gray-400">Auto-apply in composer. Only one group can be default.</div>
+                  </div>
+                  <Switch checked={form.isDefault} onCheckedChange={v => setForm(f => ({ ...f, isDefault: v }))} />
+                </div>
+              </div>
+              <div className="px-4 py-3 border-t bg-gray-50/50 flex gap-2 shrink-0">
+                <Button size="sm" className="flex-1 h-8" onClick={handleSave} disabled={saving || !form.name.trim() || !form.hashtags.trim()}>
+                  {saving ? <><Loader2 className="w-3.5 h-3.5 animate-spin mr-1" /> Saving…</> : editingGroup ? "Save Changes" : "Create Group"}
+                </Button>
+                <Button size="sm" variant="outline" className="h-8" onClick={() => { setEditingGroup(null); setShowCreateForm(false); }}>
+                  Cancel
+                </Button>
+              </div>
+            </div>
+          )}
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 // ─── AccountSocialPlanner ─────────────────────────────────────────────────────
 export function AccountSocialPlanner({ accountId }: { accountId: number }) {
   const { toast } = useToast();
@@ -1533,13 +1958,15 @@ export function AccountSocialPlanner({ accountId }: { accountId: number }) {
   const [connections, setConnections] = useState<SocialConnection[]>([]);
   const [posts, setPosts] = useState<SocialPost[]>([]);
   const [loading, setLoading] = useState(true);
-  const [view, setView] = useState<"calendar" | "list" | "queue">("calendar");
+  const [view, setView] = useState<"calendar" | "list" | "queue" | "suggestions">("calendar");
   const [statusFilter, setStatusFilter] = useState("all");
   const [platformFilter, setPlatformFilter] = useState("all");
 
   const [composerOpen, setComposerOpen] = useState(false);
   const [csvWizardOpen, setCsvWizardOpen] = useState(false);
   const [editPost, setEditPost] = useState<SocialPost | null>(null);
+  const [hashtagGroupsOpen, setHashtagGroupsOpen] = useState(false);
+  const [suggestionDraft, setSuggestionDraft] = useState<{ caption: string; hashtags: string[]; platforms: string[] } | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -1618,6 +2045,12 @@ export function AccountSocialPlanner({ accountId }: { accountId: number }) {
     } catch { toast({ title: "Failed to duplicate", variant: "destructive" }); }
   };
   const openEdit = (post: SocialPost) => { setEditPost(post); setComposerOpen(true); };
+  const handleUseSuggestion = (caption: string, hashtags: string[], platforms: string[]) => {
+    setSuggestionDraft({ caption, hashtags, platforms });
+    setEditPost(null);
+    setComposerOpen(true);
+    setView("calendar");
+  };
 
   const connectedCount = connections.filter(c => c.isConnected).length;
   const stats = [
@@ -1650,13 +2083,17 @@ export function AccountSocialPlanner({ accountId }: { accountId: number }) {
           </div>
           {/* View toggle */}
           <div className="flex items-center bg-gray-100 rounded-lg p-0.5">
-            {([["calendar", CalIcon, "Calendar"], ["list", List, "List"], ["queue", InfinityIcon, "Queue"]] as const).map(([v, Icon, label]) => (
+            {([["calendar", CalIcon, "Calendar"], ["list", List, "List"], ["queue", InfinityIcon, "Queue"], ["suggestions", Sparkles, "Ideas"]] as const).map(([v, Icon, label]) => (
               <button key={v} onClick={() => setView(v)}
-                className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium transition-all ${view === v ? "bg-white shadow-sm text-gray-800" : "text-gray-500"}`}>
+                className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium transition-all ${view === v ? (v === "suggestions" ? "bg-white shadow-sm text-violet-700" : "bg-white shadow-sm text-gray-800") : "text-gray-500"}`}>
                 <Icon className="w-3.5 h-3.5" /> {label}
               </button>
             ))}
           </div>
+          {/* Hashtag Groups button */}
+          <Button size="sm" variant="outline" className="gap-1.5 h-8 text-xs" onClick={() => setHashtagGroupsOpen(true)}>
+            <BookMarked className="w-3.5 h-3.5" /> Hashtags
+          </Button>
           {/* New Post dropdown */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -1703,7 +2140,7 @@ export function AccountSocialPlanner({ accountId }: { accountId: number }) {
         </div>
 
         {/* Filter bar */}
-        {view !== "calendar" && (
+        {view !== "calendar" && view !== "suggestions" && (
           <div className="flex items-center gap-2 px-6 pb-3">
             <div className="flex gap-1">
               {["all","scheduled","published","draft","failed","pending_approval"].map(s => (
@@ -1727,6 +2164,7 @@ export function AccountSocialPlanner({ accountId }: { accountId: number }) {
 
       {/* ── Main content ─── */}
       <div className="flex-1 overflow-hidden">
+        {view === "suggestions" && <SuggestionsView accountId={accountId} onUseCaption={handleUseSuggestion} />}
         {view === "calendar" && <CalendarView posts={posts} onPostClick={openEdit} />}
         {view === "list" && (
           <div className="h-full overflow-y-auto px-6 py-4 space-y-3">
@@ -1778,8 +2216,9 @@ export function AccountSocialPlanner({ accountId }: { accountId: number }) {
       </div>
 
       {/* Dialogs */}
-      <ScheduleNowDialog open={composerOpen} onClose={() => { setComposerOpen(false); setEditPost(null); }} onSave={handleSavePost} connections={connections} editPost={editPost} accountId={accountId} />
+      <ScheduleNowDialog open={composerOpen} onClose={() => { setComposerOpen(false); setEditPost(null); setSuggestionDraft(null); }} onSave={handleSavePost} connections={connections} editPost={editPost} accountId={accountId} suggestionDraft={suggestionDraft} />
       <BulkCsvWizard open={csvWizardOpen} onClose={() => setCsvWizardOpen(false)} onImport={handleBulkImport} connections={connections} />
+      <HashtagGroupsDialog open={hashtagGroupsOpen} onClose={() => setHashtagGroupsOpen(false)} accountId={accountId} />
     </div>
   );
 }

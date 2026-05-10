@@ -1,15 +1,16 @@
 import { Router, type IRouter } from "express";
 import { db, hashtagGroupsTable } from "@workspace/db";
-import { eq, and } from "drizzle-orm";
+import { eq, and, desc, sql } from "drizzle-orm";
 
 const router: IRouter = Router();
 
-// List hashtag groups for an account
+// List hashtag groups for an account — default-first, then newest
 router.get("/accounts/:accountId/hashtag-groups", async (req, res): Promise<void> => {
   const accountId = parseInt(req.params.accountId);
   if (isNaN(accountId)) { res.status(400).json({ error: "Invalid accountId" }); return; }
   const rows = await db.select().from(hashtagGroupsTable)
-    .where(eq(hashtagGroupsTable.accountId, accountId));
+    .where(eq(hashtagGroupsTable.accountId, accountId))
+    .orderBy(desc(hashtagGroupsTable.isDefault), desc(hashtagGroupsTable.createdAt));
   res.json(rows);
 });
 
@@ -21,6 +22,14 @@ router.post("/accounts/:accountId/hashtag-groups", async (req, res): Promise<voi
   if (!name?.trim()) { res.status(400).json({ error: "name is required" }); return; }
   if (!Array.isArray(hashtags)) { res.status(400).json({ error: "hashtags must be an array" }); return; }
   const limited = hashtags.slice(0, 30).map((h: string) => h.startsWith("#") ? h : `#${h}`);
+
+  // Enforce single default: clear existing defaults first
+  if (isDefault) {
+    await db.update(hashtagGroupsTable)
+      .set({ isDefault: false, updatedAt: new Date() })
+      .where(and(eq(hashtagGroupsTable.accountId, accountId), eq(hashtagGroupsTable.isDefault, true)));
+  }
+
   const [row] = await db.insert(hashtagGroupsTable).values({
     accountId,
     name: name.trim(),
@@ -45,7 +54,19 @@ router.put("/accounts/:accountId/hashtag-groups/:id", async (req, res): Promise<
   }
   if (color !== undefined) updates.color = color;
   if (platforms !== undefined && Array.isArray(platforms)) updates.platforms = platforms;
-  if (isDefault !== undefined) updates.isDefault = Boolean(isDefault);
+  if (isDefault !== undefined) {
+    updates.isDefault = Boolean(isDefault);
+    // Enforce single default: clear other defaults first if setting this one
+    if (Boolean(isDefault)) {
+      await db.update(hashtagGroupsTable)
+        .set({ isDefault: false, updatedAt: new Date() })
+        .where(and(
+          eq(hashtagGroupsTable.accountId, accountId),
+          eq(hashtagGroupsTable.isDefault, true),
+          sql`${hashtagGroupsTable.id} != ${id}`
+        ));
+    }
+  }
   const [row] = await db.update(hashtagGroupsTable).set(updates)
     .where(and(eq(hashtagGroupsTable.id, id), eq(hashtagGroupsTable.accountId, accountId)))
     .returning();
