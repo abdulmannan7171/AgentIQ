@@ -25,6 +25,42 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
+interface PostSuggestionItem {
+  title: string;
+  caption: string;
+  hashtags: string[];
+  platforms: string[];
+  category: "educational" | "promotional" | "engagement" | "storytelling" | "trending";
+  tone: string;
+  topic?: string;
+  seasonalContext?: string;
+}
+interface SuggestionsMeta {
+  niche: string;
+  businessName: string;
+  city: string;
+  monthIndex: number;
+  monthName: string;
+  seasonalTopics: string[];
+  count: number;
+}
+interface HashtagGroupItem {
+  id: number;
+  name: string;
+  hashtags: string[];
+  color?: string;
+  platforms?: string[];
+  usageCount?: number;
+  isDefault?: boolean;
+  createdAt?: string;
+}
+interface HashtagGroupForm {
+  name: string;
+  hashtags: string[];
+  color: string;
+  platforms: string[];
+  isDefault: boolean;
+}
 interface SocialConnection {
   id: number; accountId: number; platform: string;
   accountName?: string; pageName?: string; pageId?: string;
@@ -271,7 +307,7 @@ function ScheduleNowDialog({ open, onClose, onSave, connections, editPost, accou
   const [uploading, setUploading] = useState(false);
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
   const [showHashtagPicker, setShowHashtagPicker] = useState(false);
-  const [hashtagGroups, setHashtagGroups] = useState<{ id: number; name: string; hashtags: string[]; color?: string; platforms?: string[]; usageCount?: number; isDefault?: boolean }[]>([]);
+  const [hashtagGroups, setHashtagGroups] = useState<HashtagGroupItem[]>([]);
   const [hashtagNewName, setHashtagNewName] = useState("");
   const [hashtagNewTags, setHashtagNewTags] = useState("");
   const [hashtagCreating, setHashtagCreating] = useState(false);
@@ -736,6 +772,8 @@ function ScheduleNowDialog({ open, onClose, onSave, connections, editPost, accou
                                     </div>
                                     <div className="text-[10px] text-gray-400 truncate">{g.hashtags.slice(0, 4).join(" ")}{g.hashtags.length > 4 ? ` +${g.hashtags.length - 4}` : ""}</div>
                                   </div>
+                                  <button onClick={() => { navigator.clipboard.writeText(g.hashtags.join(" ")); }}
+                                    className="text-[10px] px-2 py-1 rounded bg-gray-50 text-gray-600 hover:bg-gray-100 font-medium shrink-0" title="Copy all hashtags">Copy</button>
                                   <button onClick={() => applyHashtagGroup(g)}
                                     className="text-[10px] px-2 py-1 rounded bg-blue-50 text-blue-700 hover:bg-blue-100 font-medium shrink-0">Apply</button>
                                   <button onClick={() => deleteHashtagGroup(g.id)}
@@ -1564,9 +1602,9 @@ function SuggestionsView({ accountId, onUseCaption }: {
   onUseCaption: (caption: string, hashtags: string[], platforms: string[]) => void;
 }) {
   const { toast } = useToast();
-  const [suggestions, setSuggestions] = useState<any[]>([]);
+  const [suggestions, setSuggestions] = useState<PostSuggestionItem[]>([]);
   const [loading, setLoading] = useState(true);
-  const [meta, setMeta] = useState<any>(null);
+  const [meta, setMeta] = useState<SuggestionsMeta | null>(null);
   const [platformFilter, setPlatformFilter] = useState<string[]>([]);
   const [copiedIdx, setCopiedIdx] = useState<number | null>(null);
 
@@ -1575,7 +1613,7 @@ function SuggestionsView({ accountId, onUseCaption }: {
     try {
       const params = new URLSearchParams({ count: "8" });
       if (platforms.length > 0) params.set("platforms", platforms.join(","));
-      const data = await apiFetch<any>(`/accounts/${accountId}/social/suggestions?${params}`);
+      const data = await apiFetch<{ suggestions: PostSuggestionItem[]; meta: SuggestionsMeta }>(`/accounts/${accountId}/social/suggestions?${params}`);
       setSuggestions(data.suggestions ?? []);
       setMeta(data.meta ?? null);
     } catch { toast({ title: "Failed to load suggestions", variant: "destructive" }); }
@@ -1627,9 +1665,9 @@ function SuggestionsView({ accountId, onUseCaption }: {
                 </span>
               )}
             </div>
-            {meta?.seasonalTopics?.length > 0 && (
+            {meta !== null && meta.seasonalTopics.length > 0 && (
               <p className="text-xs text-muted-foreground mt-1 ml-10">
-                Seasonal focus: {(meta.seasonalTopics as string[]).slice(0, 2).join(" · ")}
+                Seasonal focus: {meta.seasonalTopics.slice(0, 2).join(" · ")}
               </p>
             )}
           </div>
@@ -1659,7 +1697,7 @@ function SuggestionsView({ accountId, onUseCaption }: {
 
         {/* Suggestion cards grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {suggestions.map((s: any, i: number) => {
+          {suggestions.map((s, i) => {
             const catConf = CATEGORY_CONFIG[s.category] ?? CATEGORY_CONFIG.educational;
             return (
               <div key={i} className="bg-white border rounded-xl p-4 hover:shadow-sm transition-shadow flex flex-col gap-3">
@@ -1674,7 +1712,7 @@ function SuggestionsView({ accountId, onUseCaption }: {
                     <h3 className="font-semibold text-sm text-gray-900 mt-1.5">{s.title}</h3>
                   </div>
                   <div className="flex gap-0.5 shrink-0">
-                    {(s.platforms ?? []).slice(0, 3).map((pid: string) => (
+                    {(s.platforms ?? []).slice(0, 3).map((pid) => (
                       <div key={pid} className={`w-6 h-6 rounded-md flex items-center justify-center border ${PLATFORM_MAP[pid]?.bg ?? "bg-gray-50"} ${PLATFORM_MAP[pid]?.border ?? "border-gray-200"}`}>
                         <PlatformIcon id={pid} size={11} />
                       </div>
@@ -1729,22 +1767,72 @@ function SuggestionsView({ accountId, onUseCaption }: {
   );
 }
 
+// ─── ChipTagInput ─────────────────────────────────────────────────────────────
+function ChipTagInput({ tags, onChange }: { tags: string[]; onChange: (tags: string[]) => void }) {
+  const [input, setInput] = useState("");
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const addTag = (val: string) => {
+    const tag = val.trim().replace(/^#+/, "").trim();
+    if (!tag) return;
+    const formatted = `#${tag}`;
+    if (!tags.includes(formatted)) onChange([...tags, formatted]);
+    setInput("");
+  };
+
+  const removeTag = (idx: number) => onChange(tags.filter((_, i) => i !== idx));
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Enter" || e.key === " " || e.key === ",") {
+      e.preventDefault();
+      addTag(input);
+    } else if (e.key === "Backspace" && !input) {
+      removeTag(tags.length - 1);
+    }
+  };
+
+  return (
+    <div
+      className="border rounded-lg p-2 flex flex-wrap gap-1.5 min-h-[76px] cursor-text bg-white focus-within:ring-1 focus-within:ring-ring focus-within:border-input"
+      onClick={() => inputRef.current?.focus()}
+    >
+      {tags.map((tag, i) => (
+        <span key={i} className="inline-flex items-center gap-1 px-2 py-0.5 bg-violet-50 text-violet-700 border border-violet-200 rounded-full text-[11px] font-medium">
+          {tag}
+          <button type="button" onClick={e => { e.stopPropagation(); removeTag(i); }} className="hover:text-red-500 transition-colors ml-0.5">
+            <X className="w-2.5 h-2.5" />
+          </button>
+        </span>
+      ))}
+      <input
+        ref={inputRef}
+        value={input}
+        onChange={e => setInput(e.target.value)}
+        onKeyDown={handleKeyDown}
+        onBlur={() => { if (input) addTag(input); }}
+        placeholder={tags.length === 0 ? "Type a tag and press Space or Enter…" : ""}
+        className="flex-1 min-w-[140px] outline-none text-xs bg-transparent py-0.5"
+      />
+    </div>
+  );
+}
+
 // ─── HashtagGroupsDialog ──────────────────────────────────────────────────────
 const COLOR_SWATCHES = ["#6366f1","#3b82f6","#0ea5e9","#10b981","#f59e0b","#ef4444","#ec4899","#8b5cf6","#14b8a6","#f97316","#64748b","#1f2937"];
 
 function HashtagGroupsDialog({ open, onClose, accountId }: { open: boolean; onClose: () => void; accountId: number }) {
   const { toast } = useToast();
-  const [groups, setGroups] = useState<any[]>([]);
+  const [groups, setGroups] = useState<HashtagGroupItem[]>([]);
   const [loading, setLoading] = useState(true);
-  const [editingGroup, setEditingGroup] = useState<any | null>(null);
+  const [editingGroup, setEditingGroup] = useState<HashtagGroupItem | null>(null);
   const [showCreateForm, setShowCreateForm] = useState(false);
-  const [form, setForm] = useState({ name: "", hashtags: "", color: "#6366f1", platforms: [] as string[], isDefault: false });
+  const [form, setForm] = useState<HashtagGroupForm>({ name: "", hashtags: [], color: "#6366f1", platforms: [], isDefault: false });
   const [saving, setSaving] = useState(false);
 
   const loadGroups = useCallback(async () => {
     setLoading(true);
     try {
-      const rows = await apiFetch<any[]>(`/accounts/${accountId}/hashtag-groups`);
+      const rows = await apiFetch<HashtagGroupItem[]>(`/accounts/${accountId}/hashtag-groups`);
       setGroups(rows);
     } catch { toast({ title: "Failed to load hashtag groups", variant: "destructive" }); }
     finally { setLoading(false); }
@@ -1752,24 +1840,23 @@ function HashtagGroupsDialog({ open, onClose, accountId }: { open: boolean; onCl
 
   useEffect(() => { if (open) loadGroups(); }, [open, loadGroups]);
 
-  const openEdit = (g: any) => {
+  const openEdit = (g: HashtagGroupItem) => {
     setEditingGroup(g);
-    setForm({ name: g.name, hashtags: g.hashtags.join(" "), color: g.color ?? "#6366f1", platforms: g.platforms ?? [], isDefault: g.isDefault ?? false });
+    setForm({ name: g.name, hashtags: g.hashtags, color: g.color ?? "#6366f1", platforms: g.platforms ?? [], isDefault: g.isDefault ?? false });
     setShowCreateForm(false);
   };
 
   const openCreate = () => {
     setEditingGroup(null);
-    setForm({ name: "", hashtags: "", color: "#6366f1", platforms: [], isDefault: false });
+    setForm({ name: "", hashtags: [], color: "#6366f1", platforms: [], isDefault: false });
     setShowCreateForm(true);
   };
 
   const handleSave = async () => {
-    if (!form.name.trim() || !form.hashtags.trim()) return;
+    if (!form.name.trim() || form.hashtags.length === 0) return;
     setSaving(true);
     try {
-      const tags = form.hashtags.split(/[\s,]+/).filter(Boolean).map((h: string) => h.startsWith("#") ? h : `#${h}`);
-      const body = { name: form.name.trim(), hashtags: tags, color: form.color, platforms: form.platforms, isDefault: form.isDefault };
+      const body = { name: form.name.trim(), hashtags: form.hashtags, color: form.color, platforms: form.platforms, isDefault: form.isDefault };
       if (editingGroup) {
         await apiFetch(`/accounts/${accountId}/hashtag-groups/${editingGroup.id}`, { method: "PUT", body: JSON.stringify(body) });
         toast({ title: "Group updated" });
@@ -1791,7 +1878,7 @@ function HashtagGroupsDialog({ open, onClose, accountId }: { open: boolean; onCl
     } catch { toast({ title: "Failed to delete", variant: "destructive" }); }
   };
 
-  const handleSetDefault = async (g: any) => {
+  const handleSetDefault = async (g: HashtagGroupItem) => {
     try {
       await apiFetch(`/accounts/${accountId}/hashtag-groups/${g.id}`, { method: "PUT", body: JSON.stringify({ isDefault: !g.isDefault }) });
       loadGroups();
@@ -1837,7 +1924,7 @@ function HashtagGroupsDialog({ open, onClose, accountId }: { open: boolean; onCl
                 </div>
               ) : (
                 <div className="divide-y">
-                  {groups.map(g => (
+                  {groups.map((g) => (
                     <div key={g.id} className={`flex items-center gap-3 px-4 py-3 hover:bg-gray-50 transition-colors group ${editingGroup?.id === g.id ? "bg-violet-50" : ""}`}>
                       <div className="w-4 h-4 rounded-full shrink-0 border border-black/10 shadow-sm" style={{ backgroundColor: g.color ?? "#6366f1" }} />
                       <div className="flex-1 min-w-0">
@@ -1922,10 +2009,14 @@ function HashtagGroupsDialog({ open, onClose, accountId }: { open: boolean; onCl
                   <p className="text-[10px] text-gray-400">Groups pinned to platforms appear first when those platforms are selected.</p>
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-gray-600">Hashtags</label>
-                  <Textarea value={form.hashtags} onChange={e => setForm(f => ({ ...f, hashtags: e.target.value }))}
-                    placeholder="#hashtag1 #hashtag2 #hashtag3..." rows={4} className="text-xs resize-none" />
-                  <p className="text-[10px] text-gray-400">Space or comma-separated. Max 30 tags.</p>
+                  <div className="flex items-center justify-between">
+                    <label className="text-xs font-semibold text-gray-600">Hashtags</label>
+                    {form.hashtags.length > 0 && (
+                      <span className="text-[10px] text-gray-400">{form.hashtags.length} tag{form.hashtags.length !== 1 ? "s" : ""}</span>
+                    )}
+                  </div>
+                  <ChipTagInput tags={form.hashtags} onChange={tags => setForm(f => ({ ...f, hashtags: tags.slice(0, 30) }))} />
+                  <p className="text-[10px] text-gray-400">Press Space, Enter, or comma to add. Backspace removes last. Max 30 tags.</p>
                 </div>
                 <div className="flex items-center justify-between py-2 border rounded-lg px-3">
                   <div>
@@ -1936,7 +2027,7 @@ function HashtagGroupsDialog({ open, onClose, accountId }: { open: boolean; onCl
                 </div>
               </div>
               <div className="px-4 py-3 border-t bg-gray-50/50 flex gap-2 shrink-0">
-                <Button size="sm" className="flex-1 h-8" onClick={handleSave} disabled={saving || !form.name.trim() || !form.hashtags.trim()}>
+                <Button size="sm" className="flex-1 h-8" onClick={handleSave} disabled={saving || !form.name.trim() || form.hashtags.length === 0}>
                   {saving ? <><Loader2 className="w-3.5 h-3.5 animate-spin mr-1" /> Saving…</> : editingGroup ? "Save Changes" : "Create Group"}
                 </Button>
                 <Button size="sm" variant="outline" className="h-8" onClick={() => { setEditingGroup(null); setShowCreateForm(false); }}>

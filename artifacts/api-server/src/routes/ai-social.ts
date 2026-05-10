@@ -59,9 +59,9 @@ router.post("/accounts/:accountId/social/ai/suggestions", async (req, res): Prom
   res.json({ suggestions, niche, platforms });
 });
 
-// POST /accounts/:accountId/social/ai/generate-caption
-// Generates a caption using account business profile (name, city, niche)
-router.post("/accounts/:accountId/social/ai/generate-caption", async (req, res): Promise<void> => {
+// POST /accounts/:accountId/social/generate-caption  (canonical)
+// POST /accounts/:accountId/social/ai/generate-caption (legacy alias)
+async function handleGenerateCaption(req: import("express").Request, res: import("express").Response): Promise<void> {
   const accountId = parseInt(req.params.accountId);
   if (isNaN(accountId)) { res.status(400).json({ error: "Invalid accountId" }); return; }
   const {
@@ -82,7 +82,10 @@ router.post("/accounts/:accountId/social/ai/generate-caption", async (req, res):
 
   const result = generateCaption({ topic, niche, platform, tone, includeEmojis, includeHashtags, includeCallToAction, businessName, city });
   res.json(result);
-});
+}
+
+router.post("/accounts/:accountId/social/generate-caption", handleGenerateCaption);
+router.post("/accounts/:accountId/social/ai/generate-caption", handleGenerateCaption);
 
 // POST /accounts/:accountId/social/ai/rewrite
 // Rewrites an existing caption with a new tone
