@@ -272,6 +272,9 @@ function Router() {
       </Route>
 
       {/* Agency — per-agency routes */}
+      <Route path="/products/crm/agency/:agencyId/dashboard">
+        {params => { const id = parseInt(params.agencyId); return <RequireAgencyAccess agencyId={id}><AgencyProvider agencyId={id}><AgencyLayout agencyId={id}><AgencyDashboard /></AgencyLayout></AgencyProvider></RequireAgencyAccess>; }}
+      </Route>
       <Route path="/agency/:agencyId/dashboard">
         {params => { const id = parseInt(params.agencyId); return <RequireAgencyAccess agencyId={id}><AgencyProvider agencyId={id}><AgencyLayout agencyId={id}><AgencyDashboard /></AgencyLayout></AgencyProvider></RequireAgencyAccess>; }}
       </Route>
