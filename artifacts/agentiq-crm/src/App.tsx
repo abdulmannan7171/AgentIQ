@@ -356,6 +356,9 @@ function Router() {
       <Route path="/accounts/:id/integrations">
         {params => <RequireAccountAccess accountId={parseInt(params.id)}><AccountLayout accountId={parseInt(params.id)}><AccountIntegrations accountId={parseInt(params.id)} /></AccountLayout></RequireAccountAccess>}
       </Route>
+      <Route path="/accounts/:id/social">
+        {params => <Redirect to={`/accounts/${params.id}/social-planner`} />}
+      </Route>
       <Route path="/accounts/:id/social-planner">
         {params => <RequireAccountAccess accountId={parseInt(params.id)}><AccountLayout accountId={parseInt(params.id)}><AccountSocialPlanner accountId={parseInt(params.id)} /></AccountLayout></RequireAccountAccess>}
       </Route>
