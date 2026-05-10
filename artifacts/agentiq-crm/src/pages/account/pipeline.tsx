@@ -5,7 +5,6 @@ import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Separator } from "@/components/ui/separator";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -536,9 +535,9 @@ function CreateDealDialog({ open, onClose, onSave, pipeline, defaultStage, accou
   };
 
   return (
-    <Dialog open={open} onOpenChange={v => !v && onClose()}>
-      <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
-        <DialogHeader><DialogTitle>Add Deal</DialogTitle></DialogHeader>
+    <Sheet open={open} onOpenChange={v => !v && onClose()}>
+      <SheetContent className="w-[480px] sm:max-w-none flex flex-col p-0">
+        <SheetHeader className="px-6 py-4 border-b bg-gray-50 shrink-0"><SheetTitle>Add Deal</SheetTitle></SheetHeader>
         <div className="space-y-3 py-1">
           <div className="space-y-1.5">
             <Label>Deal Title <span className="text-red-500">*</span></Label>
@@ -642,12 +641,12 @@ function CreateDealDialog({ open, onClose, onSave, pipeline, defaultStage, accou
             <Textarea value={form.notes} onChange={e => setForm(p => ({ ...p, notes: e.target.value }))} rows={2} placeholder="Optional notes..." />
           </div>
         </div>
-        <DialogFooter>
+        <div className="px-6 py-4 border-t bg-white flex justify-end gap-2 shrink-0">
           <Button variant="outline" onClick={onClose}>Cancel</Button>
           <Button onClick={save} disabled={!form.title.trim() || !form.contactName.trim() || !form.stage}>Add Deal</Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </div>
+      </SheetContent>
+    </Sheet>
   );
 }
 
@@ -698,9 +697,9 @@ function ManagePipelineDialog({ open, onClose, onSave, existing }: {
   };
 
   return (
-    <Dialog open={open} onOpenChange={v => !v && onClose()}>
-      <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
-        <DialogHeader><DialogTitle>{existing ? "Edit Pipeline" : "Create Pipeline"}</DialogTitle></DialogHeader>
+    <Sheet open={open} onOpenChange={v => !v && onClose()}>
+      <SheetContent className="w-[480px] sm:max-w-none flex flex-col p-0">
+        <SheetHeader className="px-6 py-4 border-b bg-gray-50 shrink-0"><SheetTitle>{existing ? "Edit Pipeline" : "Create Pipeline"}</SheetTitle></SheetHeader>
         <div className="space-y-4 py-1">
           <div className="space-y-1.5">
             <Label>Pipeline Name <span className="text-red-500">*</span></Label>
@@ -734,14 +733,14 @@ function ManagePipelineDialog({ open, onClose, onSave, existing }: {
             </div>
           </div>
         </div>
-        <DialogFooter>
+        <div className="px-6 py-4 border-t bg-white flex justify-end gap-2 shrink-0">
           <Button variant="outline" onClick={onClose}>Cancel</Button>
           <Button onClick={save} disabled={!name.trim() || stages.length === 0}>
             {existing ? "Save Changes" : "Create Pipeline"}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </div>
+      </SheetContent>
+    </Sheet>
   );
 }
 

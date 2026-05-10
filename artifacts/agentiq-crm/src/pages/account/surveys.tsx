@@ -4,7 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -183,11 +183,11 @@ function SurveyEditor({ survey, onClose, onSave }: {
   const deleteQuestion = (id: string) => setQuestions(prev=>prev.filter(q=>q.id!==id));
 
   return (
-    <Dialog open onOpenChange={onClose}>
-      <DialogContent className="max-w-3xl h-[85vh] flex flex-col p-0">
-        <DialogHeader className="px-6 py-4 border-b shrink-0">
-          <DialogTitle>{survey?"Edit Survey":"Create Survey"}</DialogTitle>
-        </DialogHeader>
+    <Sheet open onOpenChange={onClose}>
+      <SheetContent className="w-[720px] sm:max-w-none flex flex-col p-0">
+        <SheetHeader className="px-6 py-4 border-b bg-gray-50 shrink-0">
+          <SheetTitle>{survey?"Edit Survey":"Create Survey"}</SheetTitle>
+        </SheetHeader>
         <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col min-h-0">
           <TabsList className="mx-6 mt-4 shrink-0">
             <TabsTrigger value="build">Build</TabsTrigger>
@@ -260,8 +260,8 @@ function SurveyEditor({ survey, onClose, onSave }: {
             {survey?"Save Changes":"Create Survey"}
           </Button>
         </div>
-      </DialogContent>
-    </Dialog>
+      </SheetContent>
+    </Sheet>
   );
 }
 
@@ -380,9 +380,9 @@ export function AccountSurveys({ accountId }: { accountId: number }) {
       {editor !== null && <SurveyEditor survey={editor==="new"?null:editor as Survey} onClose={()=>setEditor(null)} onSave={handleSave} />}
 
       {viewResponses && (
-        <Dialog open onOpenChange={()=>setViewResponses(null)}>
-          <DialogContent className="max-w-2xl">
-            <DialogHeader><DialogTitle>Responses — {viewResponses.name}</DialogTitle></DialogHeader>
+        <Sheet open onOpenChange={()=>setViewResponses(null)}>
+          <SheetContent className="w-[640px] sm:max-w-none flex flex-col p-0">
+            <SheetHeader className="px-6 py-4 border-b bg-gray-50 shrink-0"><SheetTitle>Responses — {viewResponses.name}</SheetTitle></SheetHeader>
             <div className="space-y-3 max-h-96 overflow-y-auto py-2">
               {viewResponses.responses.length === 0 ? (
                 <p className="text-center text-gray-400 py-8">No responses yet</p>
@@ -404,8 +404,8 @@ export function AccountSurveys({ accountId }: { accountId: number }) {
                 </div>
               ))}
             </div>
-          </DialogContent>
-        </Dialog>
+          </SheetContent>
+        </Sheet>
       )}
     </div>
   );

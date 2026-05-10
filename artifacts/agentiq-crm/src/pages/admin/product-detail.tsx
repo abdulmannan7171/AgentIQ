@@ -31,13 +31,7 @@ import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Separator } from "@/components/ui/separator";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-} from "@/components/ui/dialog";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { useToast } from "@/hooks/use-toast";
 import { apiFetch } from "@/lib/api";
 
@@ -278,9 +272,9 @@ function ModulesTab({ product, onUpdate }: { product: ProductDetail; onUpdate: (
         </div>
       )}
 
-      <Dialog open={showForm} onOpenChange={setShowForm}>
-        <DialogContent className="max-w-md">
-          <DialogHeader><DialogTitle>Add Module</DialogTitle></DialogHeader>
+      <Sheet open={showForm} onOpenChange={setShowForm}>
+        <SheetContent className="w-[480px] sm:max-w-none flex flex-col p-0">
+          <SheetHeader className="px-6 py-4 border-b bg-gray-50 shrink-0"><SheetTitle>Add Module</SheetTitle></SheetHeader>
           <div className="grid gap-3 py-2">
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
@@ -307,15 +301,15 @@ function ModulesTab({ product, onUpdate }: { product: ProductDetail; onUpdate: (
               </div>
             </div>
           </div>
-          <DialogFooter>
+          <div className="px-6 py-4 border-t bg-white flex justify-end gap-2 shrink-0">
             <Button variant="outline" onClick={() => setShowForm(false)}>Cancel</Button>
             <Button onClick={handleAddModule} disabled={saving} className="gap-1.5">
               {saving && <Loader2 size={13} className="animate-spin" />}
               Add Module
             </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          </div>
+        </SheetContent>
+      </Sheet>
     </div>
   );
 }
@@ -428,9 +422,9 @@ function PermissionsTab({ product }: { product: ProductDetail }) {
         ))
       )}
 
-      <Dialog open={showForm} onOpenChange={setShowForm}>
-        <DialogContent className="max-w-md">
-          <DialogHeader><DialogTitle>Add Permission</DialogTitle></DialogHeader>
+      <Sheet open={showForm} onOpenChange={setShowForm}>
+        <SheetContent className="w-[480px] sm:max-w-none flex flex-col p-0">
+          <SheetHeader className="px-6 py-4 border-b bg-gray-50 shrink-0"><SheetTitle>Add Permission</SheetTitle></SheetHeader>
           <div className="grid gap-3 py-2">
             <div className="space-y-1.5">
               <Label>Permission Key</Label>
@@ -456,15 +450,15 @@ function PermissionsTab({ product }: { product: ProductDetail }) {
               <Label>Granted by default</Label>
             </div>
           </div>
-          <DialogFooter>
+          <div className="px-6 py-4 border-t bg-white flex justify-end gap-2 shrink-0">
             <Button variant="outline" onClick={() => setShowForm(false)}>Cancel</Button>
             <Button onClick={handleAdd} disabled={saving} className="gap-1.5">
               {saving && <Loader2 size={13} className="animate-spin" />}
               Add
             </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          </div>
+        </SheetContent>
+      </Sheet>
     </div>
   );
 }

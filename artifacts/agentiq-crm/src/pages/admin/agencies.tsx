@@ -3,7 +3,7 @@ import { Plus, Building2, Loader2, Pencil, Trash2, ArrowRight, Search, CheckCirc
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { useLocation } from "wouter";
@@ -238,11 +238,11 @@ export function AdminAgencies() {
 
       {/* Create / Edit dialog */}
       {isSuperAdmin && (
-        <Dialog open={showForm} onOpenChange={setShowForm}>
-          <DialogContent className="sm:max-w-md">
-            <DialogHeader>
-              <DialogTitle>{editing ? "Edit Agency" : "New Agency"}</DialogTitle>
-            </DialogHeader>
+        <Sheet open={showForm} onOpenChange={setShowForm}>
+          <SheetContent className="w-[480px] sm:max-w-none flex flex-col p-0">
+            <SheetHeader className="px-6 py-4 border-b bg-gray-50 shrink-0">
+              <SheetTitle>{editing ? "Edit Agency" : "New Agency"}</SheetTitle>
+            </SheetHeader>
             <div className="space-y-3 py-2">
               {[
                 { k: "name",       label: "Agency Name",  ph: "Apex Marketing"          },
@@ -285,7 +285,7 @@ export function AdminAgencies() {
                 </div>
               </div>
             </div>
-            <DialogFooter>
+            <div className="px-6 py-4 border-t bg-white flex justify-end gap-2 shrink-0">
               <Button variant="outline" size="sm" onClick={() => setShowForm(false)}>Cancel</Button>
               <Button
                 size="sm"
@@ -296,9 +296,9 @@ export function AdminAgencies() {
                 {saving && <Loader2 className="h-3 w-3 animate-spin mr-1.5" />}
                 {editing ? "Save Changes" : "Create Agency"}
               </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
+            </div>
+          </SheetContent>
+        </Sheet>
       )}
     </div>
   );

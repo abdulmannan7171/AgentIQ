@@ -17,7 +17,7 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { useToast } from "@/hooks/use-toast";
 import {
   ArrowLeft, Save, Eye, EyeOff, Monitor, Smartphone, Plus, Trash2,
@@ -410,11 +410,11 @@ function HtmlPreviewModal({ open, onClose, html }: { open: boolean; onClose: () 
     navigator.clipboard.writeText(html).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2000); });
   };
   return (
-    <Dialog open={open} onOpenChange={v => !v && onClose()}>
-      <DialogContent className="max-w-4xl h-[80vh] flex flex-col p-0 gap-0">
-        <DialogHeader className="px-4 py-3 border-b shrink-0">
+    <Sheet open={open} onOpenChange={v => !v && onClose()}>
+      <SheetContent className="w-[720px] sm:max-w-none flex flex-col p-0">
+        <SheetHeader className="px-6 py-4 border-b bg-gray-50 shrink-0">
           <div className="flex items-center justify-between">
-            <DialogTitle className="text-sm font-semibold">HTML Source</DialogTitle>
+            <SheetTitle className="text-sm font-semibold">HTML Source</SheetTitle>
             <div className="flex gap-2">
               <Button size="sm" variant="outline" className="h-7 text-xs gap-1.5" onClick={handleCopy}>
                 {copied ? <><Check className="w-3 h-3" /> Copied!</> : <><Copy className="w-3 h-3" /> Copy HTML</>}
@@ -422,12 +422,12 @@ function HtmlPreviewModal({ open, onClose, html }: { open: boolean; onClose: () 
               <Button size="sm" variant="ghost" className="h-7 w-7 p-0" onClick={onClose}><X className="w-4 h-4" /></Button>
             </div>
           </div>
-        </DialogHeader>
+        </SheetHeader>
         <div className="flex-1 overflow-auto bg-gray-950 p-4">
           <pre className="text-[11px] text-green-400 font-mono whitespace-pre-wrap break-all leading-relaxed">{html}</pre>
         </div>
-      </DialogContent>
-    </Dialog>
+      </SheetContent>
+    </Sheet>
   );
 }
 

@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Separator } from "@/components/ui/separator";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -138,16 +138,16 @@ function ConnectPlatformDialog({ platform, open, onClose, onConnect }: {
   useEffect(() => { if (open) setPageName(""); }, [open]);
   if (!p) return null;
   return (
-    <Dialog open={open} onOpenChange={v => !v && onClose()}>
-      <DialogContent className="max-w-sm">
-        <DialogHeader>
+    <Sheet open={open} onOpenChange={v => !v && onClose()}>
+      <SheetContent className="w-[400px] sm:max-w-none flex flex-col p-0">
+        <SheetHeader className="px-6 py-4 border-b bg-gray-50 shrink-0">
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ background: p.color + "18" }}>
               <PlatformIcon id={p.id} size={18} />
             </div>
-            <DialogTitle>Connect {p.label}</DialogTitle>
+            <SheetTitle>Connect {p.label}</SheetTitle>
           </div>
-        </DialogHeader>
+        </SheetHeader>
         <div className="space-y-4 py-1">
           <p className="text-sm text-muted-foreground">In production this redirects to {p.label} OAuth. Enter your page name to simulate the connection.</p>
           <div className="space-y-1.5">
@@ -156,12 +156,12 @@ function ConnectPlatformDialog({ platform, open, onClose, onConnect }: {
               onKeyDown={e => e.key === "Enter" && pageName.trim() && onConnect(pageName)} />
           </div>
         </div>
-        <DialogFooter>
+        <div className="px-6 py-4 border-t bg-white flex justify-end gap-2 shrink-0">
           <Button variant="outline" onClick={onClose}>Cancel</Button>
           <Button onClick={() => onConnect(pageName)} disabled={!pageName.trim()}>Connect</Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </div>
+      </SheetContent>
+    </Sheet>
   );
 }
 
@@ -569,11 +569,11 @@ function ScheduleNowDialog({ open, onClose, onSave, connections, editPost, accou
 
   return (
     <React.Fragment>
-    <Dialog open={open} onOpenChange={v => !v && onClose()}>
-      <DialogContent className="max-w-[1080px] h-[88vh] p-0 gap-0 flex flex-col overflow-hidden">
+    <Sheet open={open} onOpenChange={v => !v && onClose()}>
+      <SheetContent className="w-[90vw] max-w-[1080px] sm:max-w-none flex flex-col p-0">
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-3.5 border-b shrink-0">
-          <DialogTitle className="text-base font-semibold text-gray-900">{editPost ? "Edit Post" : "Create New Post"}</DialogTitle>
+          <SheetTitle className="text-base font-semibold text-gray-900">{editPost ? "Edit Post" : "Create New Post"}</SheetTitle>
           <button onClick={onClose} className="w-7 h-7 rounded-full flex items-center justify-center hover:bg-gray-100 transition-colors">
             <X className="w-4 h-4 text-gray-500" />
           </button>
@@ -1094,13 +1094,13 @@ function ScheduleNowDialog({ open, onClose, onSave, connections, editPost, accou
 
         {/* Click-outside to close platform picker */}
         {showPlatformPicker && <div className="fixed inset-0 z-40" onClick={() => setShowPlatformPicker(false)} />}
-      </DialogContent>
-    </Dialog>
+      </SheetContent>
+    </Sheet>
 
     {/* Recurring config dialog — nested outside main dialog to avoid z-index issues */}
-    <Dialog open={showRecurringDialog} onOpenChange={v => !v && setShowRecurringDialog(false)}>
-      <DialogContent className="max-w-md">
-        <DialogTitle className="text-base font-semibold">Schedule Recurring Posts</DialogTitle>
+    <Sheet open={showRecurringDialog} onOpenChange={v => !v && setShowRecurringDialog(false)}>
+      <SheetContent className="w-[480px] sm:max-w-none flex flex-col p-0">
+        <SheetTitle className="text-base font-semibold">Schedule Recurring Posts</SheetTitle>
         <div className="space-y-4 py-2">
           <div className="space-y-1.5">
             <Label className="text-xs text-gray-600">Frequency</Label>
@@ -1190,8 +1190,8 @@ function ScheduleNowDialog({ open, onClose, onSave, connections, editPost, accou
             </Button>
           </div>
         </div>
-      </DialogContent>
-    </Dialog>
+      </SheetContent>
+    </Sheet>
     </React.Fragment>
   );
 }
@@ -1258,11 +1258,11 @@ function BulkCsvWizard({ open, onClose, onImport, connections }: {
   const STEPS = ["Upload file", "Select Socials", "Review Content"];
 
   return (
-    <Dialog open={open} onOpenChange={v => !v && onClose()}>
-      <DialogContent className="max-w-2xl p-0 gap-0 overflow-hidden">
+    <Sheet open={open} onOpenChange={v => !v && onClose()}>
+      <SheetContent className="w-[640px] sm:max-w-none flex flex-col p-0">
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b">
-          <DialogTitle className="text-base font-semibold">Bulk post upload</DialogTitle>
+          <SheetTitle className="text-base font-semibold">Bulk post upload</SheetTitle>
           <button onClick={onClose} className="w-7 h-7 flex items-center justify-center rounded-full hover:bg-gray-100 transition-colors">
             <X className="w-4 h-4 text-gray-500" />
           </button>
@@ -1460,8 +1460,8 @@ function BulkCsvWizard({ open, onClose, onImport, connections }: {
             )}
           </div>
         </div>
-      </DialogContent>
-    </Dialog>
+      </SheetContent>
+    </Sheet>
   );
 }
 
@@ -1892,17 +1892,17 @@ function HashtagGroupsDialog({ open, onClose, accountId }: { open: boolean; onCl
   const showForm = showCreateForm || editingGroup !== null;
 
   return (
-    <Dialog open={open} onOpenChange={v => !v && onClose()}>
-      <DialogContent className="max-w-2xl max-h-[90vh] flex flex-col p-0">
-        <DialogHeader className="px-6 py-4 border-b shrink-0">
+    <Sheet open={open} onOpenChange={v => !v && onClose()}>
+      <SheetContent className="w-[640px] sm:max-w-none flex flex-col p-0">
+        <SheetHeader className="px-6 py-4 border-b bg-gray-50 shrink-0">
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-lg bg-violet-100 flex items-center justify-center">
               <BookMarked className="w-4 h-4 text-violet-600" />
             </div>
-            <DialogTitle>Hashtag Groups</DialogTitle>
+            <SheetTitle>Hashtag Groups</SheetTitle>
             <span className="text-xs text-muted-foreground">({groups.length} group{groups.length !== 1 ? "s" : ""})</span>
           </div>
-        </DialogHeader>
+        </SheetHeader>
 
         <div className="flex flex-1 overflow-hidden min-h-0">
           {/* Groups list */}
@@ -2037,8 +2037,8 @@ function HashtagGroupsDialog({ open, onClose, accountId }: { open: boolean; onCl
             </div>
           )}
         </div>
-      </DialogContent>
-    </Dialog>
+      </SheetContent>
+    </Sheet>
   );
 }
 

@@ -10,7 +10,6 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -138,10 +137,12 @@ function ProductModal({ product, onClose, onSave }: { product: Product | null; o
   };
 
   return (
-    <Dialog open onOpenChange={onClose}>
-      <DialogContent className="max-w-lg">
-        <DialogHeader><DialogTitle>{product ? "Edit Product" : "New Product"}</DialogTitle></DialogHeader>
-        <div className="space-y-4 py-2 max-h-[70vh] overflow-y-auto pr-1">
+    <Sheet open onOpenChange={onClose}>
+      <SheetContent className="w-[480px] sm:max-w-[480px] flex flex-col p-0">
+        <SheetHeader className="px-6 py-4 border-b bg-gray-50 shrink-0">
+          <SheetTitle>{product ? "Edit Product" : "New Product"}</SheetTitle>
+        </SheetHeader>
+        <div className="flex-1 overflow-y-auto p-6 space-y-4">
           <div>
             <Label>Product Name *</Label>
             <Input className="mt-1" value={form.name} onChange={e => u("name", e.target.value)} placeholder="e.g. Monthly Retainer" />
@@ -222,12 +223,12 @@ function ProductModal({ product, onClose, onSave }: { product: Product | null; o
             <label htmlFor="active" className="text-sm text-gray-700 cursor-pointer">Active (visible for sale)</label>
           </div>
         </div>
-        <DialogFooter>
+        <div className="px-6 py-4 border-t bg-white flex justify-end gap-2 shrink-0">
           <Button variant="outline" onClick={onClose}>Cancel</Button>
           <Button onClick={handleSave}>{product ? "Save Changes" : "Create Product"}</Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </div>
+      </SheetContent>
+    </Sheet>
   );
 }
 

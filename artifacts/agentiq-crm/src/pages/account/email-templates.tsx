@@ -13,9 +13,7 @@ import {
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import {
-  Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription,
-} from "@/components/ui/dialog";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { apiFetch } from "@/lib/api";
 
 interface EmailTemplate {
@@ -235,12 +233,12 @@ export function AccountEmailTemplates({ accountId }: { accountId: number }) {
       )}
 
       {/* Preview info dialog */}
-      <Dialog open={!!previewTemplate} onOpenChange={() => setPreviewTemplate(null)}>
-        <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle>{previewTemplate?.name}</DialogTitle>
-            <DialogDescription>Template details</DialogDescription>
-          </DialogHeader>
+      <Sheet open={!!previewTemplate} onOpenChange={() => setPreviewTemplate(null)}>
+        <SheetContent className="w-[480px] sm:max-w-none flex flex-col p-0">
+          <SheetHeader className="px-6 py-4 border-b bg-gray-50 shrink-0">
+            <SheetTitle>{previewTemplate?.name}</SheetTitle>
+            <p className="text-sm text-gray-500 mt-1">Template details</p>
+          </SheetHeader>
           <div className="space-y-3 py-2">
             <div className="text-sm"><span className="font-medium">Subject:</span> {previewTemplate?.subject || <span className="text-muted-foreground italic">Not set</span>}</div>
             {previewTemplate?.preview_text && (
@@ -251,22 +249,22 @@ export function AccountEmailTemplates({ accountId }: { accountId: number }) {
               Use template variables like <code className="bg-white border px-1 rounded text-xs">{"{{contact.first_name}}"}</code> and <code className="bg-white border px-1 rounded text-xs">{"{{location.name}}"}</code> — they're replaced with real values when sent.
             </p>
           </div>
-          <DialogFooter>
+          <div className="px-6 py-4 border-t bg-white flex justify-end gap-2 shrink-0">
             <Button variant="outline" onClick={() => setPreviewTemplate(null)}>Close</Button>
             <Button onClick={() => { setPreviewTemplate(null); setLocation(`/accounts/${accountId}/email-templates/${previewTemplate!.id}/edit`); }}>
               <Pencil className="w-3.5 h-3.5 mr-1.5" /> Open Builder
             </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          </div>
+        </SheetContent>
+      </Sheet>
 
       {/* Create dialog */}
-      <Dialog open={createOpen} onOpenChange={setCreateOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>New Email Template</DialogTitle>
-            <DialogDescription>Give your template a name and subject. You'll design it in the builder.</DialogDescription>
-          </DialogHeader>
+      <Sheet open={createOpen} onOpenChange={setCreateOpen}>
+        <SheetContent className="w-[520px] sm:max-w-none flex flex-col p-0">
+          <SheetHeader className="px-6 py-4 border-b bg-gray-50 shrink-0">
+            <SheetTitle>New Email Template</SheetTitle>
+            <p className="text-sm text-gray-500 mt-1">Give your template a name and subject. You'll design it in the builder.</p>
+          </SheetHeader>
           <div className="space-y-4 py-2">
             <div className="space-y-1.5">
               <Label>Template Name <span className="text-destructive">*</span></Label>
@@ -278,15 +276,15 @@ export function AccountEmailTemplates({ accountId }: { accountId: number }) {
               <p className="text-xs text-muted-foreground">You can change this in the builder too.</p>
             </div>
           </div>
-          <DialogFooter>
+          <div className="px-6 py-4 border-t bg-white flex justify-end gap-2 shrink-0">
             <Button variant="outline" onClick={() => setCreateOpen(false)} disabled={creating}>Cancel</Button>
             <Button onClick={handleCreate} disabled={creating || !newName.trim()}>
               {creating ? <Loader2 className="w-3.5 h-3.5 animate-spin mr-1.5" /> : <Plus className="w-3.5 h-3.5 mr-1.5" />}
               Create & Open Builder
             </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          </div>
+        </SheetContent>
+      </Sheet>
     </div>
   );
 }

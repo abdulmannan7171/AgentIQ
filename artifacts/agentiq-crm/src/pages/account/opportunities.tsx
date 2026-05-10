@@ -6,7 +6,6 @@ import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -130,9 +129,9 @@ function PipelineConfigurator({ pipeline, onSave, onClose }: {
   const removeStage = (i: number) => setStages(prev=>prev.filter((_,j)=>j!==i));
 
   return (
-    <Dialog open onOpenChange={onClose}>
-      <DialogContent className="max-w-lg">
-        <DialogHeader><DialogTitle>{pipeline?"Edit Pipeline":"Create Pipeline"}</DialogTitle></DialogHeader>
+    <Sheet open onOpenChange={onClose}>
+      <SheetContent className="w-[540px] sm:max-w-none flex flex-col p-0">
+        <SheetHeader className="px-6 py-4 border-b bg-gray-50 shrink-0"><SheetTitle>{pipeline?"Edit Pipeline":"Create Pipeline"}</SheetTitle></SheetHeader>
         <div className="space-y-4 py-2">
           <div>
             <Label>Pipeline Name</Label>
@@ -154,12 +153,12 @@ function PipelineConfigurator({ pipeline, onSave, onClose }: {
             </div>
           </div>
         </div>
-        <DialogFooter>
+        <div className="px-6 py-4 border-t bg-white flex justify-end gap-2 shrink-0">
           <Button variant="outline" onClick={onClose}>Cancel</Button>
           <Button onClick={()=>onSave(name, stages)}>Save Pipeline</Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </div>
+      </SheetContent>
+    </Sheet>
   );
 }
 

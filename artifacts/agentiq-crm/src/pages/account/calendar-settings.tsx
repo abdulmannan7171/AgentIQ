@@ -5,7 +5,7 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -744,11 +744,11 @@ function ShareCalendarDialog({ open, onClose, cal, accountId, onSlugUpdated }: {
   };
 
   return (
-    <Dialog open={open} onOpenChange={v => !v && onClose()}>
-      <DialogContent className="max-w-lg">
-        <DialogHeader>
-          <DialogTitle>Share Calendar</DialogTitle>
-        </DialogHeader>
+    <Sheet open={open} onOpenChange={v => !v && onClose()}>
+      <SheetContent className="w-[540px] sm:max-w-none flex flex-col p-0">
+        <SheetHeader className="px-6 py-4 border-b bg-gray-50 shrink-0">
+          <SheetTitle>Share Calendar</SheetTitle>
+        </SheetHeader>
 
         <div className="flex items-center gap-3 py-2 border-b border-gray-100">
           <div className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0" style={{ backgroundColor: cal.color + "20" }}>
@@ -834,11 +834,11 @@ function ShareCalendarDialog({ open, onClose, cal, accountId, onSlugUpdated }: {
           </Tabs>
         )}
 
-        <DialogFooter>
+        <div className="px-6 py-4 border-t bg-white flex justify-end gap-2 shrink-0">
           <Button variant="outline" onClick={onClose}>Close</Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </div>
+      </SheetContent>
+    </Sheet>
   );
 }
 
@@ -908,11 +908,11 @@ function ConnectCalendarDialog({ open, onClose, onSaved, accountId }: {
   const handleClose = () => { if (!connecting) onClose(); };
 
   return (
-    <Dialog open={open} onOpenChange={v => !v && handleClose()}>
-      <DialogContent className="max-w-md">
-        <DialogHeader>
-          <DialogTitle>Connect Calendar</DialogTitle>
-        </DialogHeader>
+    <Sheet open={open} onOpenChange={v => !v && handleClose()}>
+      <SheetContent className="w-[480px] sm:max-w-none flex flex-col p-0">
+        <SheetHeader className="px-6 py-4 border-b bg-gray-50 shrink-0">
+          <SheetTitle>Connect Calendar</SheetTitle>
+        </SheetHeader>
         <div className="grid grid-cols-2 gap-3 py-2">
           {PROVIDERS.map(p => {
             const isOAuth = p.id === "google" || p.id === "outlook";
@@ -946,11 +946,11 @@ function ConnectCalendarDialog({ open, onClose, onSaved, accountId }: {
             );
           })}
         </div>
-        <DialogFooter>
+        <div className="px-6 py-4 border-t bg-white flex justify-end gap-2 shrink-0">
           <Button variant="outline" onClick={handleClose} disabled={!!connecting}>Cancel</Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </div>
+      </SheetContent>
+    </Sheet>
   );
 }
 
@@ -1180,9 +1180,9 @@ function CreateCalendarDialog({ open, onClose, onSave }: {
   };
 
   return (
-    <Dialog open={open} onOpenChange={v => !v && onClose()}>
-      <DialogContent className="max-w-md">
-        <DialogHeader><DialogTitle>Create Calendar</DialogTitle></DialogHeader>
+    <Sheet open={open} onOpenChange={v => !v && onClose()}>
+      <SheetContent className="w-[480px] sm:max-w-none flex flex-col p-0">
+        <SheetHeader className="px-6 py-4 border-b bg-gray-50 shrink-0"><SheetTitle>Create Calendar</SheetTitle></SheetHeader>
         <div className="space-y-4 py-1">
           <div>
             <p className="text-sm font-medium text-gray-700 mb-2">Calendar Type</p>
@@ -1205,12 +1205,12 @@ function CreateCalendarDialog({ open, onClose, onSave }: {
             <Input value={name} onChange={e => setName(e.target.value)} placeholder={type === "personal" ? "e.g. 1:1 Consultation" : "e.g. Support Team"} onKeyDown={e => e.key === "Enter" && save()} autoFocus />
           </div>
         </div>
-        <DialogFooter>
+        <div className="px-6 py-4 border-t bg-white flex justify-end gap-2 shrink-0">
           <Button variant="outline" onClick={onClose}>Cancel</Button>
           <Button onClick={save} disabled={!name.trim()}>Create Calendar</Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </div>
+      </SheetContent>
+    </Sheet>
   );
 }
 

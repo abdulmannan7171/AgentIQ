@@ -19,9 +19,6 @@ import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
 import {
-  Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter,
-} from "@/components/ui/dialog";
-import {
   Sheet, SheetContent, SheetHeader, SheetTitle,
 } from "@/components/ui/sheet";
 import {
@@ -680,11 +677,11 @@ function CreateContactDialog({
   }
 
   return (
-    <Dialog open onOpenChange={open => !open && onClose()}>
-      <DialogContent className="max-w-lg">
-        <DialogHeader>
-          <DialogTitle>Create Contact</DialogTitle>
-        </DialogHeader>
+    <Sheet open onOpenChange={open => !open && onClose()}>
+      <SheetContent className="w-[540px] sm:max-w-none flex flex-col p-0">
+        <SheetHeader className="px-6 py-4 border-b bg-gray-50 shrink-0">
+          <SheetTitle>Create Contact</SheetTitle>
+        </SheetHeader>
         <div className="grid grid-cols-2 gap-3 py-2">
           <div className="space-y-1">
             <Label className="text-xs">First Name</Label>
@@ -740,12 +737,12 @@ function CreateContactDialog({
             <Textarea rows={2} placeholder="Any notes..." value={form.notes} onChange={e => set("notes", e.target.value)} className="resize-none" />
           </div>
         </div>
-        <DialogFooter>
+        <div className="px-6 py-4 border-t bg-white flex justify-end gap-2 shrink-0">
           <Button variant="outline" onClick={onClose}>Cancel</Button>
           <Button onClick={handleCreate} disabled={saving}>{saving ? "Creating..." : "Create Contact"}</Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </div>
+      </SheetContent>
+    </Sheet>
   );
 }
 
@@ -883,14 +880,14 @@ function BulkActionBar({
 
       {/* ── Add to Workflow dialog ── */}
       {flowDialog && (
-        <Dialog open onOpenChange={open => !open && closeFlowDialog()}>
-          <DialogContent className="max-w-md">
-            <DialogHeader>
-              <DialogTitle className="flex items-center gap-2">
+        <Sheet open onOpenChange={open => !open && closeFlowDialog()}>
+          <SheetContent className="w-[480px] sm:max-w-none flex flex-col p-0">
+            <SheetHeader className="px-6 py-4 border-b bg-gray-50 shrink-0">
+              <SheetTitle className="flex items-center gap-2">
                 <Zap className="w-4 h-4 text-blue-500" />
                 Add to Workflow
-              </DialogTitle>
-            </DialogHeader>
+              </SheetTitle>
+            </SheetHeader>
 
             {enrollResult ? (
               /* Success state */
@@ -969,7 +966,7 @@ function BulkActionBar({
               </div>
             )}
 
-            <DialogFooter>
+            <div className="px-6 py-4 border-t bg-white flex justify-end gap-2 shrink-0">
               {enrollResult ? (
                 <Button onClick={closeFlowDialog}>Done</Button>
               ) : (
@@ -988,18 +985,18 @@ function BulkActionBar({
                   </Button>
                 </>
               )}
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
+            </div>
+          </SheetContent>
+        </Sheet>
       )}
 
       {/* ── Tag dialog ── */}
       {tagDialog && (
-        <Dialog open onOpenChange={() => setTagDialog(null)}>
-          <DialogContent className="max-w-sm">
-            <DialogHeader>
-              <DialogTitle>{tagDialog === "add" ? "Add Tag to" : "Remove Tag from"} {count} contacts</DialogTitle>
-            </DialogHeader>
+        <Sheet open onOpenChange={() => setTagDialog(null)}>
+          <SheetContent className="w-[400px] sm:max-w-none flex flex-col p-0">
+            <SheetHeader className="px-6 py-4 border-b bg-gray-50 shrink-0">
+              <SheetTitle>{tagDialog === "add" ? "Add Tag to" : "Remove Tag from"} {count} contacts</SheetTitle>
+            </SheetHeader>
             <div className="py-2 space-y-1.5">
               <Label className="text-xs">Tag</Label>
               <Input
@@ -1015,16 +1012,16 @@ function BulkActionBar({
                 }}
               />
             </div>
-            <DialogFooter>
+            <div className="px-6 py-4 border-t bg-white flex justify-end gap-2 shrink-0">
               <Button variant="outline" onClick={() => setTagDialog(null)}>Cancel</Button>
               <Button onClick={() => {
                 bulk(tagDialog === "add" ? "add_tags" : "remove_tags", { tags: [tagInput.trim()] });
                 setTagDialog(null);
                 setTagInput("");
               }}>Apply</Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
+            </div>
+          </SheetContent>
+        </Sheet>
       )}
     </>
   );

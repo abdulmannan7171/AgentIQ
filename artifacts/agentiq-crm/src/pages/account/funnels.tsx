@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
@@ -348,9 +348,9 @@ export function AccountFunnels({ accountId }: { accountId: number }) {
       </div>
 
       {/* Create Modal */}
-      <Dialog open={showCreate} onOpenChange={setShowCreate}>
-        <DialogContent className="max-w-2xl">
-          <DialogHeader><DialogTitle>Create New Funnel</DialogTitle></DialogHeader>
+      <Sheet open={showCreate} onOpenChange={setShowCreate}>
+        <SheetContent className="w-[640px] sm:max-w-none flex flex-col p-0">
+          <SheetHeader className="px-6 py-4 border-b bg-gray-50 shrink-0"><SheetTitle>Create New Funnel</SheetTitle></SheetHeader>
           <div className="space-y-5 py-2">
             <div>
               <Label>Funnel Name</Label>
@@ -383,14 +383,14 @@ export function AccountFunnels({ accountId }: { accountId: number }) {
               </div>
             </div>
           </div>
-          <DialogFooter>
+          <div className="px-6 py-4 border-t bg-white flex justify-end gap-2 shrink-0">
             <Button variant="outline" onClick={()=>setShowCreate(false)}>Cancel</Button>
             <Button onClick={handleCreate} disabled={creating}>
               {creating ? <><RefreshCw className="w-4 h-4 mr-2 animate-spin" />Creating...</> : "Create Funnel"}
             </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          </div>
+        </SheetContent>
+      </Sheet>
     </div>
   );
 }

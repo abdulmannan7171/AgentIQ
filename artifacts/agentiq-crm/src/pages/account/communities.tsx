@@ -4,7 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
@@ -133,8 +133,8 @@ function CommunityDetail({ community, onClose }: { community: Community; onClose
   };
 
   return (
-    <Dialog open onOpenChange={onClose}>
-      <DialogContent className="max-w-4xl h-[85vh] flex flex-col p-0">
+    <Sheet open onOpenChange={onClose}>
+      <SheetContent className="w-[720px] sm:max-w-none flex flex-col p-0">
         <div className="h-28 bg-gradient-to-r from-violet-600 to-blue-600 relative shrink-0">
           <button onClick={onClose} className="absolute top-3 right-3 w-7 h-7 rounded-full bg-black/20 flex items-center justify-center text-white hover:bg-black/40 transition-colors">✕</button>
           <div className="absolute -bottom-8 left-6 w-16 h-16 rounded-2xl bg-white border-4 border-white shadow-lg flex items-center justify-center">
@@ -189,8 +189,8 @@ function CommunityDetail({ community, onClose }: { community: Community; onClose
             )}
           </div>
         </div>
-      </DialogContent>
-    </Dialog>
+      </SheetContent>
+    </Sheet>
   );
 }
 
@@ -300,9 +300,9 @@ export function AccountCommunities({ accountId }: { accountId: number }) {
         )}
       </div>
 
-      <Dialog open={showCreate} onOpenChange={setShowCreate}>
-        <DialogContent className="max-w-md">
-          <DialogHeader><DialogTitle>Create Community</DialogTitle></DialogHeader>
+      <Sheet open={showCreate} onOpenChange={setShowCreate}>
+        <SheetContent className="w-[480px] sm:max-w-none flex flex-col p-0">
+          <SheetHeader className="px-6 py-4 border-b bg-gray-50 shrink-0"><SheetTitle>Create Community</SheetTitle></SheetHeader>
           <div className="space-y-4 py-2">
             <div>
               <Label>Community Name</Label>
@@ -313,12 +313,12 @@ export function AccountCommunities({ accountId }: { accountId: number }) {
               <Textarea className="mt-1 resize-none" rows={3} value={newDesc} onChange={e=>setNewDesc(e.target.value)} placeholder="What is this community about?" />
             </div>
           </div>
-          <DialogFooter>
+          <div className="px-6 py-4 border-t bg-white flex justify-end gap-2 shrink-0">
             <Button variant="outline" onClick={()=>setShowCreate(false)}>Cancel</Button>
             <Button onClick={handleCreate}>Create Community</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          </div>
+        </SheetContent>
+      </Sheet>
 
       {viewCommunity && <CommunityDetail community={viewCommunity} onClose={()=>setViewCommunity(null)} />}
     </div>

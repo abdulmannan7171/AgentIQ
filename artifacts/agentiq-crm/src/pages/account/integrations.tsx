@@ -4,9 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
-} from "@/components/ui/dialog";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { useToast } from "@/hooks/use-toast";
 import {
   CheckCircle2, Loader2, ExternalLink, ChevronRight, Unplug, RefreshCw,
@@ -295,19 +293,19 @@ function SetupRequiredDialog({ platform, open, onClose }: { platform: SocialPlat
   const info = setupInstructions[platform.key];
 
   return (
-    <Dialog open={open} onOpenChange={v => { if (!v) onClose(); }}>
-      <DialogContent className="max-w-md">
-        <DialogHeader>
+    <Sheet open={open} onOpenChange={v => { if (!v) onClose(); }}>
+      <SheetContent className="w-[480px] sm:max-w-none flex flex-col p-0">
+        <SheetHeader className="px-6 py-4 border-b bg-gray-50 shrink-0">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style={{ background: platform.bg + "18", border: `1.5px solid ${platform.bg}30` }}>
               <Logo size={22} />
             </div>
             <div>
-              <DialogTitle>Set up {platform.label}</DialogTitle>
-              <DialogDescription className="text-xs mt-0.5">OAuth credentials required to enable this connection.</DialogDescription>
+              <SheetTitle>Set up {platform.label}</SheetTitle>
+              <p className="text-xs mt-0.5">OAuth credentials required to enable this connection.</p>
             </div>
           </div>
-        </DialogHeader>
+        </SheetHeader>
         <div className="space-y-4">
           {info && (
             <>
@@ -342,11 +340,11 @@ function SetupRequiredDialog({ platform, open, onClose }: { platform: SocialPlat
             </>
           )}
         </div>
-        <DialogFooter>
+        <div className="px-6 py-4 border-t bg-white flex justify-end gap-2 shrink-0">
           <Button variant="outline" onClick={onClose} className="text-xs h-8">Close</Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </div>
+      </SheetContent>
+    </Sheet>
   );
 }
 
@@ -370,21 +368,21 @@ function PagePickerDialog({
   const label = platform === "instagram" ? "Instagram" : platform === "linkedin" ? "LinkedIn" : "Facebook";
 
   return (
-    <Dialog open={open} onOpenChange={v => { if (!v) onClose(); }}>
-      <DialogContent className="max-w-sm">
-        <DialogHeader>
+    <Sheet open={open} onOpenChange={v => { if (!v) onClose(); }}>
+      <SheetContent className="w-[400px] sm:max-w-none flex flex-col p-0">
+        <SheetHeader className="px-6 py-4 border-b bg-gray-50 shrink-0">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style={{ background: color + "18", border: `1.5px solid ${color}30` }}>
               <Logo size={22} />
             </div>
             <div>
-              <DialogTitle>Select {label} {platform === "instagram" ? "Account" : "Page"}</DialogTitle>
-              <DialogDescription className="text-xs mt-0.5">
+              <SheetTitle>Select {label} {platform === "instagram" ? "Account" : "Page"}</SheetTitle>
+              <p className="text-xs mt-0.5">
                 Choose which {platform === "instagram" ? "Instagram account" : platform === "linkedin" ? "LinkedIn profile" : "Facebook Page"} to connect.
-              </DialogDescription>
+              </p>
             </div>
           </div>
-        </DialogHeader>
+        </SheetHeader>
 
         {session?.error ? (
           <div className="rounded-lg bg-red-50 border border-red-200 p-3 flex items-start gap-2">
@@ -428,11 +426,11 @@ function PagePickerDialog({
           </div>
         )}
 
-        <DialogFooter>
+        <div className="px-6 py-4 border-t bg-white flex justify-end gap-2 shrink-0">
           <Button variant="outline" size="sm" onClick={onClose} disabled={saving} className="text-xs h-8">Cancel</Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </div>
+      </SheetContent>
+    </Sheet>
   );
 }
 
@@ -910,21 +908,21 @@ export function AccountIntegrations({ accountId }: { accountId: number }) {
       />
 
       {/* ── Credential Wizard Dialog (Communication) ── */}
-      <Dialog open={!!wizardOpen} onOpenChange={open => { if (!open) setWizardOpen(null); }}>
-        <DialogContent className="max-w-lg">
+      <Sheet open={!!wizardOpen} onOpenChange={open => { if (!open) setWizardOpen(null); }}>
+        <SheetContent className="w-[540px] sm:max-w-none flex flex-col p-0">
           {activeWizardProvider && (() => {
             const Logo = activeWizardProvider.logo as React.ComponentType<any>;
             return (
               <>
-                <DialogHeader>
+                <SheetHeader className="px-6 py-4 border-b bg-gray-50 shrink-0">
                   <div className="flex items-center gap-3">
                     <div className="shrink-0"><Logo /></div>
                     <div>
-                      <DialogTitle>Connect {activeWizardProvider.label}</DialogTitle>
-                      <DialogDescription className="text-xs mt-0.5">{activeWizardProvider.tagline}</DialogDescription>
+                      <SheetTitle>Connect {activeWizardProvider.label}</SheetTitle>
+                      <p className="text-xs mt-0.5">{activeWizardProvider.tagline}</p>
                     </div>
                   </div>
-                </DialogHeader>
+                </SheetHeader>
                 {totalSteps > 1 && (
                   <div className="flex items-center gap-1">
                     {Array.from({ length: totalSteps }).map((_, i) => (
@@ -960,7 +958,7 @@ export function AccountIntegrations({ accountId }: { accountId: number }) {
                     </div>
                   )}
                 </div>
-                <DialogFooter className="gap-2">
+                <div className="px-6 py-4 border-t bg-white flex justify-end gap-2 shrink-0">
                   {wizardStep > 0 && <Button variant="outline" size="sm" onClick={() => setWizardStep(s => s - 1)}>Back</Button>}
                   {isLastStep ? (
                     <>
@@ -980,12 +978,12 @@ export function AccountIntegrations({ accountId }: { accountId: number }) {
                       Next <ChevronRight className="h-3.5 w-3.5 ml-1" />
                     </Button>
                   )}
-                </DialogFooter>
+                </div>
               </>
             );
           })()}
-        </DialogContent>
-      </Dialog>
+        </SheetContent>
+      </Sheet>
     </div>
   );
 }

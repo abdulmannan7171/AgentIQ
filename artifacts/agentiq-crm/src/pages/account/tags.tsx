@@ -2,9 +2,7 @@ import { useState, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter,
-} from "@/components/ui/dialog";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { useToast } from "@/hooks/use-toast";
 import {
   Plus, Trash2, Tag, Search, Pencil, ChevronRight, Check, ArrowUpDown,
@@ -310,11 +308,11 @@ export function AccountTags({ accountId: _accountId }: { accountId: number }) {
       </div>
 
       {/* ── Edit Dialog ── */}
-      <Dialog open={editTarget !== null} onOpenChange={open => !open && setEditTarget(null)}>
-        <DialogContent className="max-w-sm">
-          <DialogHeader>
-            <DialogTitle>Edit Tag</DialogTitle>
-          </DialogHeader>
+      <Sheet open={editTarget !== null} onOpenChange={open => !open && setEditTarget(null)}>
+        <SheetContent className="w-[400px] sm:max-w-none flex flex-col p-0">
+          <SheetHeader className="px-6 py-4 border-b bg-gray-50 shrink-0">
+            <SheetTitle>Edit Tag</SheetTitle>
+          </SheetHeader>
           <div className="space-y-4 py-1">
             <div className="space-y-1.5">
               <Label className="text-xs font-semibold text-gray-700">Tag Name</Label>
@@ -353,19 +351,19 @@ export function AccountTags({ accountId: _accountId }: { accountId: number }) {
               </div>
             </div>
           </div>
-          <DialogFooter>
+          <div className="px-6 py-4 border-t bg-white flex justify-end gap-2 shrink-0">
             <Button variant="outline" onClick={() => setEditTarget(null)}>Cancel</Button>
             <Button onClick={handleEdit}>Save Changes</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          </div>
+        </SheetContent>
+      </Sheet>
 
       {/* ── Delete Confirm Dialog ── */}
-      <Dialog open={deleteTarget !== null} onOpenChange={open => !open && setDeleteTarget(null)}>
-        <DialogContent className="max-w-sm">
-          <DialogHeader>
-            <DialogTitle>Delete Tag?</DialogTitle>
-          </DialogHeader>
+      <Sheet open={deleteTarget !== null} onOpenChange={open => !open && setDeleteTarget(null)}>
+        <SheetContent className="w-[400px] sm:max-w-none flex flex-col p-0">
+          <SheetHeader className="px-6 py-4 border-b bg-gray-50 shrink-0">
+            <SheetTitle>Delete Tag?</SheetTitle>
+          </SheetHeader>
           <div className="py-2 space-y-3">
             <p className="text-sm text-gray-600">
               Delete <span className="font-semibold">"{deleteTarget?.name}"</span>?
@@ -379,12 +377,12 @@ export function AccountTags({ accountId: _accountId }: { accountId: number }) {
               </div>
             )}
           </div>
-          <DialogFooter>
+          <div className="px-6 py-4 border-t bg-white flex justify-end gap-2 shrink-0">
             <Button variant="outline" onClick={() => setDeleteTarget(null)}>Cancel</Button>
             <Button variant="destructive" onClick={handleDelete}>Delete Tag</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          </div>
+        </SheetContent>
+      </Sheet>
     </div>
   );
 }

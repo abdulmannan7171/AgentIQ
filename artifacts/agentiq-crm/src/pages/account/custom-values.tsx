@@ -3,9 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter,
-} from "@/components/ui/dialog";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
@@ -429,11 +427,11 @@ export function AccountCustomValues({ accountId: _accountId }: { accountId: numb
       </div>
 
       {/* ── Add / Edit Dialog ── */}
-      <Dialog open={valueDialog !== null} onOpenChange={open => !open && setValueDialog(null)}>
-        <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle>{valueDialog === "edit" ? "Edit Custom Value" : "Add Custom Value"}</DialogTitle>
-          </DialogHeader>
+      <Sheet open={valueDialog !== null} onOpenChange={open => !open && setValueDialog(null)}>
+        <SheetContent className="w-[480px] sm:max-w-none flex flex-col p-0">
+          <SheetHeader className="px-6 py-4 border-b bg-gray-50 shrink-0">
+            <SheetTitle>{valueDialog === "edit" ? "Edit Custom Value" : "Add Custom Value"}</SheetTitle>
+          </SheetHeader>
           <div className="space-y-4 py-1">
             {/* Name */}
             <div className="space-y-1.5">
@@ -486,19 +484,19 @@ export function AccountCustomValues({ accountId: _accountId }: { accountId: numb
               </Select>
             </div>
           </div>
-          <DialogFooter>
+          <div className="px-6 py-4 border-t bg-white flex justify-end gap-2 shrink-0">
             <Button variant="outline" onClick={() => setValueDialog(null)}>Cancel</Button>
             <Button onClick={handleSaveValue}>{valueDialog === "edit" ? "Save Changes" : "Add Value"}</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          </div>
+        </SheetContent>
+      </Sheet>
 
       {/* ── Add Folder Dialog ── */}
-      <Dialog open={folderDialog} onOpenChange={setFolderDialog}>
-        <DialogContent className="max-w-sm">
-          <DialogHeader>
-            <DialogTitle>New Folder</DialogTitle>
-          </DialogHeader>
+      <Sheet open={folderDialog} onOpenChange={setFolderDialog}>
+        <SheetContent className="w-[400px] sm:max-w-none flex flex-col p-0">
+          <SheetHeader className="px-6 py-4 border-b bg-gray-50 shrink-0">
+            <SheetTitle>New Folder</SheetTitle>
+          </SheetHeader>
           <div className="py-2 space-y-1.5">
             <Label className="text-xs font-semibold text-gray-700">Folder Name</Label>
             <Input
@@ -509,35 +507,35 @@ export function AccountCustomValues({ accountId: _accountId }: { accountId: numb
               autoFocus
             />
           </div>
-          <DialogFooter>
+          <div className="px-6 py-4 border-t bg-white flex justify-end gap-2 shrink-0">
             <Button variant="outline" onClick={() => setFolderDialog(false)}>Cancel</Button>
             <Button onClick={handleAddFolder}>Create Folder</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          </div>
+        </SheetContent>
+      </Sheet>
 
       {/* ── Delete Folder Confirm ── */}
-      <Dialog open={deleteFolderTarget !== null} onOpenChange={open => !open && setDeleteFolderTarget(null)}>
-        <DialogContent className="max-w-sm">
-          <DialogHeader><DialogTitle>Delete Folder?</DialogTitle></DialogHeader>
+      <Sheet open={deleteFolderTarget !== null} onOpenChange={open => !open && setDeleteFolderTarget(null)}>
+        <SheetContent className="w-[400px] sm:max-w-none flex flex-col p-0">
+          <SheetHeader className="px-6 py-4 border-b bg-gray-50 shrink-0"><SheetTitle>Delete Folder?</SheetTitle></SheetHeader>
           <div className="py-2">
             <p className="text-sm text-gray-600">
               Deleting <span className="font-semibold">"{deleteFolderTarget?.name}"</span> will permanently remove all values inside it. This cannot be undone.
             </p>
           </div>
-          <DialogFooter>
+          <div className="px-6 py-4 border-t bg-white flex justify-end gap-2 shrink-0">
             <Button variant="outline" onClick={() => setDeleteFolderTarget(null)}>Cancel</Button>
             <Button variant="destructive" onClick={() => deleteFolderTarget && handleDeleteFolder(deleteFolderTarget)}>
               Delete Folder & Values
             </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          </div>
+        </SheetContent>
+      </Sheet>
 
       {/* ── Delete Value Confirm ── */}
-      <Dialog open={deleteValueTarget !== null} onOpenChange={open => !open && setDeleteValueTarget(null)}>
-        <DialogContent className="max-w-sm">
-          <DialogHeader><DialogTitle>Delete Custom Value?</DialogTitle></DialogHeader>
+      <Sheet open={deleteValueTarget !== null} onOpenChange={open => !open && setDeleteValueTarget(null)}>
+        <SheetContent className="w-[400px] sm:max-w-none flex flex-col p-0">
+          <SheetHeader className="px-6 py-4 border-b bg-gray-50 shrink-0"><SheetTitle>Delete Custom Value?</SheetTitle></SheetHeader>
           <div className="py-2 space-y-2">
             <p className="text-sm text-gray-600">
               Are you sure you want to delete <span className="font-semibold">"{deleteValueTarget?.name}"</span>?
@@ -546,12 +544,12 @@ export function AccountCustomValues({ accountId: _accountId }: { accountId: numb
               Any emails, workflows, or messages referencing <code className="font-mono">{deleteValueTarget ? mergeTag(deleteValueTarget.key) : ""}</code> will display a blank value after deletion.
             </p>
           </div>
-          <DialogFooter>
+          <div className="px-6 py-4 border-t bg-white flex justify-end gap-2 shrink-0">
             <Button variant="outline" onClick={() => setDeleteValueTarget(null)}>Cancel</Button>
             <Button variant="destructive" onClick={handleDeleteValue}>Delete Value</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          </div>
+        </SheetContent>
+      </Sheet>
     </div>
   );
 }

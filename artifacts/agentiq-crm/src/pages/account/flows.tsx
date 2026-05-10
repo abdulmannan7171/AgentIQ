@@ -30,13 +30,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-} from "@/components/ui/dialog";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -262,11 +256,11 @@ export function AccountFlows({ accountId }: { accountId: number }) {
       </div>
 
       {/* Create Flow Dialog */}
-      <Dialog open={createDialogOpen} onOpenChange={setCreateDialogOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Create Flow</DialogTitle>
-          </DialogHeader>
+      <Sheet open={createDialogOpen} onOpenChange={setCreateDialogOpen}>
+        <SheetContent className="w-[520px] sm:max-w-none flex flex-col p-0">
+          <SheetHeader className="px-6 py-4 border-b bg-gray-50 shrink-0">
+            <SheetTitle>Create Flow</SheetTitle>
+          </SheetHeader>
           <div className="py-2 space-y-1.5">
             <Label>Flow Name</Label>
             <Input
@@ -277,21 +271,21 @@ export function AccountFlows({ accountId }: { accountId: number }) {
               autoFocus
             />
           </div>
-          <DialogFooter>
+          <div className="px-6 py-4 border-t bg-white flex justify-end gap-2 shrink-0">
             <Button variant="outline" onClick={() => setCreateDialogOpen(false)}>Cancel</Button>
             <Button onClick={() => createMutation.mutate(newFlowName)} disabled={createMutation.isPending}>
               {createMutation.isPending ? "Creating..." : "Create & Open Builder"}
             </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          </div>
+        </SheetContent>
+      </Sheet>
 
       {/* Create Folder Dialog */}
-      <Dialog open={folderDialogOpen} onOpenChange={setFolderDialogOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>New Folder</DialogTitle>
-          </DialogHeader>
+      <Sheet open={folderDialogOpen} onOpenChange={setFolderDialogOpen}>
+        <SheetContent className="w-[520px] sm:max-w-none flex flex-col p-0">
+          <SheetHeader className="px-6 py-4 border-b bg-gray-50 shrink-0">
+            <SheetTitle>New Folder</SheetTitle>
+          </SheetHeader>
           <div className="py-2 space-y-1.5">
             <Label>Folder Name</Label>
             <Input
@@ -302,12 +296,12 @@ export function AccountFlows({ accountId }: { accountId: number }) {
               autoFocus
             />
           </div>
-          <DialogFooter>
+          <div className="px-6 py-4 border-t bg-white flex justify-end gap-2 shrink-0">
             <Button variant="outline" onClick={() => setFolderDialogOpen(false)}>Cancel</Button>
             <Button onClick={handleAddFolder}>Create Folder</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          </div>
+        </SheetContent>
+      </Sheet>
     </div>
   );
 }

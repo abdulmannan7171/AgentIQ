@@ -9,7 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import {
   Plus, Mic, MoreHorizontal, Trash2, Edit3, Loader2,
@@ -81,12 +81,12 @@ function AgentModal({ agent, onClose, onSave }: {
   };
 
   return (
-    <Dialog open onOpenChange={onClose}>
-      <DialogContent className="max-w-2xl">
-        <DialogHeader>
-          <DialogTitle>{agent ? "Edit Voice Agent" : "Create Voice Agent"}</DialogTitle>
-        </DialogHeader>
-        <div className="space-y-4 py-2 max-h-[72vh] overflow-y-auto pr-1">
+    <Sheet open onOpenChange={onClose}>
+      <SheetContent className="w-[560px] sm:max-w-[560px] flex flex-col p-0">
+        <SheetHeader className="px-6 py-4 border-b bg-gray-50 shrink-0">
+          <SheetTitle>{agent ? "Edit Voice Agent" : "Create Voice Agent"}</SheetTitle>
+        </SheetHeader>
+        <div className="flex-1 overflow-y-auto p-6 space-y-4">
           {/* Identity */}
           <div className="grid grid-cols-2 gap-4">
             <div className="col-span-2">
@@ -163,12 +163,12 @@ function AgentModal({ agent, onClose, onSave }: {
             </div>
           </div>
         </div>
-        <DialogFooter>
+        <div className="px-6 py-4 border-t bg-white flex justify-end gap-2 shrink-0">
           <Button variant="outline" onClick={onClose}>Cancel</Button>
           <Button onClick={handleSave}>{agent ? "Save Changes" : "Create Agent"}</Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </div>
+      </SheetContent>
+    </Sheet>
   );
 }
 

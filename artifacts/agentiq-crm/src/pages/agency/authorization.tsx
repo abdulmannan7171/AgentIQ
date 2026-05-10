@@ -15,13 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-} from "@/components/ui/dialog";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import {
   Select,
   SelectContent,
@@ -686,11 +680,11 @@ export function AgencyAuthorization() {
       )}
 
       {/* ── Invite / Create user dialog ──────────────────────────────────────── */}
-      <Dialog open={inviteOpen} onOpenChange={(o) => { if (!o) { setCreatedPassword(null); } setInviteOpen(o); }}>
-        <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle>Add member</DialogTitle>
-          </DialogHeader>
+      <Sheet open={inviteOpen} onOpenChange={(o) => { if (!o) { setCreatedPassword(null); } setInviteOpen(o); }}>
+        <SheetContent className="w-[480px] sm:max-w-none flex flex-col p-0">
+          <SheetHeader className="px-6 py-4 border-b bg-gray-50 shrink-0">
+            <SheetTitle>Add member</SheetTitle>
+          </SheetHeader>
 
           {createdPassword ? (
             <div className="space-y-4">
@@ -719,9 +713,9 @@ export function AgencyAuthorization() {
                   </p>
                 </div>
               </div>
-              <DialogFooter>
+              <div className="px-6 py-4 border-t bg-white flex justify-end gap-2 shrink-0">
                 <Button onClick={() => { setCreatedPassword(null); setInviteOpen(false); }}>Done</Button>
-              </DialogFooter>
+              </div>
             </div>
           ) : (
             <div className="space-y-4 py-2">
@@ -788,7 +782,7 @@ export function AgencyAuthorization() {
                 </div>
               )}
 
-              <DialogFooter>
+              <div className="px-6 py-4 border-t bg-white flex justify-end gap-2 shrink-0">
                 <Button variant="outline" onClick={() => setInviteOpen(false)}>Cancel</Button>
                 <Button
                   onClick={handleInvite}
@@ -796,18 +790,18 @@ export function AgencyAuthorization() {
                 >
                   {inviteLoading ? "..." : inviteForm.createUser ? "Create & add" : "Send invite"}
                 </Button>
-              </DialogFooter>
+              </div>
             </div>
           )}
-        </DialogContent>
-      </Dialog>
+        </SheetContent>
+      </Sheet>
 
       {/* ── Edit role dialog ─────────────────────────────────────────────────── */}
-      <Dialog open={editOpen} onOpenChange={setEditOpen}>
-        <DialogContent className="max-w-sm">
-          <DialogHeader>
-            <DialogTitle>Change role — {selectedMember ? memberDisplayName(selectedMember) : ""}</DialogTitle>
-          </DialogHeader>
+      <Sheet open={editOpen} onOpenChange={setEditOpen}>
+        <SheetContent className="w-[400px] sm:max-w-none flex flex-col p-0">
+          <SheetHeader className="px-6 py-4 border-b bg-gray-50 shrink-0">
+            <SheetTitle>Change role — {selectedMember ? memberDisplayName(selectedMember) : ""}</SheetTitle>
+          </SheetHeader>
           <div className="space-y-4 py-2">
             <div className="space-y-1.5">
               <Label>New role</Label>
@@ -827,24 +821,24 @@ export function AgencyAuthorization() {
               </div>
             )}
           </div>
-          <DialogFooter>
+          <div className="px-6 py-4 border-t bg-white flex justify-end gap-2 shrink-0">
             <Button variant="outline" onClick={() => setEditOpen(false)}>Cancel</Button>
             <Button onClick={handleEditRole} disabled={editLoading}>
               {editLoading ? "Saving..." : "Save"}
             </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          </div>
+        </SheetContent>
+      </Sheet>
 
       {/* ── Permission overrides dialog ──────────────────────────────────────── */}
-      <Dialog open={permsOpen} onOpenChange={setPermsOpen}>
-        <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
+      <Sheet open={permsOpen} onOpenChange={setPermsOpen}>
+        <SheetContent className="w-[640px] sm:max-w-none flex flex-col p-0">
+          <SheetHeader className="px-6 py-4 border-b bg-gray-50 shrink-0">
+            <SheetTitle className="flex items-center gap-2">
               <ShieldCheck className="w-4 h-4" />
               Permission overrides — {selectedMember ? memberDisplayName(selectedMember) : ""}
-            </DialogTitle>
-          </DialogHeader>
+            </SheetTitle>
+          </SheetHeader>
 
           {selectedMember && (
             <div className="space-y-1 mb-2">
@@ -920,14 +914,14 @@ export function AgencyAuthorization() {
             })}
           </div>
 
-          <DialogFooter className="sticky bottom-0 bg-background pt-4 border-t mt-4">
+          <div className="px-6 py-4 border-t bg-white flex justify-end gap-2 shrink-0">
             <Button variant="outline" onClick={() => setPermsOpen(false)}>Cancel</Button>
             <Button onClick={handleSavePerms} disabled={permsLoading}>
               {permsLoading ? "Saving..." : "Save overrides"}
             </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          </div>
+        </SheetContent>
+      </Sheet>
     </div>
   );
 }

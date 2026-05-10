@@ -4,9 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
-import {
-  Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter,
-} from "@/components/ui/dialog";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
@@ -390,12 +388,12 @@ export function AccountPrivateIntegrations({ accountId: _accountId }: { accountI
       </div>
 
       {/* ── Create / Edit Dialog ── */}
-      <Dialog open={dialog === "create" || dialog === "edit"} onOpenChange={open => !open && close()}>
-        <DialogContent className="max-w-lg max-h-[88vh] flex flex-col p-0 gap-0 overflow-hidden">
-          <DialogHeader className="px-6 pt-5 pb-4 border-b border-gray-100 shrink-0">
-            <DialogTitle className="text-base font-bold">
+      <Sheet open={dialog === "create" || dialog === "edit"} onOpenChange={open => !open && close()}>
+        <SheetContent className="w-[540px] sm:max-w-none flex flex-col p-0">
+          <SheetHeader className="px-6 py-4 border-b bg-gray-50 shrink-0">
+            <SheetTitle className="text-base font-bold">
               {dialog === "edit" ? "Edit Integration" : "New Private Integration"}
-            </DialogTitle>
+            </SheetTitle>
             {dialog === "create" && (
               <div className="flex items-center gap-2 mt-3">
                 {[1, 2].map(s => (
@@ -411,7 +409,7 @@ export function AccountPrivateIntegrations({ accountId: _accountId }: { accountI
                 ))}
               </div>
             )}
-          </DialogHeader>
+          </SheetHeader>
 
           <div className="flex-1 overflow-y-auto px-6 py-5">
             {/* Step 1: Name & description */}
@@ -451,7 +449,7 @@ export function AccountPrivateIntegrations({ accountId: _accountId }: { accountI
             ) : null}
           </div>
 
-          <DialogFooter className="px-6 py-4 border-t border-gray-100 shrink-0 bg-gray-50/50">
+          <div className="px-6 py-4 border-t bg-white flex justify-end gap-2 shrink-0">
             <div className="flex items-center justify-between w-full">
               <Button variant="outline" onClick={() => {
                 if (dialog === "create" && step === 2) setStep(1);
@@ -472,19 +470,19 @@ export function AccountPrivateIntegrations({ accountId: _accountId }: { accountI
                 <Button onClick={handleEdit}>Save Changes</Button>
               )}
             </div>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          </div>
+        </SheetContent>
+      </Sheet>
 
       {/* ── Token Reveal Dialog (after create or rotate) ── */}
-      <Dialog open={dialog === "token"} onOpenChange={open => { if (!open) { close(); } }}>
-        <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
+      <Sheet open={dialog === "token"} onOpenChange={open => { if (!open) { close(); } }}>
+        <SheetContent className="w-[480px] sm:max-w-none flex flex-col p-0">
+          <SheetHeader className="px-6 py-4 border-b bg-gray-50 shrink-0">
+            <SheetTitle className="flex items-center gap-2">
               <Key className="w-4 h-4 text-emerald-600" />
               Your Integration Token
-            </DialogTitle>
-          </DialogHeader>
+            </SheetTitle>
+          </SheetHeader>
           <div className="space-y-4 py-1">
             <div className="bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 flex items-start gap-2.5">
               <AlertTriangle className="w-4 h-4 text-amber-500 mt-0.5 shrink-0" />
@@ -515,20 +513,20 @@ export function AccountPrivateIntegrations({ accountId: _accountId }: { accountI
               Use this token in the <code className="bg-gray-100 px-1 py-0.5 rounded font-mono">Authorization</code> header of your API requests. Treat it like a password.
             </p>
           </div>
-          <DialogFooter>
+          <div className="px-6 py-4 border-t bg-white flex justify-end gap-2 shrink-0">
             <Button onClick={close} className="w-full">I've copied my token</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          </div>
+        </SheetContent>
+      </Sheet>
 
       {/* ── Rotate Token Dialog ── */}
-      <Dialog open={dialog === "rotate"} onOpenChange={open => !open && close()}>
-        <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
+      <Sheet open={dialog === "rotate"} onOpenChange={open => !open && close()}>
+        <SheetContent className="w-[480px] sm:max-w-none flex flex-col p-0">
+          <SheetHeader className="px-6 py-4 border-b bg-gray-50 shrink-0">
+            <SheetTitle className="flex items-center gap-2">
               <RefreshCw className="w-4 h-4 text-blue-600" /> Rotate Token
-            </DialogTitle>
-          </DialogHeader>
+            </SheetTitle>
+          </SheetHeader>
           <div className="space-y-4 py-1">
             <p className="text-sm text-gray-600">Choose how to handle the token rotation for <span className="font-semibold">"{target?.name}"</span>.</p>
             <div className="space-y-2">
@@ -568,23 +566,23 @@ export function AccountPrivateIntegrations({ accountId: _accountId }: { accountI
               </div>
             )}
           </div>
-          <DialogFooter>
+          <div className="px-6 py-4 border-t bg-white flex justify-end gap-2 shrink-0">
             <Button variant="outline" onClick={close}>Cancel</Button>
             <Button variant={rotateMode === "now" ? "destructive" : "default"} onClick={handleRotate}>
               Continue — Rotate Token
             </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          </div>
+        </SheetContent>
+      </Sheet>
 
       {/* ── Rotation Status Dialog ── */}
-      <Dialog open={dialog === "rotation-info"} onOpenChange={open => !open && close()}>
-        <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
+      <Sheet open={dialog === "rotation-info"} onOpenChange={open => !open && close()}>
+        <SheetContent className="w-[480px] sm:max-w-none flex flex-col p-0">
+          <SheetHeader className="px-6 py-4 border-b bg-gray-50 shrink-0">
+            <SheetTitle className="flex items-center gap-2">
               <RefreshCw className="w-4 h-4 text-amber-500" /> Token Rotation in Progress
-            </DialogTitle>
-          </DialogHeader>
+            </SheetTitle>
+          </SheetHeader>
           <div className="space-y-4 py-1">
             <div className="bg-amber-50 border border-amber-100 rounded-xl px-4 py-3 text-xs text-amber-800 leading-relaxed">
               <strong>"{target?.name}"</strong> has a token rotation in progress. Both the old and new tokens are active for another <strong>{target?.rotationExpiresAt ? daysRemaining(target.rotationExpiresAt) : 0} day(s)</strong>.
@@ -599,16 +597,16 @@ export function AccountPrivateIntegrations({ accountId: _accountId }: { accountI
               </Button>
             </div>
           </div>
-          <DialogFooter>
+          <div className="px-6 py-4 border-t bg-white flex justify-end gap-2 shrink-0">
             <Button variant="outline" onClick={close}>Close</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          </div>
+        </SheetContent>
+      </Sheet>
 
       {/* ── Delete Dialog ── */}
-      <Dialog open={dialog === "delete"} onOpenChange={open => !open && close()}>
-        <DialogContent className="max-w-sm">
-          <DialogHeader><DialogTitle>Delete Integration?</DialogTitle></DialogHeader>
+      <Sheet open={dialog === "delete"} onOpenChange={open => !open && close()}>
+        <SheetContent className="w-[400px] sm:max-w-none flex flex-col p-0">
+          <SheetHeader className="px-6 py-4 border-b bg-gray-50 shrink-0"><SheetTitle>Delete Integration?</SheetTitle></SheetHeader>
           <div className="py-2 space-y-2">
             <p className="text-sm text-gray-600">
               Permanently delete <span className="font-semibold">"{target?.name}"</span>?
@@ -617,12 +615,12 @@ export function AccountPrivateIntegrations({ accountId: _accountId }: { accountI
               The token will stop working immediately. Any apps or services using this token will lose access.
             </div>
           </div>
-          <DialogFooter>
+          <div className="px-6 py-4 border-t bg-white flex justify-end gap-2 shrink-0">
             <Button variant="outline" onClick={close}>Cancel</Button>
             <Button variant="destructive" onClick={handleDelete}>Delete Integration</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          </div>
+        </SheetContent>
+      </Sheet>
     </div>
   );
 }

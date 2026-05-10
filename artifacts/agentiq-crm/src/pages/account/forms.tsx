@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
@@ -194,11 +194,11 @@ export function AccountForms({ accountId }: { accountId: number }) {
       </div>
 
       {/* Create Dialog */}
-      <Dialog open={createOpen} onOpenChange={v => { setCreateOpen(v); if (!v) setNewName(""); }}>
-        <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle>Create New Form</DialogTitle>
-          </DialogHeader>
+      <Sheet open={createOpen} onOpenChange={v => { setCreateOpen(v); if (!v) setNewName(""); }}>
+        <SheetContent className="w-[480px] sm:max-w-none flex flex-col p-0">
+          <SheetHeader className="px-6 py-4 border-b bg-gray-50 shrink-0">
+            <SheetTitle>Create New Form</SheetTitle>
+          </SheetHeader>
           <div className="space-y-4 pt-2">
             <div className="space-y-1.5">
               <Label>Form Name</Label>
@@ -212,8 +212,8 @@ export function AccountForms({ accountId }: { accountId: number }) {
               </Button>
             </div>
           </div>
-        </DialogContent>
-      </Dialog>
+        </SheetContent>
+      </Sheet>
     </div>
   );
 }

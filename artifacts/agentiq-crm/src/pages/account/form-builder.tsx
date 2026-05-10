@@ -17,7 +17,7 @@ import { Separator } from "@/components/ui/separator";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -674,13 +674,13 @@ function EmbedModal({ open, onClose, formId, formName }: { open: boolean; onClos
   const scriptCode = `<div id="agentiq-form-${formId}"></div>\n<script src="${origin}${base}/embed.js" data-form="${formId}"></script>`;
 
   return (
-    <Dialog open={open} onOpenChange={v => !v && onClose()}>
-      <DialogContent className="max-w-lg">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
+    <Sheet open={open} onOpenChange={v => !v && onClose()}>
+      <SheetContent className="w-[540px] sm:max-w-none flex flex-col p-0">
+        <SheetHeader className="px-6 py-4 border-b bg-gray-50 shrink-0">
+          <SheetTitle className="flex items-center gap-2">
             <Code2 className="w-4 h-4" /> Embed Form
-          </DialogTitle>
-        </DialogHeader>
+          </SheetTitle>
+        </SheetHeader>
         <div className="space-y-4 pt-1">
           <Tabs defaultValue="iframe">
             <TabsList className="w-full h-8">
@@ -705,8 +705,8 @@ function EmbedModal({ open, onClose, formId, formName }: { open: boolean; onClos
             ))}
           </Tabs>
         </div>
-      </DialogContent>
-    </Dialog>
+      </SheetContent>
+    </Sheet>
   );
 }
 

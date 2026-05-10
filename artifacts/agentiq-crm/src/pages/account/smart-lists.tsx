@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import {
   Plus, ListFilter, Users, Trash2, Edit3, Loader2,
   RefreshCw, X, Eye, ChevronRight,
@@ -139,10 +139,12 @@ function ListModal({ list, accountId, onClose, onSave }: {
   };
 
   return (
-    <Dialog open onOpenChange={onClose}>
-      <DialogContent className="max-w-2xl">
-        <DialogHeader><DialogTitle>{list ? "Edit Smart List" : "New Smart List"}</DialogTitle></DialogHeader>
-        <div className="space-y-4 py-2 max-h-[72vh] overflow-y-auto pr-1">
+    <Sheet open onOpenChange={onClose}>
+      <SheetContent className="w-[540px] sm:max-w-[540px] flex flex-col p-0">
+        <SheetHeader className="px-6 py-4 border-b bg-gray-50 shrink-0">
+          <SheetTitle>{list ? "Edit Smart List" : "New Smart List"}</SheetTitle>
+        </SheetHeader>
+        <div className="flex-1 overflow-y-auto p-6 space-y-4">
           <div>
             <Label>List Name *</Label>
             <Input className="mt-1" value={name} onChange={e => setName(e.target.value)} placeholder="e.g. Hot Leads in Dallas" />
@@ -201,12 +203,12 @@ function ListModal({ list, accountId, onClose, onSave }: {
             )}
           </div>
         </div>
-        <DialogFooter>
+        <div className="px-6 py-4 border-t bg-white flex justify-end gap-2 shrink-0">
           <Button variant="outline" onClick={onClose}>Cancel</Button>
           <Button onClick={handleSave}>{list ? "Save Changes" : "Create List"}</Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </div>
+      </SheetContent>
+    </Sheet>
   );
 }
 

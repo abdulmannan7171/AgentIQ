@@ -3,9 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import {
-  Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter,
-} from "@/components/ui/dialog";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
@@ -341,9 +339,9 @@ export function AccountMyStaff({ accountId: _accountId }: { accountId: number })
       </div>
 
       {/* ── Add / Edit Dialog ── */}
-      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent className="max-w-lg max-h-[90vh] flex flex-col p-0 gap-0 overflow-hidden">
-          <DialogHeader className="px-6 pt-5 pb-4 border-b border-gray-100 shrink-0">
+      <Sheet open={dialogOpen} onOpenChange={setDialogOpen}>
+        <SheetContent className="w-[540px] sm:max-w-none flex flex-col p-0">
+          <SheetHeader className="px-6 py-4 border-b bg-gray-50 shrink-0">
             <div className="flex items-center gap-3">
               {isEditing && editTarget ? (
                 <Avatar name={editTarget.name} size="lg" />
@@ -353,9 +351,9 @@ export function AccountMyStaff({ accountId: _accountId }: { accountId: number })
                 </div>
               )}
               <div>
-                <DialogTitle className="text-base font-bold">
+                <SheetTitle className="text-base font-bold">
                   {isEditing ? editTarget?.name : "Add Employee"}
-                </DialogTitle>
+                </SheetTitle>
                 <p className="text-xs text-gray-400 mt-0.5">
                   {isEditing ? editTarget?.email : "Invite a new team member to this account"}
                 </p>
@@ -379,7 +377,7 @@ export function AccountMyStaff({ accountId: _accountId }: { accountId: number })
                 </button>
               ))}
             </div>
-          </DialogHeader>
+          </SheetHeader>
 
           <div className="flex-1 overflow-y-auto px-6 py-5 space-y-5">
             {/* ── User Info Tab ── */}
@@ -517,7 +515,7 @@ export function AccountMyStaff({ accountId: _accountId }: { accountId: number })
             )}
           </div>
 
-          <DialogFooter className="px-6 py-4 border-t border-gray-100 shrink-0 bg-gray-50/50">
+          <div className="px-6 py-4 border-t bg-white flex justify-end gap-2 shrink-0">
             <div className="flex items-center justify-between w-full">
               {activeTab === "info" ? (
                 <>
@@ -535,16 +533,16 @@ export function AccountMyStaff({ accountId: _accountId }: { accountId: number })
                 </>
               )}
             </div>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          </div>
+        </SheetContent>
+      </Sheet>
 
       {/* ── Delete Confirm Dialog ── */}
-      <Dialog open={deleteConfirmId !== null} onOpenChange={open => !open && setDeleteConfirmId(null)}>
-        <DialogContent className="max-w-sm">
-          <DialogHeader>
-            <DialogTitle>Remove Staff Member?</DialogTitle>
-          </DialogHeader>
+      <Sheet open={deleteConfirmId !== null} onOpenChange={open => !open && setDeleteConfirmId(null)}>
+        <SheetContent className="w-[400px] sm:max-w-none flex flex-col p-0">
+          <SheetHeader className="px-6 py-4 border-b bg-gray-50 shrink-0">
+            <SheetTitle>Remove Staff Member?</SheetTitle>
+          </SheetHeader>
           <div className="py-1 space-y-3">
             {deleteConfirmId !== null && (() => {
               const m = staff.find(s => s.id === deleteConfirmId);
@@ -562,14 +560,14 @@ export function AccountMyStaff({ accountId: _accountId }: { accountId: number })
               This will immediately revoke their access to this account. This action cannot be undone.
             </p>
           </div>
-          <DialogFooter>
+          <div className="px-6 py-4 border-t bg-white flex justify-end gap-2 shrink-0">
             <Button variant="outline" onClick={() => setDeleteConfirmId(null)}>Cancel</Button>
             <Button variant="destructive" onClick={() => deleteConfirmId && handleDelete(deleteConfirmId)}>
               Remove Member
             </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          </div>
+        </SheetContent>
+      </Sheet>
     </div>
   );
 }

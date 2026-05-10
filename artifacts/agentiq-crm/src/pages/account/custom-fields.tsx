@@ -5,9 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import {
-  Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter,
-} from "@/components/ui/dialog";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
@@ -405,13 +403,13 @@ export function AccountCustomFields({ accountId }: { accountId: number }) {
       </div>
 
       {/* ── Add / Edit Field Dialog ── */}
-      <Dialog open={fieldDialog !== null} onOpenChange={open => !open && setFieldDialog(null)}>
-        <DialogContent className="max-w-lg max-h-[90vh] flex flex-col p-0 gap-0 overflow-hidden">
-          <DialogHeader className="px-6 pt-5 pb-4 border-b border-gray-100 shrink-0">
+      <Sheet open={fieldDialog !== null} onOpenChange={open => !open && setFieldDialog(null)}>
+        <SheetContent className="w-[540px] sm:max-w-none flex flex-col p-0">
+          <SheetHeader className="px-6 py-4 border-b bg-gray-50 shrink-0">
             <div className="flex items-center justify-between">
-              <DialogTitle className="text-base font-bold">
+              <SheetTitle className="text-base font-bold">
                 {fieldDialog === "edit" ? "Edit Field" : step === 1 ? "Choose Field Type" : "Field Details"}
-              </DialogTitle>
+              </SheetTitle>
               {fieldDialog === "add" && step === 2 && typeDef && (
                 <span className={cn("text-[11px] font-semibold px-2.5 py-1 rounded-full border", GROUP_COLORS[typeDef.group])}>
                   {typeDef.label}
@@ -433,7 +431,7 @@ export function AccountCustomFields({ accountId }: { accountId: number }) {
                 ))}
               </div>
             )}
-          </DialogHeader>
+          </SheetHeader>
 
           <div className="flex-1 overflow-y-auto">
             {/* Step 1 — pick field type */}
@@ -602,7 +600,7 @@ export function AccountCustomFields({ accountId }: { accountId: number }) {
             )}
           </div>
 
-          <DialogFooter className="px-6 py-4 border-t border-gray-100 shrink-0 bg-gray-50/50">
+          <div className="px-6 py-4 border-t bg-white flex justify-end gap-2 shrink-0">
             <div className="flex items-center justify-between w-full">
               <Button variant="outline" onClick={() => {
                 if (fieldDialog === "add" && step === 2) setStep(1);
@@ -616,16 +614,16 @@ export function AccountCustomFields({ accountId }: { accountId: number }) {
                 </Button>
               )}
             </div>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          </div>
+        </SheetContent>
+      </Sheet>
 
       {/* ── Add Folder Dialog ── */}
-      <Dialog open={folderDialog} onOpenChange={setFolderDialog}>
-        <DialogContent className="max-w-sm">
-          <DialogHeader>
-            <DialogTitle>New Folder</DialogTitle>
-          </DialogHeader>
+      <Sheet open={folderDialog} onOpenChange={setFolderDialog}>
+        <SheetContent className="w-[400px] sm:max-w-none flex flex-col p-0">
+          <SheetHeader className="px-6 py-4 border-b bg-gray-50 shrink-0">
+            <SheetTitle>New Folder</SheetTitle>
+          </SheetHeader>
           <div className="py-2 space-y-1.5">
             <Label className="text-xs font-semibold text-gray-700">Folder Name</Label>
             <Input
@@ -639,32 +637,32 @@ export function AccountCustomFields({ accountId }: { accountId: number }) {
               This folder will be created for <span className="font-semibold capitalize">{activeTab}</span> fields.
             </p>
           </div>
-          <DialogFooter>
+          <div className="px-6 py-4 border-t bg-white flex justify-end gap-2 shrink-0">
             <Button variant="outline" onClick={() => setFolderDialog(false)}>Cancel</Button>
             <Button onClick={handleAddFolder}>Create Folder</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          </div>
+        </SheetContent>
+      </Sheet>
 
       {/* ── Delete Folder Confirm ── */}
-      <Dialog open={deleteFolderTarget !== null} onOpenChange={open => !open && setDeleteFolderTarget(null)}>
-        <DialogContent className="max-w-sm">
-          <DialogHeader>
-            <DialogTitle>Delete Folder?</DialogTitle>
-          </DialogHeader>
+      <Sheet open={deleteFolderTarget !== null} onOpenChange={open => !open && setDeleteFolderTarget(null)}>
+        <SheetContent className="w-[400px] sm:max-w-none flex flex-col p-0">
+          <SheetHeader className="px-6 py-4 border-b bg-gray-50 shrink-0">
+            <SheetTitle>Delete Folder?</SheetTitle>
+          </SheetHeader>
           <div className="py-2">
             <p className="text-sm text-gray-600">
               Deleting <span className="font-semibold">"{deleteFolderTarget?.name}"</span> will also permanently remove all fields inside it. This cannot be undone.
             </p>
           </div>
-          <DialogFooter>
+          <div className="px-6 py-4 border-t bg-white flex justify-end gap-2 shrink-0">
             <Button variant="outline" onClick={() => setDeleteFolderTarget(null)}>Cancel</Button>
             <Button variant="destructive" onClick={() => deleteFolderTarget && handleDeleteFolder(deleteFolderTarget)}>
               Delete Folder & Fields
             </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          </div>
+        </SheetContent>
+      </Sheet>
     </div>
   );
 }
