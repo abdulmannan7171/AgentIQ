@@ -111,72 +111,35 @@ const queryClient = new QueryClient({
  */
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { isAuthenticated, isLoading } = useAuth();
-  const [, setLocation] = useLocation();
-
-  if (isLoading) {
-    // Prevent flash of login page while checking stored token
-    return null;
-  }
-  if (!isAuthenticated) {
-    setLocation("/login");
-    return null;
-  }
+  if (isLoading) return null;
+  if (!isAuthenticated) return <Redirect to="/login" />;
   return <>{children}</>;
 }
 
-/**
- * RequireSuperAdmin — guards platform-level routes (e.g. /admin/products).
- * Only the system superadmin may access these. Agency owners/admins are
- * customers/resellers of products — they don't define what products exist.
- * Denied users are redirected to /products.
- */
 function RequireSuperAdmin({ children }: { children: React.ReactNode }) {
   const { isAuthenticated, isLoading, isSuperAdmin } = useAuth();
-  const [, setLocation] = useLocation();
-
   if (isLoading) return null;
-  if (!isAuthenticated) { setLocation("/login"); return null; }
-  if (!isSuperAdmin) { setLocation("/products"); return null; }
-
+  if (!isAuthenticated) return <Redirect to="/login" />;
+  if (!isSuperAdmin) return <Redirect to="/products" />;
   return <>{children}</>;
 }
 
-
-/**
- * RequireAgencyAccess — guards /agency/:agencyId/* routes.
- * Allowed: system superadmin OR user has a membership in the given agency.
- * Denied users are redirected to /products.
- */
 function RequireAgencyAccess({ agencyId, children }: { agencyId: number; children: React.ReactNode }) {
   const { isAuthenticated, isLoading, isSuperAdmin, agencies } = useAuth();
-  const [, setLocation] = useLocation();
-
   if (isLoading) return null;
-  if (!isAuthenticated) { setLocation("/login"); return null; }
-
+  if (!isAuthenticated) return <Redirect to="/login" />;
   const isMember = agencies.some((m) => m.agencyId === agencyId);
-  if (!isSuperAdmin && !isMember) { setLocation("/products"); return null; }
-
+  if (!isSuperAdmin && !isMember) return <Redirect to="/products" />;
   return <>{children}</>;
 }
 
-/**
- * RequireAccountAccess — guards /accounts/:id/* routes.
- * Allowed: system superadmin OR user has a membership in the given account
- * OR user is an agency owner/admin (they can access all accounts under their agency).
- * Denied users are redirected to /products.
- */
 function RequireAccountAccess({ accountId, children }: { accountId: number; children: React.ReactNode }) {
   const { isAuthenticated, isLoading, isSuperAdmin, accounts, agencies } = useAuth();
-  const [, setLocation] = useLocation();
-
   if (isLoading) return null;
-  if (!isAuthenticated) { setLocation("/login"); return null; }
-
+  if (!isAuthenticated) return <Redirect to="/login" />;
   const isAccountMember = accounts.some((m) => m.accountId === accountId);
   const isAgencyAdmin = agencies.some((m) => ["owner", "admin"].includes(m.role));
-  if (!isSuperAdmin && !isAccountMember && !isAgencyAdmin) { setLocation("/products"); return null; }
-
+  if (!isSuperAdmin && !isAccountMember && !isAgencyAdmin) return <Redirect to="/products" />;
   return <>{children}</>;
 }
 
