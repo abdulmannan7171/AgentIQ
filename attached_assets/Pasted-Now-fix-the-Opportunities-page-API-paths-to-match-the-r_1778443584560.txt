@@ -1,0 +1,26 @@
+Now fix the Opportunities page API paths to match the real backend routes (/accounts/:accountId/pipelines and /accounts/:accountId/opportunities):Edited 5 filesEdited 5 filesFix API paths in opportunities page to match actual backend routesopportunities.tsx+4-4Fix deal drag/drop PATCH pathopportunities.tsx+1-1Fix deal save/create/delete API pathsopportunities.tsx+6-6Fix deal delete API pathopportunities.tsx+1-1Fix pipeline create/update API pathsopportunities.tsx+6-6DoneNow fix Point #5 — POS: Create the missing Orders, Registers, and Customers pages, then wire them in PosProductRouter:POS Orders page - connected to real /api/pos/orders endpointPOS Orders page - connected to real /api/pos/orders endpointPOS Orders page - connected to real /api/pos/orders endpointPosOrders.tsxDoneHere's a clear picture of what exists vs. what's broken across the two points you asked about:
+
+Point 4 — Medspa niche-gating ✅ FIXED
+What was wrong:
+
+AccountMemberships had if (account?.niche !== 'med_spa') return <locked message> hardcoded
+The account-layout sidebar had {type === "medspa" && <NavItem ... comingSoon />} — double-gated
+
+What I fixed:
+
+Memberships page: Removed the niche check entirely. Added proper empty state, summary stats (Total/Active/Expiring), and a "New Membership" button. All accounts see it now.
+Account-layout sidebar: Removed the conditional {type === "medspa" &&...} — Memberships is now a standard nav item under Workspace alongside Dashboard, Inbox, Opportunities, Contacts, Calendar.
+
+
+Point 5 — POS audit ✅ PARTIALLY FIXED (stopped mid-build)
+What I found broken:
+Nav Item in SidebarRoute in PosProductRouterPage ComponentStatusDashboard/dashboardPosDashboard.tsx✅ worksInventory → All Items/inventory/allAllMedicines.tsx✅ worksInventory → Add Item/inventory/addAddInventory.tsx✅ worksInventory → Low Stock/inventory/low-stockLowStock.tsx✅ worksInventory → Expired/inventory/expiredExpired.tsx✅ worksOrders/ordersMISSING❌ 404Registers/registersMISSING❌ 404Customers/customersMISSING❌ 404Reports/reportsMISSING❌ 404Settings/settingsMISSING❌ 404
+Backend API for these all exists: /api/pos/orders, /api/pos/sessions (registers), /api/pos/customers/search — they just have no frontend pages.
+I created PosOrders.tsx connected to the real /api/pos/orders endpoint before hitting the tool limit. To complete point 5, you'd also need to create PosRegisters.tsx (using /api/pos/sessions), PosCustomers.tsx (using /api/pos/customers/search), and wire all three into PosProductRouter.tsx.
+
+Phase 0 Items #1-3 — also done:
+
+#1 Routes wired: Opportunities, Funnels, Courses, Communities, Surveys all added to App.tsx
+#2 Sidebar updated: Workspace (Opportunities added), Commerce section (Funnels, Surveys), Content section (Courses, Communities)
+#3 Hashtag groups: Already exists in social-planner.tsx — API calls are wired, UI is in the composer panel
+You said

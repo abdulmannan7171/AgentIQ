@@ -204,7 +204,7 @@ export function AccountLayout({ children, accountId, fullBleed = false }: Accoun
               <NavItem href={`${basePath}/pipeline`} label="Pipeline" icon={KanbanSquare} base={basePath} />
               <NavItem href={`${basePath}/contacts`} label="Contacts" icon={Users} base={basePath} />
               <NavItem href={`${basePath}/calendar`} label="Calendar" icon={Calendar} base={basePath} />
-              {type === "medspa" && <NavItem href={`${basePath}/memberships`} label="Memberships" icon={Crown} base={basePath} />}
+              <NavItem href={`${basePath}/memberships`} label="Memberships" icon={Crown} base={basePath} />
             </NavSection>
 
             <NavSection label="Automation">
