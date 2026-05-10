@@ -16,10 +16,14 @@ router.get("/accounts/:accountId/social/suggestions", async (req, res): Promise<
   const accountId = parseInt(req.params.accountId);
   if (isNaN(accountId)) { res.status(400).json({ error: "Invalid accountId" }); return; }
 
-  const monthParam = req.query.month !== undefined ? parseInt(req.query.month as string) : undefined;
-  const platformsParam = req.query.platforms ? (req.query.platforms as string).split(",") : [];
-  const count = Math.min(parseInt((req.query.count as string) ?? "6"), 12);
-  const monthIndex = (monthParam !== undefined && !isNaN(monthParam)) ? Math.max(0, Math.min(11, monthParam)) : new Date().getMonth();
+  const rawMonth = req.query.month !== undefined ? parseInt(req.query.month as string) : NaN;
+  const rawCount = parseInt((req.query.count as string) ?? "");
+  const count = Number.isFinite(rawCount) && rawCount > 0 ? Math.min(rawCount, 12) : 6;
+  const monthIndex = Number.isFinite(rawMonth) ? Math.max(0, Math.min(11, rawMonth)) : new Date().getMonth();
+  const VALID_PLATFORMS = new Set(["facebook", "instagram", "gbp", "linkedin", "tiktok", "youtube", "threads"]);
+  const platformsParam = req.query.platforms
+    ? (req.query.platforms as string).split(",").map(p => p.trim().toLowerCase()).filter(p => VALID_PLATFORMS.has(p))
+    : [];
 
   const account = await getAccount(accountId);
   const niche = account?.niche ?? "";
@@ -62,7 +66,7 @@ router.post("/accounts/:accountId/social/ai/suggestions", async (req, res): Prom
 // POST /accounts/:accountId/social/generate-caption  (canonical)
 // POST /accounts/:accountId/social/ai/generate-caption (legacy alias)
 async function handleGenerateCaption(req: import("express").Request, res: import("express").Response): Promise<void> {
-  const accountId = parseInt(req.params.accountId);
+  const accountId = parseInt(req.params.accountId as string);
   if (isNaN(accountId)) { res.status(400).json({ error: "Invalid accountId" }); return; }
   const {
     topic = "",

@@ -1,5 +1,6 @@
 export interface PostSuggestion {
-  title: string;
+  topic?: string;      // canonical field for API consumers (mirrors title; always present in API responses)
+  title: string;       // human-readable headline
   caption: string;
   hashtags: string[];
   platforms: string[];
@@ -7,6 +8,11 @@ export interface PostSuggestion {
   tone: string;
   seasonalContext?: string;
 }
+
+// NOTE: This service uses template/pool-based generation (no LLM call).
+// All "AI" output is drawn from curated suggestion pools + seasonal context
+// per niche + month. When an OPENAI_API_KEY is provisioned, this service
+// can be upgraded to real LLM generation while keeping the same API contract.
 
 // ─── Monthly seasonal topics per niche ────────────────────────────────────────
 const MONTHLY_TOPICS: Record<string, string[][]> = {
@@ -199,7 +205,7 @@ export function getPostSuggestions(
 
   const pool = filtered.length >= count ? filtered : allPosts;
   const shuffled = [...pool].sort(() => Math.random() - 0.5);
-  const result = shuffled.slice(0, count).map(s => ({ ...s, seasonalContext: seasonalContext || undefined }));
+  const result: PostSuggestion[] = shuffled.slice(0, count).map(s => ({ ...s, topic: s.title, seasonalContext: seasonalContext || undefined }));
 
   // Add a seasonal suggestion at the top if we have monthly topics
   if (monthlyTopics.length > 0 && result.length > 0) {
@@ -236,8 +242,10 @@ function buildSeasonalSuggestion(nicheKey: string, niche: string, topics: string
     salon: ["#SeasonalStyle", "#HairTrends", "#SalonLife", "#BeautyGoals"],
   };
 
+  const titleStr = `${monthName} ${topic.split(" ").slice(0, 3).join(" ")}`.replace(/^\w/, c => c.toUpperCase());
   return {
-    title: `${monthName} ${topic.split(" ").slice(0, 3).join(" ")}`.replace(/^\w/, c => c.toUpperCase()),
+    topic: titleStr,
+    title: titleStr,
     caption,
     hashtags: [...(nicheHashtags[nicheKey] ?? ["#SmallBusiness", "#LocalBusiness"]), "#" + monthName, "#Seasonal"],
     platforms: ["facebook", "instagram"],
