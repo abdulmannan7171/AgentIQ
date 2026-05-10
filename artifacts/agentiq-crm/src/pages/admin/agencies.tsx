@@ -170,7 +170,7 @@ export function AdminAgencies() {
               <div className="flex items-stretch">
                 <button
                   className="flex-1 flex items-center gap-4 p-4 text-left hover:bg-indigo-50/40 transition-colors rounded-l-lg"
-                  onClick={() => navigate(`/admin/manage-agencies/${a.id}`)}
+                  onClick={() => navigate(`/products/crm/agency/${a.id}/dashboard`)}
                 >
                   <div className="w-10 h-10 rounded-xl bg-indigo-100 flex items-center justify-center shrink-0">
                     <Building2 className="w-5 h-5 text-indigo-600" />
