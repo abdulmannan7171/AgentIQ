@@ -65,6 +65,13 @@ import { AgencyMembersPage } from "@/pages/agency/members";
 import { AgencyAuditLogs } from "@/pages/agency/audit-logs";
 import { AgencyAuthorization } from "@/pages/agency/authorization";
 
+// Account Pages — missing pages
+import { AccountOpportunities } from "@/pages/account/opportunities";
+import { AccountFunnels } from "@/pages/account/funnels";
+import { AccountCourses } from "@/pages/account/courses";
+import { AccountCommunities } from "@/pages/account/communities";
+import { AccountSurveys } from "@/pages/account/surveys";
+
 // Account Pages
 import { AccountDashboard } from "@/pages/account/dashboard";
 import { AccountPipeline } from "@/pages/account/pipeline";
@@ -400,6 +407,21 @@ function Router() {
       </Route>
       <Route path="/accounts/:id/sites">
         {params => <RequireAccountAccess accountId={parseInt(params.id)}><AccountLayout accountId={parseInt(params.id)}><AccountForms accountId={parseInt(params.id)} /></AccountLayout></RequireAccountAccess>}
+      </Route>
+      <Route path="/accounts/:id/opportunities">
+        {params => <RequireAccountAccess accountId={parseInt(params.id)}><AccountLayout accountId={parseInt(params.id)}><AccountOpportunities accountId={parseInt(params.id)} /></AccountLayout></RequireAccountAccess>}
+      </Route>
+      <Route path="/accounts/:id/funnels">
+        {params => <RequireAccountAccess accountId={parseInt(params.id)}><AccountLayout accountId={parseInt(params.id)}><AccountFunnels accountId={parseInt(params.id)} /></AccountLayout></RequireAccountAccess>}
+      </Route>
+      <Route path="/accounts/:id/courses">
+        {params => <RequireAccountAccess accountId={parseInt(params.id)}><AccountLayout accountId={parseInt(params.id)}><AccountCourses accountId={parseInt(params.id)} /></AccountLayout></RequireAccountAccess>}
+      </Route>
+      <Route path="/accounts/:id/communities">
+        {params => <RequireAccountAccess accountId={parseInt(params.id)}><AccountLayout accountId={parseInt(params.id)}><AccountCommunities accountId={parseInt(params.id)} /></AccountLayout></RequireAccountAccess>}
+      </Route>
+      <Route path="/accounts/:id/surveys">
+        {params => <RequireAccountAccess accountId={parseInt(params.id)}><AccountLayout accountId={parseInt(params.id)}><AccountSurveys accountId={parseInt(params.id)} /></AccountLayout></RequireAccountAccess>}
       </Route>
       <Route path="/accounts/:id/settings/business-profile">
         {params => <RequireAccountAccess accountId={parseInt(params.id)}><AccountLayout accountId={parseInt(params.id)}><AccountSettings accountId={parseInt(params.id)} /></AccountLayout></RequireAccountAccess>}

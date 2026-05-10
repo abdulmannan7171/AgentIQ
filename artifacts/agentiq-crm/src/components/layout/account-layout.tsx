@@ -34,6 +34,9 @@ import {
   Hash,
   Link2,
   Package,
+  TrendingUp,
+  BookOpen,
+  FileQuestion,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useGetAccount } from "@workspace/api-client-react";
@@ -193,10 +196,11 @@ export function AccountLayout({ children, accountId, fullBleed = false }: Accoun
             <NavSection label="Workspace">
               <NavItem href={basePath} label="Dashboard" icon={LayoutDashboard} base={basePath} />
               <NavItem href={`${basePath}/inbox`} label="Inbox" icon={MessageSquare} base={basePath} />
+              <NavItem href={`${basePath}/opportunities`} label="Opportunities" icon={TrendingUp} base={basePath} />
               <NavItem href={`${basePath}/pipeline`} label="Pipeline" icon={KanbanSquare} base={basePath} />
               <NavItem href={`${basePath}/contacts`} label="Contacts" icon={Users} base={basePath} />
               <NavItem href={`${basePath}/calendar`} label="Calendar" icon={Calendar} base={basePath} />
-              {type === "medspa" && <NavItem href={`${basePath}/memberships`} label="Memberships" icon={Crown} base={basePath} comingSoon />}
+              {type === "medspa" && <NavItem href={`${basePath}/memberships`} label="Memberships" icon={Crown} base={basePath} />}
             </NavSection>
 
             <NavSection label="Automation">
@@ -207,6 +211,13 @@ export function AccountLayout({ children, accountId, fullBleed = false }: Accoun
             <NavSection label="Marketing">
               <NavItem href={`${basePath}/social-planner`} label="Social Planner" icon={Share2} base={basePath} />
               <NavItem href={`${basePath}/email-templates`} label="Email Templates" icon={Mail} base={basePath} />
+              <NavItem href={`${basePath}/funnels`} label="Funnels" icon={Layers} base={basePath} />
+            </NavSection>
+
+            <NavSection label="Content">
+              <NavItem href={`${basePath}/courses`} label="Courses" icon={BookOpen} base={basePath} />
+              <NavItem href={`${basePath}/communities`} label="Communities" icon={UsersRound} base={basePath} />
+              <NavItem href={`${basePath}/surveys`} label="Surveys" icon={FileQuestion} base={basePath} />
             </NavSection>
 
             <NavSection label="Sites">
