@@ -37,6 +37,10 @@ import {
   TrendingUp,
   BookOpen,
   FileQuestion,
+  FileText,
+  Image,
+  Bot,
+  Mic,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useGetAccount } from "@workspace/api-client-react";
@@ -211,18 +215,29 @@ export function AccountLayout({ children, accountId, fullBleed = false }: Accoun
             <NavSection label="Marketing">
               <NavItem href={`${basePath}/social-planner`} label="Social Planner" icon={Share2} base={basePath} />
               <NavItem href={`${basePath}/email-templates`} label="Email Templates" icon={Mail} base={basePath} />
+            </NavSection>
+
+            <NavSection label="Commerce">
+              <NavItem href={`${basePath}/payments`} label="Payments" icon={CreditCard} base={basePath} comingSoon />
               <NavItem href={`${basePath}/funnels`} label="Funnels" icon={Layers} base={basePath} />
+              <NavItem href={`${basePath}/surveys`} label="Surveys" icon={ClipboardList} base={basePath} />
             </NavSection>
 
             <NavSection label="Content">
               <NavItem href={`${basePath}/courses`} label="Courses" icon={BookOpen} base={basePath} />
               <NavItem href={`${basePath}/communities`} label="Communities" icon={UsersRound} base={basePath} />
-              <NavItem href={`${basePath}/surveys`} label="Surveys" icon={FileQuestion} base={basePath} />
+              <NavItem href={`${basePath}/blog`} label="Blog" icon={FileText} base={basePath} comingSoon />
+              <NavItem href={`${basePath}/media`} label="Media Library" icon={Image} base={basePath} comingSoon />
             </NavSection>
 
             <NavSection label="Sites">
               <NavItem href={`${basePath}/sites`} label="Forms" icon={ClipboardList} base={basePath} />
               <NavItem href={`${basePath}/sites/websites`} label="Websites" icon={Globe} base={basePath} comingSoon />
+            </NavSection>
+
+            <NavSection label="AI">
+              <NavItem href={`${basePath}/conversation-ai`} label="Conversation AI" icon={Bot} base={basePath} comingSoon />
+              <NavItem href={`${basePath}/voice-ai`} label="Voice AI" icon={Mic} base={basePath} comingSoon />
             </NavSection>
 
             <NavSection label="Insights">
