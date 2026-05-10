@@ -1,0 +1,30 @@
+No files uploaded. Everything I have is the 3 architecture documents you shared in this conversation. Let me extract every relevant detail from them before writing code.Now let me produce the complete, production-ready files based on everything in your architecture docs.
+Here is what I know with certainty from your docs:
+
+Router: uses Route with params callback pattern (seen in the architecture doc code samples)
+Auth guards: RequireAccountAccess, RequireAgencyAccess, RequireSuperAdmin
+Layout: AccountLayout accepts accountId: number
+Nav: NavItem accepts href, label, icon (Lucide component), base, comingSoon
+Icons: Lucide React
+Stack: React + TypeScript, lazy imports per product
+Existing account pages: dashboard, contacts, pipeline, inbox, flows, calendar, reviews, reports, pulse, memberships, integrations, social-planner, email-templates, forms, settings, my-staff, custom-fields, custom-values, private-integrations, tags, audit-logs, members-page
+New components to wire: opportunities, funnels, courses, communities, surveys (built in prior conversation, not yet in App.tsx)
+Sidebar sections from doc: Workspace, Automation, Marketing, Sites, Insights + new: Commerce, Content, AI
+Created 5 files, ran a commandCreated 5 files, ran a commandCreate directory structureScriptAccountOpportunities placeholder page - matches existing page patternsopportunities.tsxAccountFunnels placeholder pagefunnels.tsxAccountCourses placeholder pagecourses.tsxAccountCommunities placeholder pagecommunities.tsxAccountSurveys placeholder pagesurveys.tsxDoneNow the main account-layout.tsx — this is the most important file. Building it with the complete sidebar exactly as described in the architecture docs:Complete account-layout.tsx with all sidebar sections including new Commerce, Content, and AI sectionsComplete account-layout.tsx with all sidebar sections including new Commerce, Content, and AI sectionsComplete account-layout.tsx with all sidebar sections including new Commerce, Content, and AI sectionsaccount-layout.tsxDoneThere's a typo in the brand boards path — let me fix it:Fix typo in brand boards path stringFix typo in brand boards path stringFix typo in brand boards path stringaccount-layout.tsx+1-1DoneNow the complete App.tsx accounts routes section:Created a file, ran a command, read a fileCreated a file, ran a command, read a fileComplete App.tsx accounts routes section showing all existing + new routes wired in correctlyApp.accounts.tsxVerify all files created correctlyScriptPresented 7 filesDone7 files delivered. Here's exactly what each one is and what you do with it:
+
+account-layout.tsx → replaces your existing src/components/layout/account-layout.tsx. Contains the complete sidebar with all sections:
+
+Workspace (Dashboard, Inbox, Pipeline, Opportunities ← new, Contacts, Calendar, Memberships)
+Automation (Flows, Pulse AI)
+Marketing (Social Planner, Email Templates)
+Commerce ← new section (Payments comingSoon, Funnels, Surveys)
+Content ← new section (Courses, Communities, Blog comingSoon, Media comingSoon)
+Sites (Forms, Websites comingSoon)
+Insights (Reputation, Reports, Integrations)
+AI ← new section (Conversation AI comingSoon, Voice AI comingSoon)
+Full Settings mode sidebar with all your existing settings pages
+
+App.accounts.tsx → this is not a standalone file. Open your App.tsx, find your accounts route block, and replace it with the routes from this file. The 5 new routes are clearly marked with (NEW — Phase 0) comments.
+opportunities.tsx, funnels.tsx, courses.tsx, communities.tsx, surveys.tsx → drop these into src/pages/accounts/. These are functional scaffold pages with realistic mock UI — ready to connect to real API data in Phase 1.
+
+One thing to verify: your router import. The files use wouter (Route, Link, useLocation) based on the callback pattern {(params) => ...} in your architecture docs. If you're using React Router v6, the pattern is slightly different — let me know and I'll adjust.

@@ -231,8 +231,8 @@ export function AccountLayout({ children, accountId, fullBleed = false }: Accoun
             </NavSection>
 
             <NavSection label="Sites">
-              <NavItem href={`${basePath}/sites`} label="Forms" icon={ClipboardList} base={basePath} />
-              <NavItem href={`${basePath}/sites/websites`} label="Websites" icon={Globe} base={basePath} comingSoon />
+              <NavItem href={`${basePath}/forms`} label="Forms" icon={ClipboardList} base={basePath} />
+              <NavItem href={`${basePath}/websites`} label="Websites" icon={Globe} base={basePath} comingSoon />
             </NavSection>
 
             <NavSection label="AI">
