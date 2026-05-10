@@ -4,7 +4,7 @@
  * The entry point for the CRM product after the user selects it from the
  * ProductDashboard (/products).  Shows the user's agencies (or accounts) as
  * a picker so they can choose where to work.  Clicking an agency navigates
- * into the existing agency/account experience at /agency/:id/dashboard.
+ * into the existing agency/account experience at /products/crm/agency/:id/dashboard.
  *
  * This component intentionally does NOT auto-redirect; the product layer
  * must remain visible so the user always knows they are "inside CRM".
@@ -21,6 +21,7 @@ import {
   ArrowLeft,
   Box,
   Package,
+  Search,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { UserMenu } from "@/components/layout/user-menu";
@@ -45,9 +46,11 @@ interface AccountInfo {
 function AgencyCard({
   agency,
   onOpen,
+  href,
 }: {
   agency: AgencyWithRole;
   onOpen: () => void;
+  href: string;
 }) {
   const initials = agency.ownerName
     .split(" ")
@@ -59,7 +62,7 @@ function AgencyCard({
   return (
     <button
       onClick={onOpen}
-      className="group relative flex flex-col gap-4 rounded-xl border border-border bg-card p-6 text-left transition-all hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="group relative flex flex-col gap-4 rounded-xl border border-border bg-card p-6 text-left transition-all hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       {/* Accent bar */}
       <div className="absolute inset-x-0 top-0 h-0.5 rounded-t-xl bg-blue-500 opacity-70 transition-opacity group-hover:opacity-100" />
@@ -85,8 +88,9 @@ function AgencyCard({
       </div>
 
       {/* CTA */}
-      <div className="mt-auto flex items-center gap-1.5 text-xs font-semibold pt-3 border-t border-border text-blue-600">
-        Open Agency
+      <div className="mt-auto flex items-center justify-between gap-3 pt-3 border-t border-border text-xs font-semibold text-blue-600">
+        <span>Open Agency</span>
+        <span className="truncate text-[10px] text-muted-foreground">{href}</span>
         <ChevronRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
       </div>
     </button>
@@ -105,7 +109,7 @@ function AccountCard({
   return (
     <button
       onClick={onOpen}
-      className="group relative flex flex-col gap-4 rounded-xl border border-border bg-card p-6 text-left transition-all hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="group relative flex flex-col gap-4 rounded-xl border border-border bg-card p-6 text-left transition-all hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       <div className="absolute inset-x-0 top-0 h-0.5 rounded-t-xl bg-blue-500 opacity-70 transition-opacity group-hover:opacity-100" />
 
@@ -123,8 +127,9 @@ function AccountCard({
         </div>
       </div>
 
-      <div className="mt-auto flex items-center gap-1.5 text-xs font-semibold pt-3 border-t border-border text-blue-600">
-        Open Account
+      <div className="mt-auto flex items-center justify-between gap-3 pt-3 border-t border-border text-xs font-semibold text-blue-600">
+        <span>Open Account</span>
+        <span className="truncate text-[10px] text-muted-foreground">/accounts/{account.id}</span>
         <ChevronRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
       </div>
     </button>
@@ -145,6 +150,7 @@ export function CrmProductRouter() {
   const [accounts, setAccounts] = useState<AccountInfo[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [search, setSearch] = useState("");
 
   const hasAgencies = agencyMemberships.length > 0;
   const hasAccounts = accountMemberships.length > 0;
@@ -188,7 +194,18 @@ export function CrmProductRouter() {
     load();
   }, [load, isSuperAdmin, hasAgencies, hasAccounts]);
 
-  const isEmpty = !loading && agencies.length === 0 && accounts.length === 0;
+  const visibleAgencies = agencies.filter((agency) =>
+    !search ||
+    agency.name.toLowerCase().includes(search.toLowerCase()) ||
+    agency.ownerName.toLowerCase().includes(search.toLowerCase()) ||
+    agency.ownerEmail.toLowerCase().includes(search.toLowerCase())
+  );
+  const visibleAccounts = accounts.filter((account) =>
+    !search ||
+    account.name.toLowerCase().includes(search.toLowerCase()) ||
+    account.niche.toLowerCase().includes(search.toLowerCase())
+  );
+  const isEmpty = !loading && visibleAgencies.length === 0 && visibleAccounts.length === 0;
 
   return (
     <div className="min-h-screen bg-background">
@@ -213,21 +230,40 @@ export function CrmProductRouter() {
             </div>
           </div>
 
-          <UserMenu avatarColor="bg-blue-600" />
+          <div className="flex items-center gap-2">
+            <Button variant="ghost" size="sm" onClick={() => navigate("/products")} className="gap-1.5 text-muted-foreground">
+              <ArrowLeft size={14} />
+              Products
+            </Button>
+            <UserMenu avatarColor="bg-blue-600" />
+          </div>
         </div>
       </header>
 
       {/* ── Page ── */}
       <main className="mx-auto max-w-6xl px-6 py-12">
-        <div className="mb-10">
-          <h1 className="text-2xl font-bold text-foreground">
-            {hasAgencies ? "Your Agencies" : "Your Accounts"}
-          </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {hasAgencies
-              ? "Select an agency to open its CRM dashboard."
-              : "Select an account to get started."}
-          </p>
+        <div className="mb-8 rounded-2xl border border-border bg-card p-5">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h1 className="text-2xl font-bold text-foreground">
+                {hasAgencies ? "Your Agencies" : "Your Accounts"}
+              </h1>
+              <p className="mt-1 text-sm text-muted-foreground">
+                {hasAgencies
+                  ? "Select an agency to open its CRM dashboard."
+                  : "Select an account to get started."}
+              </p>
+            </div>
+            <div className="relative w-full sm:w-72">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <input
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search agencies or accounts"
+                className="h-10 w-full rounded-md border border-input bg-background pl-9 pr-3 text-sm outline-none focus:ring-2 focus:ring-ring"
+              />
+            </div>
+          </div>
         </div>
 
         {loading ? (
@@ -265,19 +301,20 @@ export function CrmProductRouter() {
               </Button>
             )}
           </div>
-        ) : agencies.length > 0 ? (
+        ) : visibleAgencies.length > 0 ? (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {agencies.map((agency) => (
+            {visibleAgencies.map((agency) => (
               <AgencyCard
                 key={agency.id}
                 agency={agency}
-                onOpen={() => navigate(`/agency/${agency.id}/dashboard`)}
+                href={`/products/crm/agency/${agency.id}/dashboard`}
+                onOpen={() => navigate(`/products/crm/agency/${agency.id}/dashboard`)}
               />
             ))}
           </div>
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {accounts.map((account) => (
+            {visibleAccounts.map((account) => (
               <AccountCard
                 key={account.id}
                 account={account}
