@@ -331,7 +331,7 @@ function ScheduleNowDialog({ open, onClose, onSave, connections, editPost, accou
   const [aiIncludeHashtags, setAiIncludeHashtags] = useState(true);
   const [aiIncludeCta, setAiIncludeCta] = useState(true);
   const [aiLoading, setAiLoading] = useState(false);
-  const [aiSuggestions, setAiSuggestions] = useState<any[]>([]);
+  const [aiSuggestions, setAiSuggestions] = useState<PostSuggestionItem[]>([]);
   const [aiGenerated, setAiGenerated] = useState<{ caption: string; hashtags: string[] } | null>(null);
   const [aiRewriteTone, setAiRewriteTone] = useState("shorter");
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -845,10 +845,10 @@ function ScheduleNowDialog({ open, onClose, onSave, connections, editPost, accou
                           </select>
                         </div>
                         <div className="flex flex-col gap-1 mt-1">
-                          {[["Emojis", aiIncludeEmojis, setAiIncludeEmojis], ["Hashtags", aiIncludeHashtags, setAiIncludeHashtags], ["Call-to-action", aiIncludeCta, setAiIncludeCta]].map(([label, val, setter]: any) => (
-                            <label key={label as string} className="flex items-center gap-1.5 cursor-pointer">
-                              <input type="checkbox" checked={val as boolean} onChange={e => setter(e.target.checked)} className="accent-violet-600 w-3 h-3" />
-                              <span className="text-[10px] text-gray-600">{label as string}</span>
+                          {([ ["Emojis", aiIncludeEmojis, setAiIncludeEmojis], ["Hashtags", aiIncludeHashtags, setAiIncludeHashtags], ["Call-to-action", aiIncludeCta, setAiIncludeCta] ] as Array<[string, boolean, React.Dispatch<React.SetStateAction<boolean>>]>).map(([label, val, setter]) => (
+                            <label key={label} className="flex items-center gap-1.5 cursor-pointer">
+                              <input type="checkbox" checked={val} onChange={e => setter(e.target.checked)} className="accent-violet-600 w-3 h-3" />
+                              <span className="text-[10px] text-gray-600">{label}</span>
                             </label>
                           ))}
                         </div>
@@ -918,7 +918,7 @@ function ScheduleNowDialog({ open, onClose, onSave, connections, editPost, accou
                           <p className="text-xs text-gray-500">No ideas loaded yet.</p>
                           <button onClick={fetchAiSuggestions} className="mt-2 text-xs text-violet-600 hover:underline font-medium">Fetch ideas for my niche</button>
                         </div>
-                      ) : aiSuggestions.map((s: any, i: number) => (
+                      ) : aiSuggestions.map((s, i) => (
                         <div key={i} className="p-2.5 bg-white border rounded-lg hover:border-violet-300 transition-colors group">
                           <div className="flex items-start justify-between gap-2">
                             <div className="flex-1 min-w-0">
