@@ -1,0 +1,230 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+.wrap{padding:16px 0;font-family:var(--font-sans)}
+.section{margin-bottom:20px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);overflow:hidden}
+.section-header{display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--color-background-secondary);border-bottom:0.5px solid var(--color-border-tertiary);cursor:pointer;user-select:none}
+.section-title{font-size:14px;font-weight:500;color:var(--color-text-primary);flex:1}
+.section-badge{font-size:11px;padding:2px 8px;border-radius:20px;font-weight:500}
+.badge-core{background:#E6F1FB;color:#0C447C}
+.badge-niche{background:#FAEEDA;color:#633806}
+.badge-ai{background:#EEEDFE;color:#3C3489}
+.features{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:1px;background:var(--color-border-tertiary)}
+.feat{background:var(--color-background-primary);padding:10px 14px}
+.feat-name{font-size:13px;font-weight:500;color:var(--color-text-primary);margin-bottom:3px}
+.feat-desc{font-size:11px;color:var(--color-text-secondary);line-height:1.5}
+.feat-tag{display:inline-block;font-size:10px;padding:1px 6px;border-radius:10px;margin-top:5px;font-weight:500}
+.tag-hs{background:#E1F5EE;color:#085041}
+.tag-ms{background:#E6F1FB;color:#0C447C}
+.tag-both{background:#F1EFE8;color:#444441}
+.tag-ai{background:#EEEDFE;color:#3C3489}
+.legend{display:flex;gap:16px;flex-wrap:wrap;padding:0 0 16px;font-size:12px;color:var(--color-text-secondary);align-items:center}
+.leg-item{display:flex;align-items:center;gap:5px}
+.leg-dot{width:8px;height:8px;border-radius:50%}
+</style>
+<div class="wrap">
+<div class="legend">
+  <span style="font-size:12px;font-weight:500;color:var(--color-text-primary)">Tags:</span>
+  <div class="leg-item"><div class="leg-dot" style="background:#1D9E75"></div><span>Home Services only</span></div>
+  <div class="leg-item"><div class="leg-dot" style="background:#378ADD"></div><span>Med Spa only</span></div>
+  <div class="leg-item"><div class="leg-dot" style="background:#888780"></div><span>Both niches</span></div>
+  <div class="leg-item"><div class="leg-dot" style="background:#7F77DD"></div><span>AI-powered</span></div>
+</div>
+
+<div class="section">
+  <div class="section-header">
+    <div class="section-title">Conversations (Pulse Inbox)</div>
+    <span class="section-badge badge-core">Core</span>
+  </div>
+  <div class="features">
+    <div class="feat"><div class="feat-name">Unified inbox</div><div class="feat-desc">SMS, email, Facebook DM, Instagram DM, WhatsApp — all in one thread per contact</div><span class="feat-tag tag-both">Both</span></div>
+    <div class="feat"><div class="feat-name">AI response view</div><div class="feat-desc">See and edit what Pulse AI responded before it sends, or in review mode</div><span class="feat-tag tag-ai">AI</span></div>
+    <div class="feat"><div class="feat-name">Conversation filters</div><div class="feat-desc">Filter by channel, unread, assigned user, contact type, or date</div><span class="feat-tag tag-both">Both</span></div>
+    <div class="feat"><div class="feat-name">CC / BCC email</div><div class="feat-desc">Carbon copy team members on outbound emails from the inbox</div><span class="feat-tag tag-both">Both</span></div>
+    <div class="feat"><div class="feat-name">Contact engagement score</div><div class="feat-desc">Auto-scored based on opens, replies, clicks, and visits</div><span class="feat-tag tag-ai">AI</span></div>
+    <div class="feat"><div class="feat-name">Manual call actions</div><div class="feat-desc">Log manual call tasks from within a conversation flow</div><span class="feat-tag tag-both">Both</span></div>
+    <div class="feat"><div class="feat-name">Read/unread tracking</div><div class="feat-desc">Mark conversations manually, track what needs attention</div><span class="feat-tag tag-both">Both</span></div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-header">
+    <div class="section-title">Pipeline & Opportunities</div>
+    <span class="section-badge badge-niche">Niche-specific</span>
+  </div>
+  <div class="features">
+    <div class="feat"><div class="feat-name">Kanban pipeline board</div><div class="feat-desc">Visual drag-and-drop deal management across custom stages</div><span class="feat-tag tag-both">Both</span></div>
+    <div class="feat"><div class="feat-name">HVAC pipeline</div><div class="feat-desc">New Lead → Estimate → Approved → Scheduled → Complete → Review → Maintenance</div><span class="feat-tag tag-hs">Home Services</span></div>
+    <div class="feat"><div class="feat-name">Med Spa pipeline</div><div class="feat-desc">Enquiry → Consultation → Treatment Booked → Treated → Rebooking → VIP</div><span class="feat-tag tag-ms">Med Spa</span></div>
+    <div class="feat"><div class="feat-name">Opportunity custom fields</div><div class="feat-desc">Add niche-specific fields — job type, equipment, treatment type, skin concern</div><span class="feat-tag tag-both">Both</span></div>
+    <div class="feat"><div class="feat-name">AI close probability</div><div class="feat-desc">Pulse predicts likelihood to close based on past deal history</div><span class="feat-tag tag-ai">AI</span></div>
+    <div class="feat"><div class="feat-name">Bulk opportunity actions</div><div class="feat-desc">Move, tag, assign, or delete multiple cards at once</div><span class="feat-tag tag-both">Both</span></div>
+    <div class="feat"><div class="feat-name">Opportunity notes</div><div class="feat-desc">Internal notes per deal card, synced to contact record</div><span class="feat-tag tag-both">Both</span></div>
+    <div class="feat"><div class="feat-name">List view</div><div class="feat-desc">Switch from kanban to sortable table view for all opportunities</div><span class="feat-tag tag-both">Both</span></div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-header">
+    <div class="section-title">Flows (Automations / Workflows)</div>
+    <span class="section-badge badge-ai">AI-powered</span>
+  </div>
+  <div class="features">
+    <div class="feat"><div class="feat-name">Plain-English builder</div><div class="feat-desc">Describe automation in one sentence — Flows builds the full sequence</div><span class="feat-tag tag-ai">AI</span></div>
+    <div class="feat"><div class="feat-name">Emergency call recovery</div><div class="feat-desc">Missed call → Pulse texts homeowner in 30s to qualify urgency and dispatch</div><span class="feat-tag tag-hs">Home Services</span></div>
+    <div class="feat"><div class="feat-name">Treatment journey flows</div><div class="feat-desc">Post-visit sequences per treatment — Botox day 2, 14, 60, 90 follow-ups</div><span class="feat-tag tag-ms">Med Spa</span></div>
+    <div class="feat"><div class="feat-name">Maintenance reminders</div><div class="feat-desc">11 months after job, auto-contact homeowner for annual service</div><span class="feat-tag tag-hs">Home Services</span></div>
+    <div class="feat"><div class="feat-name">Package renewal alerts</div><div class="feat-desc">2 sessions left in a pack → Pulse proactively messages about renewal</div><span class="feat-tag tag-ms">Med Spa</span></div>
+    <div class="feat"><div class="feat-name">Estimate follow-up</div><div class="feat-desc">48hr no response → contextual follow-up with available crew slot</div><span class="feat-tag tag-hs">Home Services</span></div>
+    <div class="feat"><div class="feat-name">No-show rebook</div><div class="feat-desc">Cancellation triggers instant rebook with a specific open slot offered</div><span class="feat-tag tag-ms">Med Spa</span></div>
+    <div class="feat"><div class="feat-name">Workflow triggers (34)</div><div class="feat-desc">Contact tag, appointment booked, form submitted, pipeline stage changed, and more</div><span class="feat-tag tag-both">Both</span></div>
+    <div class="feat"><div class="feat-name">Workflow actions (24)</div><div class="feat-desc">Send SMS, send email, update contact, move pipeline, create task, webhook, and more</div><span class="feat-tag tag-both">Both</span></div>
+    <div class="feat"><div class="feat-name">Inngest long-running</div><div class="feat-desc">Flows that run over days/weeks — survive server restarts (treatment journeys)</div><span class="feat-tag tag-ai">AI</span></div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-header">
+    <div class="section-title">Contacts & CRM</div>
+    <span class="section-badge badge-core">Core</span>
+  </div>
+  <div class="features">
+    <div class="feat"><div class="feat-name">Contact profiles</div><div class="feat-desc">Full history — conversations, appointments, jobs, payments, notes in one view</div><span class="feat-tag tag-both">Both</span></div>
+    <div class="feat"><div class="feat-name">Smart lists</div><div class="feat-desc">Saved filtered segments — e.g. "Leads from last 7 days" or "VIP patients"</div><span class="feat-tag tag-both">Both</span></div>
+    <div class="feat"><div class="feat-name">CSV import</div><div class="feat-desc">Bulk import contacts including from GHL export</div><span class="feat-tag tag-both">Both</span></div>
+    <div class="feat"><div class="feat-name">Tags & custom fields</div><div class="feat-desc">Tag contacts, add niche fields — equipment type, skin type, job history</div><span class="feat-tag tag-both">Both</span></div>
+    <div class="feat"><div class="feat-name">Bulk actions</div><div class="feat-desc">Add/remove tags, assign, export, or delete multiple contacts at once</div><span class="feat-tag tag-both">Both</span></div>
+    <div class="feat"><div class="feat-name">Contact types</div><div class="feat-desc">Classify as lead, customer, past customer, or VIP</div><span class="feat-tag tag-both">Both</span></div>
+    <div class="feat"><div class="feat-name">Document sharing</div><div class="feat-desc">Share and manage documents via client portal and CRM contact record</div><span class="feat-tag tag-both">Both</span></div>
+    <div class="feat"><div class="feat-name">Semantic search</div><div class="feat-desc">Search contacts by meaning — "leads who mentioned budget concerns"</div><span class="feat-tag tag-ai">AI</span></div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-header">
+    <div class="section-title">Calendar & Appointments</div>
+    <span class="section-badge badge-core">Core</span>
+  </div>
+  <div class="features">
+    <div class="feat"><div class="feat-name">Booking links</div><div class="feat-desc">Shareable links for self-booking, embeddable on website or funnel</div><span class="feat-tag tag-both">Both</span></div>
+    <div class="feat"><div class="feat-name">Round-robin routing</div><div class="feat-desc">Distribute bookings evenly across techs / providers</div><span class="feat-tag tag-both">Both</span></div>
+    <div class="feat"><div class="feat-name">Google Calendar sync</div><div class="feat-desc">Two-way sync so field staff see jobs on their personal calendar</div><span class="feat-tag tag-both">Both</span></div>
+    <div class="feat"><div class="feat-name">No-show follow-up</div><div class="feat-desc">Pulse auto-handles rescheduling for missed appointments</div><span class="feat-tag tag-ai">AI</span></div>
+    <div class="feat"><div class="feat-name">Service menus</div><div class="feat-desc">Client-facing service list with durations — HVAC types or treatment menu</div><span class="feat-tag tag-both">Both</span></div>
+    <div class="feat"><div class="feat-name">Group calendars</div><div class="feat-desc">Multi-staff booking view for dispatching or clinic scheduling</div><span class="feat-tag tag-both">Both</span></div>
+    <div class="feat"><div class="feat-name">SMS/WhatsApp reminders</div><div class="feat-desc">Auto appointment reminders sent before scheduled time</div><span class="feat-tag tag-both">Both</span></div>
+    <div class="feat"><div class="feat-name">Treatment intake forms</div><div class="feat-desc">15+ pre-built forms sent auto on booking — Botox, filler, laser, IV therapy</div><span class="feat-tag tag-ms">Med Spa</span></div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-header">
+    <div class="section-title">Campaigns & Marketing</div>
+    <span class="section-badge badge-core">Core</span>
+  </div>
+  <div class="features">
+    <div class="feat"><div class="feat-name">Email broadcasts</div><div class="feat-desc">Send bulk emails to segments with open/click tracking</div><span class="feat-tag tag-both">Both</span></div>
+    <div class="feat"><div class="feat-name">SMS broadcasts</div><div class="feat-desc">Bulk SMS campaigns to filtered contact lists</div><span class="feat-tag tag-both">Both</span></div>
+    <div class="feat"><div class="feat-name">Seasonal demand forecaster</div><div class="feat-desc">Predicts busy season 3-4 weeks ahead, auto-triggers pre-season campaign</div><span class="feat-tag tag-hs">Home Services</span></div>
+    <div class="feat"><div class="feat-name">Seasonal treatment campaigns</div><div class="feat-desc">Pre-built Valentine's, summer, holiday, New Year campaigns — one-click deploy</div><span class="feat-tag tag-ms">Med Spa</span></div>
+    <div class="feat"><div class="feat-name">Social planner</div><div class="feat-desc">Schedule posts to Facebook, Instagram, Google Business, Pinterest</div><span class="feat-tag tag-both">Both</span></div>
+    <div class="feat"><div class="feat-name">AI copy generation</div><div class="feat-desc">Pulse writes all campaign copy from a one-sentence brief</div><span class="feat-tag tag-ai">AI</span></div>
+    <div class="feat"><div class="feat-name">Ad manager</div><div class="feat-desc">Create and manage Facebook/Instagram ad campaigns from inside AgentIQ</div><span class="feat-tag tag-both">Both</span></div>
+    <div class="feat"><div class="feat-name">Email templates library</div><div class="feat-desc">Pre-built templates per niche — clone and deploy in minutes</div><span class="feat-tag tag-both">Both</span></div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-header">
+    <div class="section-title">Pulse AI (AI Employee)</div>
+    <span class="section-badge badge-ai">AI</span>
+  </div>
+  <div class="features">
+    <div class="feat"><div class="feat-name">Conversation AI</div><div class="feat-desc">Responds to leads in 60 seconds across every channel, 24/7</div><span class="feat-tag tag-ai">AI</span></div>
+    <div class="feat"><div class="feat-name">Voice AI</div><div class="feat-desc">Handles inbound calls, qualifies callers, books appointments by voice</div><span class="feat-tag tag-ai">AI</span></div>
+    <div class="feat"><div class="feat-name">Niche vocabulary</div><div class="feat-desc">Speaks HVAC terms for trades, treatment names for med spas automatically</div><span class="feat-tag tag-ai">AI</span></div>
+    <div class="feat"><div class="feat-name">Booking agent</div><div class="feat-desc">Books directly into Calendar — no human needed to close the appointment</div><span class="feat-tag tag-ai">AI</span></div>
+    <div class="feat"><div class="feat-name">Escalation with context</div><div class="feat-desc">Hands off to human with full conversation summary — lead never repeats themselves</div><span class="feat-tag tag-ai">AI</span></div>
+    <div class="feat"><div class="feat-name">Workflow AI builder</div><div class="feat-desc">Describe automation in plain English — Pulse builds the workflow</div><span class="feat-tag tag-ai">AI</span></div>
+    <div class="feat"><div class="feat-name">Content AI</div><div class="feat-desc">Writes funnel copy, email body, social posts from one sentence</div><span class="feat-tag tag-ai">AI</span></div>
+    <div class="feat"><div class="feat-name">Knowledge base</div><div class="feat-desc">Train Pulse on business FAQs, service list, pricing — web crawler included</div><span class="feat-tag tag-ai">AI</span></div>
+    <div class="feat"><div class="feat-name">Agent Studio</div><div class="feat-desc">Build multi-step AI agents with intent routing for complex conversations</div><span class="feat-tag tag-ai">AI</span></div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-header">
+    <div class="section-title">Reputation & Reviews</div>
+    <span class="section-badge badge-core">Core</span>
+  </div>
+  <div class="features">
+    <div class="feat"><div class="feat-name">Personalised review requests</div><div class="feat-desc">Uses homeowner name, tech name, job type — 3× higher response than generic</div><span class="feat-tag tag-hs">Home Services</span></div>
+    <div class="feat"><div class="feat-name">Before/after photo flow</div><div class="feat-desc">Timed consent-based request for client result photos after treatment</div><span class="feat-tag tag-ms">Med Spa</span></div>
+    <div class="feat"><div class="feat-name">AI review responses</div><div class="feat-desc">Pulse drafts responses to every review — positive and negative — in brand voice</div><span class="feat-tag tag-ai">AI</span></div>
+    <div class="feat"><div class="feat-name">Review monitoring</div><div class="feat-desc">Track Google and Facebook ratings from one dashboard</div><span class="feat-tag tag-both">Both</span></div>
+    <div class="feat"><div class="feat-name">Online listings</div><div class="feat-desc">Manage and sync business info across Google, Yelp, and directories</div><span class="feat-tag tag-both">Both</span></div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-header">
+    <div class="section-title">Payments & Billing</div>
+    <span class="section-badge badge-core">Core</span>
+  </div>
+  <div class="features">
+    <div class="feat"><div class="feat-name">Stripe integration</div><div class="feat-desc">Agency subscriptions, client billing, usage billing — tax and invoicing handled</div><span class="feat-tag tag-both">Both</span></div>
+    <div class="feat"><div class="feat-name">Invoices & estimates</div><div class="feat-desc">Create, send, and track invoices — recurring and one-time</div><span class="feat-tag tag-both">Both</span></div>
+    <div class="feat"><div class="feat-name">Text-to-pay</div><div class="feat-desc">Send payment link via SMS — client pays from their phone</div><span class="feat-tag tag-both">Both</span></div>
+    <div class="feat"><div class="feat-name">Packages & memberships</div><div class="feat-desc">Sell session packs, memberships with auto-renewal and expiry tracking</div><span class="feat-tag tag-ms">Med Spa</span></div>
+    <div class="feat"><div class="feat-name">Subscriptions</div><div class="feat-desc">Recurring billing with failed payment retry and cancellation handling</div><span class="feat-tag tag-both">Both</span></div>
+    <div class="feat"><div class="feat-name">Documents & contracts</div><div class="feat-desc">Send, sign, and store contracts — treatment consent forms, job agreements</div><span class="feat-tag tag-both">Both</span></div>
+    <div class="feat"><div class="feat-name">Gift cards</div><div class="feat-desc">Sell and track gift cards — ideal for med spa seasonal promotions</div><span class="feat-tag tag-ms">Med Spa</span></div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-header">
+    <div class="section-title">Reports & Analytics</div>
+    <span class="section-badge badge-core">Core</span>
+  </div>
+  <div class="features">
+    <div class="feat"><div class="feat-name">AI weekly reports</div><div class="feat-desc">Pulse writes branded client performance report — agency sends in one click</div><span class="feat-tag tag-ai">AI</span></div>
+    <div class="feat"><div class="feat-name">Custom dashboards</div><div class="feat-desc">Drag-and-drop widgets — pipeline value, conversion rate, revenue, leads</div><span class="feat-tag tag-both">Both</span></div>
+    <div class="feat"><div class="feat-name">Ad attribution</div><div class="feat-desc">Track which ad → which lead → which job/treatment closed</div><span class="feat-tag tag-both">Both</span></div>
+    <div class="feat"><div class="feat-name">Agency rolled-up reporting</div><div class="feat-desc">See all sub-accounts' performance from one agency view</div><span class="feat-tag tag-both">Both</span></div>
+    <div class="feat"><div class="feat-name">Scheduled report emails</div><div class="feat-desc">Auto-email reports to clients on a weekly or monthly schedule</div><span class="feat-tag tag-both">Both</span></div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-header">
+    <div class="section-title">Sites, Forms & Builder</div>
+    <span class="section-badge badge-core">Core</span>
+  </div>
+  <div class="features">
+    <div class="feat"><div class="feat-name">Funnel & website builder</div><div class="feat-desc">Drag-and-drop pages — Pulse writes all copy from a one-sentence brief</div><span class="feat-tag tag-both">Both</span></div>
+    <div class="feat"><div class="feat-name">Forms (42 types)</div><div class="feat-desc">Lead capture forms, intake forms, consent forms — embed anywhere</div><span class="feat-tag tag-both">Both</span></div>
+    <div class="feat"><div class="feat-name">Treatment intake forms</div><div class="feat-desc">15+ pre-built forms per treatment type — auto-sent on booking confirmation</div><span class="feat-tag tag-ms">Med Spa</span></div>
+    <div class="feat"><div class="feat-name">Chat widget</div><div class="feat-desc">Live chat or AI-powered widget embeddable on client's website</div><span class="feat-tag tag-both">Both</span></div>
+    <div class="feat"><div class="feat-name">Surveys & quizzes</div><div class="feat-desc">Post-job satisfaction surveys, skin assessment quizzes for med spa</div><span class="feat-tag tag-both">Both</span></div>
+    <div class="feat"><div class="feat-name">QR codes</div><div class="feat-desc">Generate QR for booking links, review requests, or payment pages</div><span class="feat-tag tag-both">Both</span></div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-header">
+    <div class="section-title">Agency & White Label</div>
+    <span class="section-badge badge-core">Core</span>
+  </div>
+  <div class="features">
+    <div class="feat"><div class="feat-name">White label branding</div><div class="feat-desc">Agency's logo, domain, colors — clients never see AgentIQ brand</div><span class="feat-tag tag-both">Both</span></div>
+    <div class="feat"><div class="feat-name">Sub-account management</div><div class="feat-desc">Create, manage, and monitor all client accounts from one agency view</div><span class="feat-tag tag-both">Both</span></div>
+    <div class="feat"><div class="feat-name">Niche snapshots</div><div class="feat-desc">Deploy fully pre-configured account per niche in under 30 minutes</div><span class="feat-tag tag-both">Both</span></div>
+    <div class="feat"><div class="feat-name">SaaS mode</div><div class="feat-desc">Agency charges clients monthly via Stripe — AgentIQ handles billing infrastructure</div><span class="feat-tag tag-both">Both</span></div>
+    <div class="feat"><div class="feat-name">Rebilling</div><div class="feat-desc">Mark up SMS, email, and AI usage costs and resell to clients</div><span class="feat-tag tag-both">Both</span></div>
+    <div class="feat"><div class="feat-name">Prospecting tool</div><div class="feat-desc">Marketing audit reports to show prospects how their business is underperforming</div><span class="feat-tag tag-both">Both</span></div>
+    <div class="feat"><div class="feat-name">Referral program</div><div class="feat-desc">20% recurring commission for agencies who refer other agencies</div><span class="feat-tag tag-both">Both</span></div>
+  </div>
+</div>
+
+</div>

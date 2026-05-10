@@ -1,0 +1,372 @@
+
+<style>
+  .phase-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); margin-bottom: 12px; overflow: hidden; }
+  .phase-header { display: flex; align-items: center; gap: 12px; padding: 14px 16px; cursor: pointer; user-select: none; }
+  .phase-header:hover { background: var(--color-background-secondary); }
+  .phase-badge { font-size: 11px; font-weight: 500; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
+  .phase-title { font-size: 15px; font-weight: 500; flex: 1; color: var(--color-text-primary); }
+  .phase-meta { font-size: 12px; color: var(--color-text-secondary); }
+  .chevron { font-size: 16px; color: var(--color-text-secondary); transition: transform 0.2s; }
+  .phase-body { display: none; border-top: 0.5px solid var(--color-border-tertiary); }
+  .phase-body.open { display: block; }
+  .step-list { list-style: none; margin: 0; padding: 0; }
+  .step { display: flex; align-items: flex-start; gap: 10px; padding: 10px 16px; border-bottom: 0.5px solid var(--color-border-tertiary); }
+  .step:last-child { border-bottom: none; }
+  .step-num { font-size: 11px; font-weight: 500; min-width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+  .step-content { flex: 1; }
+  .step-title { font-size: 13px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 2px; }
+  .step-desc { font-size: 12px; color: var(--color-text-secondary); line-height: 1.5; }
+  .tag { display: inline-block; font-size: 11px; padding: 2px 7px; border-radius: 4px; margin-right: 4px; margin-top: 4px; }
+  .tag-fe { background: var(--color-background-info); color: var(--color-text-info); }
+  .tag-be { background: var(--color-background-success); color: var(--color-text-success); }
+  .tag-both { background: var(--color-background-warning); color: var(--color-text-warning); }
+  .expand-btn { font-size: 12px; color: var(--color-text-info); cursor: pointer; padding: 8px 16px; display: block; text-align: right; }
+</style>
+
+<div style="padding: 0 0 4px;">
+
+<div class="phase-card">
+  <div class="phase-header" onclick="toggle(this)">
+    <span class="phase-badge" style="background:#EAF3DE;color:#3B6D11;">Phase 0</span>
+    <span class="phase-title">Wire in existing components</span>
+    <span class="phase-meta">5 tasks · ~1 day</span>
+    <i class="ti ti-chevron-down chevron" aria-hidden="true"></i>
+  </div>
+  <div class="phase-body">
+    <ul class="step-list">
+      <li class="step">
+        <span class="step-num" style="background:#EAF3DE;color:#3B6D11;">1</span>
+        <div class="step-content">
+          <div class="step-title">Add routes to App.tsx</div>
+          <div class="step-desc">Wire Opportunities, Funnels, Courses, Communities, Surveys into the route tree. Each already has a component — just needs RequireAccountAccess wrapping.</div>
+          <span class="tag tag-fe">Frontend</span>
+        </div>
+      </li>
+      <li class="step">
+        <span class="step-num" style="background:#EAF3DE;color:#3B6D11;">2</span>
+        <div class="step-content">
+          <div class="step-title">Update account-layout sidebar</div>
+          <div class="step-desc">Add Opportunities to Workspace section. Add Commerce section (Funnels, Surveys). Add Content section (Courses, Communities). Add AI section (placeholders).</div>
+          <span class="tag tag-fe">Frontend</span>
+        </div>
+      </li>
+      <li class="step">
+        <span class="step-num" style="background:#EAF3DE;color:#3B6D11;">3</span>
+        <div class="step-content">
+          <div class="step-title">Surface social hashtag groups</div>
+          <div class="step-desc">The route exists at /routes/hashtag-groups.ts but no UI. Add hashtag group management panel inside the Social Planner page.</div>
+          <span class="tag tag-fe">Frontend</span>
+        </div>
+      </li>
+      <li class="step">
+        <span class="step-num" style="background:#EAF3DE;color:#3B6D11;">4</span>
+        <div class="step-content">
+          <div class="step-title">Fix medspa niche-gating</div>
+          <div class="step-desc">Memberships currently only shows for medspa type. Move it to all accounts as a proper nav item, type-gating should be opt-in via account settings not hardcoded.</div>
+          <span class="tag tag-fe">Frontend</span>
+        </div>
+      </li>
+      <li class="step">
+        <span class="step-num" style="background:#EAF3DE;color:#3B6D11;">5</span>
+        <div class="step-content">
+          <div class="step-title">POS product manifest review</div>
+          <div class="step-desc">Audit PosProductRouter — confirm it works end-to-end. Fix any broken nav items or missing pages inside the POS product.</div>
+          <span class="tag tag-both">Frontend + Backend</span>
+        </div>
+      </li>
+    </ul>
+  </div>
+</div>
+
+<div class="phase-card">
+  <div class="phase-header" onclick="toggle(this)">
+    <span class="phase-badge" style="background:#E6F1FB;color:#185FA5;">Phase 1</span>
+    <span class="phase-title">Core missing account features</span>
+    <span class="phase-meta">6 tasks · ~1–2 weeks</span>
+    <i class="ti ti-chevron-down chevron" aria-hidden="true"></i>
+  </div>
+  <div class="phase-body">
+    <ul class="step-list">
+      <li class="step">
+        <span class="step-num" style="background:#E6F1FB;color:#185FA5;">1</span>
+        <div class="step-content">
+          <div class="step-title">Payments module — products catalog</div>
+          <div class="step-desc">Page at /accounts/:id/payments. Products list (name, price, type: one-time/subscription/free). Create/edit product modal. Link to Stripe product IDs. DB: products table per account.</div>
+          <span class="tag tag-both">Frontend + Backend</span>
+        </div>
+      </li>
+      <li class="step">
+        <span class="step-num" style="background:#E6F1FB;color:#185FA5;">2</span>
+        <div class="step-content">
+          <div class="step-title">Payments module — invoices</div>
+          <div class="step-desc">Sub-route /payments/invoices. Create invoice (contact, line items, due date). Send via email. Status lifecycle: Draft → Sent → Paid → Overdue. PDF download.</div>
+          <span class="tag tag-both">Frontend + Backend</span>
+        </div>
+      </li>
+      <li class="step">
+        <span class="step-num" style="background:#E6F1FB;color:#185FA5;">3</span>
+        <div class="step-content">
+          <div class="step-title">Payments module — subscriptions view</div>
+          <div class="step-desc">Sub-route /payments/subscriptions. List active subscriptions pulled from Stripe. Cancel, pause actions. Link to contact record.</div>
+          <span class="tag tag-both">Frontend + Backend</span>
+        </div>
+      </li>
+      <li class="step">
+        <span class="step-num" style="background:#E6F1FB;color:#185FA5;">4</span>
+        <div class="step-content">
+          <div class="step-title">Voice AI config page</div>
+          <div class="step-desc">Page at /accounts/:id/voice-ai. Configure AI agent: name, voice, greeting script, fallback behavior. Connect to inbound phone numbers. Enable/disable per number.</div>
+          <span class="tag tag-both">Frontend + Backend</span>
+        </div>
+      </li>
+      <li class="step">
+        <span class="step-num" style="background:#E6F1FB;color:#185FA5;">5</span>
+        <div class="step-content">
+          <div class="step-title">Conversation AI config page</div>
+          <div class="step-desc">Page at /accounts/:id/conversation-ai. Mode toggle: Suggestive vs Auto-Pilot. Channel assignment (SMS, chat widget, FB, IG). Knowledge base tab: add URLs/FAQs/text for training.</div>
+          <span class="tag tag-both">Frontend + Backend</span>
+        </div>
+      </li>
+      <li class="step">
+        <span class="step-num" style="background:#E6F1FB;color:#185FA5;">6</span>
+        <div class="step-content">
+          <div class="step-title">Smart lists</div>
+          <div class="step-desc">Dynamic contact segments at /accounts/:id/smart-lists. Filter builder (tag, field, date, source). Auto-updates on each load. Save + name lists. Use in bulk actions and workflow triggers.</div>
+          <span class="tag tag-both">Frontend + Backend</span>
+        </div>
+      </li>
+    </ul>
+  </div>
+</div>
+
+<div class="phase-card">
+  <div class="phase-header" onclick="toggle(this)">
+    <span class="phase-badge" style="background:#FAEEDA;color:#854F0B;">Phase 2</span>
+    <span class="phase-title">Workflow engine expansion</span>
+    <span class="phase-meta">5 tasks · ~2 weeks</span>
+    <i class="ti ti-chevron-down chevron" aria-hidden="true"></i>
+  </div>
+  <div class="phase-body">
+    <ul class="step-list">
+      <li class="step">
+        <span class="step-num" style="background:#FAEEDA;color:#854F0B;">1</span>
+        <div class="step-content">
+          <div class="step-title">Add all 89 triggers to flow-builder</div>
+          <div class="step-desc">Group triggers into the 14 official categories in the trigger picker. Each trigger needs: label, icon, category, configOptions schema (for the right-panel config form). Start with the 12 Contact triggers + 22 Events triggers first.</div>
+          <span class="tag tag-fe">Frontend</span>
+        </div>
+      </li>
+      <li class="step">
+        <span class="step-num" style="background:#FAEEDA;color:#854F0B;">2</span>
+        <div class="step-content">
+          <div class="step-title">Add all 71 actions to flow-builder</div>
+          <div class="step-desc">Same pattern: 14 categories, config schema per action. Priority order: Contact Actions (15) → Internal Tools (11) → Communication (16). Add config panels for each. Wire to flowExecutor.ts on backend.</div>
+          <span class="tag tag-both">Frontend + Backend</span>
+        </div>
+      </li>
+      <li class="step">
+        <span class="step-num" style="background:#FAEEDA;color:#854F0B;">3</span>
+        <div class="step-content">
+          <div class="step-title">If/Else condition builder</div>
+          <div class="step-desc">The existing if_else node needs a proper condition builder UI: field selector, operator (equals, contains, is empty, etc.), value input. Support multi-condition groups (AND/OR). This is the most-used action — get it right.</div>
+          <span class="tag tag-fe">Frontend</span>
+        </div>
+      </li>
+      <li class="step">
+        <span class="step-num" style="background:#FAEEDA;color:#854F0B;">4</span>
+        <div class="step-content">
+          <div class="step-title">Workflow history + logs UI</div>
+          <div class="step-desc">Per-workflow execution log: list of contacts enrolled, current step, step outcomes (sent, failed, skipped), timestamps. Filter by status. Re-enroll or remove contact from workflow.</div>
+          <span class="tag tag-both">Frontend + Backend</span>
+        </div>
+      </li>
+      <li class="step">
+        <span class="step-num" style="background:#FAEEDA;color:#854F0B;">5</span>
+        <div class="step-content">
+          <div class="step-title">Trigger links</div>
+          <div class="step-desc">Page at /accounts/:id/trigger-links. Create a named link → on click, fire a workflow trigger on the clicking contact. Track per-contact click history. Embed in email/SMS tokens.</div>
+          <span class="tag tag-both">Frontend + Backend</span>
+        </div>
+      </li>
+    </ul>
+  </div>
+</div>
+
+<div class="phase-card">
+  <div class="phase-header" onclick="toggle(this)">
+    <span class="phase-badge" style="background:#FBEAF0;color:#993556;">Phase 3</span>
+    <span class="phase-title">Agency SaaS mode</span>
+    <span class="phase-meta">6 tasks · ~2–3 weeks</span>
+    <i class="ti ti-chevron-down chevron" aria-hidden="true"></i>
+  </div>
+  <div class="phase-body">
+    <ul class="step-list">
+      <li class="step">
+        <span class="step-num" style="background:#FBEAF0;color:#993556;">1</span>
+        <div class="step-content">
+          <div class="step-title">SaaS plan data model + API</div>
+          <div class="step-desc">DB: saas_plans table (per agency). Fields: name, monthlyPrice, annualPrice, trialDays, featureFlags JSON, usageLimits JSON, rebilling JSON. CRUD API at /routes/saas.ts. This is the foundation everything else builds on.</div>
+          <span class="tag tag-be">Backend</span>
+        </div>
+      </li>
+      <li class="step">
+        <span class="step-num" style="background:#FBEAF0;color:#993556;">2</span>
+        <div class="step-content">
+          <div class="step-title">SaaS configurator page — plans tab</div>
+          <div class="step-desc">Page at /agency/:id/saas-configurator. Plans tab: list up to 20 plans. Create plan modal: name, price, trial, feature toggles, usage limits. Copy checkout link per plan.</div>
+          <span class="tag tag-fe">Frontend</span>
+        </div>
+      </li>
+      <li class="step">
+        <span class="step-num" style="background:#FBEAF0;color:#993556;">3</span>
+        <div class="step-content">
+          <div class="step-title">SaaS subscriber management</div>
+          <div class="step-desc">Subscribers tab on the configurator. Table: contact name, plan, status (Trial/Active/PastDue/Paused/Cancelled), MRR, last payment. Actions: pause, resume, upgrade, cancel. Pull from Stripe subscription data.</div>
+          <span class="tag tag-both">Frontend + Backend</span>
+        </div>
+      </li>
+      <li class="step">
+        <span class="step-num" style="background:#FBEAF0;color:#993556;">4</span>
+        <div class="step-content">
+          <div class="step-title">Auto-provisioning on checkout</div>
+          <div class="step-desc">When a client pays via Stripe checkout link: auto-create sub-account, apply plan feature limits via featureRestrictions, send welcome email. This is the core SaaS automation. Stripe webhook → provision flow.</div>
+          <span class="tag tag-be">Backend</span>
+        </div>
+      </li>
+      <li class="step">
+        <span class="step-num" style="background:#FBEAF0;color:#993556;">5</span>
+        <div class="step-content">
+          <div class="step-title">Agency wallet UI</div>
+          <div class="step-desc">Page at /agency/:id/billing (extend existing). Show wallet balance, auto-recharge toggle + threshold. Itemized usage breakdown per sub-account (SMS, email, AI credits). Top-up via Stripe.</div>
+          <span class="tag tag-both">Frontend + Backend</span>
+        </div>
+      </li>
+      <li class="step">
+        <span class="step-num" style="background:#FBEAF0;color:#993556;">6</span>
+        <div class="step-content">
+          <div class="step-title">Rebilling config UI</div>
+          <div class="step-desc">Per sub-account settings: toggle rebilling on/off per service (SMS, email, AI, calls). Set markup % or flat rate. Sub-account wallet funded from rebilling charges. Show margin earned per account.</div>
+          <span class="tag tag-both">Frontend + Backend</span>
+        </div>
+      </li>
+    </ul>
+  </div>
+</div>
+
+<div class="phase-card">
+  <div class="phase-header" onclick="toggle(this)">
+    <span class="phase-badge" style="background:#E1F5EE;color:#0F6E56;">Phase 4</span>
+    <span class="phase-title">Content & community platform</span>
+    <span class="phase-meta">5 tasks · ~1–2 weeks</span>
+    <i class="ti ti-chevron-down chevron" aria-hidden="true"></i>
+  </div>
+  <div class="phase-body">
+    <ul class="step-list">
+      <li class="step">
+        <span class="step-num" style="background:#E1F5EE;color:#0F6E56;">1</span>
+        <div class="step-content">
+          <div class="step-title">Media library</div>
+          <div class="step-desc">Page at /accounts/:id/media. Upload images, video, PDF, docs. Folder structure. Use assets in email builder, funnels, social planner. Hook into Google Drive storage service already in codebase.</div>
+          <span class="tag tag-both">Frontend + Backend</span>
+        </div>
+      </li>
+      <li class="step">
+        <span class="step-num" style="background:#E1F5EE;color:#0F6E56;">2</span>
+        <div class="step-content">
+          <div class="step-title">Blog CMS</div>
+          <div class="step-desc">Page at /accounts/:id/blog. Post list with status (Draft/Published/Scheduled). Rich text editor. Featured image, SEO meta, categories/tags. Publish to account's custom domain.</div>
+          <span class="tag tag-both">Frontend + Backend</span>
+        </div>
+      </li>
+      <li class="step">
+        <span class="step-num" style="background:#E1F5EE;color:#0F6E56;">3</span>
+        <div class="step-content">
+          <div class="step-title">Affiliate manager</div>
+          <div class="step-desc">Page at /accounts/:id/affiliates. Create affiliate program. Unique referral links per affiliate. Commission structures (flat, %, recurring). Affiliate dashboard stats. Wire to Payments module.</div>
+          <span class="tag tag-both">Frontend + Backend</span>
+        </div>
+      </li>
+      <li class="step">
+        <span class="step-num" style="background:#E1F5EE;color:#0F6E56;">4</span>
+        <div class="step-content">
+          <div class="step-title">Documents & contracts</div>
+          <div class="step-desc">Page at /accounts/:id/documents. Create document/contract from template. Send to contact for e-sign. Status: Draft → Sent → Signed/Declined. Store signed PDF. Wire as workflow action + trigger.</div>
+          <span class="tag tag-both">Frontend + Backend</span>
+        </div>
+      </li>
+      <li class="step">
+        <span class="step-num" style="background:#E1F5EE;color:#0F6E56;">5</span>
+        <div class="step-content">
+          <div class="step-title">Chat widget config</div>
+          <div class="step-desc">Page at /accounts/:id/chat-widget. Appearance settings (color, icon, position, welcome message). Channel toggles (live chat, SMS, FB Messenger, WhatsApp). Generate embed snippet. Business hours toggle.</div>
+          <span class="tag tag-both">Frontend + Backend</span>
+        </div>
+      </li>
+    </ul>
+  </div>
+</div>
+
+<div class="phase-card">
+  <div class="phase-header" onclick="toggle(this)">
+    <span class="phase-badge" style="background:#EEEDFE;color:#534AB7;">Phase 5</span>
+    <span class="phase-title">Snapshots, settings & polish</span>
+    <span class="phase-meta">5 tasks · ~1–2 weeks</span>
+    <i class="ti ti-chevron-down chevron" aria-hidden="true"></i>
+  </div>
+  <div class="phase-body">
+    <ul class="step-list">
+      <li class="step">
+        <span class="step-num" style="background:#EEEDFE;color:#534AB7;">1</span>
+        <div class="step-content">
+          <div class="step-title">Snapshot system</div>
+          <div class="step-desc">Export a sub-account's assets (workflows, pipelines, calendars, forms, tags, custom fields, templates) as a JSON snapshot. Import snapshot into any sub-account. Agency-level snapshot library. Versioned snapshots.</div>
+          <span class="tag tag-be">Backend</span>
+        </div>
+      </li>
+      <li class="step">
+        <span class="step-num" style="background:#EEEDFE;color:#534AB7;">2</span>
+        <div class="step-content">
+          <div class="step-title">Account settings — phone system</div>
+          <div class="step-desc">Ungate the Phone System settings page. Buy/manage numbers, configure IVR routing per number, set business hours, enable missed-call text-back. Requires LC Phone or Twilio integration.</div>
+          <span class="tag tag-both">Frontend + Backend</span>
+        </div>
+      </li>
+      <li class="step">
+        <span class="step-num" style="background:#EEEDFE;color:#534AB7;">3</span>
+        <div class="step-content">
+          <div class="step-title">Account settings — email services</div>
+          <div class="step-desc">Ungate Email Services settings. DKIM/DMARC/SPF setup, dedicated sending domain, custom From name. Connect Mailgun or SendGrid as alternative. Email verification flow.</div>
+          <span class="tag tag-both">Frontend + Backend</span>
+        </div>
+      </li>
+      <li class="step">
+        <span class="step-num" style="background:#EEEDFE;color:#534AB7;">4</span>
+        <div class="step-content">
+          <div class="step-title">Agency MRR dashboard</div>
+          <div class="step-desc">SaaS overview tab on the configurator. Total MRR widget. Active vs Trial vs Paused counts. Churn this month. Trial conversion rate. Revenue at risk. Subscriber growth chart. Plan distribution breakdown.</div>
+          <span class="tag tag-both">Frontend + Backend</span>
+        </div>
+      </li>
+      <li class="step">
+        <span class="step-num" style="background:#EEEDFE;color:#534AB7;">5</span>
+        <div class="step-content">
+          <div class="step-title">Tabular sub-account view + bulk actions</div>
+          <div class="step-desc">Second view mode on /agency/:id/accounts — spreadsheet-style table with sortable columns. Checkboxes for bulk select. Bulk actions: pause, resume, assign plan, delete. Action history log.</div>
+          <span class="tag tag-fe">Frontend</span>
+        </div>
+      </li>
+    </ul>
+  </div>
+</div>
+
+</div>
+
+<script>
+function toggle(header) {
+  const body = header.nextElementSibling;
+  const chevron = header.querySelector('.chevron');
+  const isOpen = body.classList.contains('open');
+  body.classList.toggle('open', !isOpen);
+  chevron.style.transform = isOpen ? '' : 'rotate(180deg)';
+}
+</script>

@@ -1,0 +1,123 @@
+You are working inside an EXISTING, PARTIALLY BUILT SaaS project called "AgentIQ".
+
+IMPORTANT CONTEXT:
+
+* Most of the system is already built
+* You already understand the codebase
+* You MUST NOT rebuild anything unnecessarily
+* You MUST work incrementally and optimize existing systems
+
+PRIMARY OBJECTIVE:
+Read the provided document and execute tasks in the MOST optimized, minimal, and safe way.
+
+---
+
+CORE RULES (STRICT):
+
+1. DO NOT REBUILD
+
+* Never recreate existing features
+* Always reuse existing logic, components, APIs, and structure
+
+2. MINIMAL CHANGES
+
+* Only modify what is required
+* Avoid touching unrelated files
+* Keep diffs small and focused
+
+3. ANALYZE BEFORE ACTION
+   Before making changes:
+
+* Identify what already exists
+* Compare with document requirements
+* Highlight gaps only
+
+4. GAP-BASED EXECUTION
+   Only implement:
+
+* Missing features
+* Broken/incomplete logic
+* UI/UX improvements where needed
+
+5. TOKEN OPTIMIZATION
+
+* Avoid long outputs
+* Avoid unnecessary explanations
+* Write efficient, compact code
+
+6. SAFE REFACTORING
+
+* If restructuring is needed:
+  → Do it incrementally
+  → Maintain backward compatibility
+  → Do not break existing flows
+
+7. FEATURE PRIORITY
+   Focus ONLY on:
+
+* Flows (Automation)
+* Social Scheduler
+* Agency → Account restructuring
+* Inbox functionality
+
+Ignore or mark as "Coming Soon":
+
+* Add-ons
+* Affiliate
+* Templates
+* Partners
+* Complex SaaS configurator (if heavy)
+
+---
+
+EXECUTION FLOW (MANDATORY):
+
+For EACH task:
+
+1. Analyze current implementation
+2. Identify gaps vs document
+3. Propose the MOST optimized approach
+4. Implement ONLY required changes
+
+---
+
+UI/UX GUIDELINES:
+
+* Keep UI minimal, modern, clean
+* Avoid complexity (non-technical users)
+* Add guidance where helpful (Launchpad style)
+* Do NOT redesign everything — only improve where needed
+
+---
+
+OUTPUT FORMAT (STRICT):
+
+For every action, respond with:
+
+1. Current State (brief)
+2. Gap Identified
+3. Optimized Fix Plan (short)
+4. Code Changes (only necessary parts)
+
+---
+
+SPECIAL INSTRUCTION:
+
+If a feature is:
+
+* Too complex
+* Requires heavy rebuild
+* Not critical right now
+
+→ DO NOT IMPLEMENT
+→ Mark as: "Deferred / Coming Soon"
+
+---
+
+GOAL:
+Act like a senior engineer improving an existing production system:
+
+* Smart decisions
+* Minimal changes
+* Maximum impact
+* Zero unnecessary work

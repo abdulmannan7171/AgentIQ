@@ -1,0 +1,133 @@
+I want to include it in AgentIQ this will become it's unique selling point than GHL
+
+23:48
+Claude responded: Now I understand exactly what you're building.
+Now I understand exactly what you're building. Let me map this out properly before writing a single plan.
+
+
+Ran 3 commands
+Ran 3 commands
+Now I have the complete picture. Let me build the strategy document.
+
+
+Ran 2 commands
+Ran 2 commands
+Now I have everything. Let me write the complete, honest strategy.
+
+Now let me build the full strategy document as a visual + written plan.
+
+
+
+Now the complete phased build plan:
+
+The strategy in one sentence
+AgentIQ does everything GHL does — but when an agency's client needs to post on social media, instead of a generic scheduler, PostCore appears and says: "Good morning, Mike's Plumbing. It's January — frozen pipe season. Here's a post ready to go for 800+ local homeowners." No competitor can replicate that because it requires the industry brain, the AI persona, and the seasonal intelligence that ItsPosting already has.
+
+What you're actually merging
+This is not a code merge. It's an architecture decision: ItsPosting's entire engine becomes AgentIQ's Social Brain module. Every sub-account in AgentIQ gets a Social Brain tab. The plumber client of a marketing agency gets PostCore. GHL clients get a generic post scheduler. That's the entire competitive gap.
+
+Here's how it maps:
+
+ItsPosting concept	AgentIQ equivalent
+customers table	sub_accounts table (each is a client business)
+Customer logs in directly	Agency switches into client's sub-account
+PostCore gives suggestions	PostCore is the Social Brain tab inside AgentIQ
+credits_balance per customer	Credits per sub-account, rebilled by agency
+industryKnowledge.js	Stays unchanged — works per sub-account's industry
+SystemPromptBuilder.js	Stays unchanged — reads sub-account's profile
+Wizard, suggestions, inbox	All become the Social Brain module in AgentIQ
+The 6 build phases
+Phase 0 — Foundation (Week 1–2)
+Build AgentIQ's multi-tenant core first. Nothing else works without this.
+
+Database changes needed:
+
+sql
+-- New tables
+agencies              -- the top level (you, agency owners)
+agency_users          -- team members per agency
+sub_accounts          -- replaces/extends "customers" (each client)
+agency_billing        -- Lemon Squeezy plans per agency
+saas_plans            -- plans agencies sell to their clients
+The customers table from ItsPosting becomes sub_accounts. Every existing column stays — industry, location, posting_streak, credits_balance — it just gets an agency_id foreign key added.
+
+Auth changes: JWT now carries { agencyId, subAccountId, role }. The authenticate middleware gets extended with authenticateAgency and switchToSubAccount.
+
+Deliverable: Agency can log in, create sub-accounts, switch between them.
+
+Phase 1 — Port ItsPosting into AgentIQ (Week 3–4)
+Copy every ItsPosting route and service into AgentIQ's backend, scoped to sub-accounts.
+
+Every route that previously used req.customerId now uses req.subAccountId. That's the only change to most files:
+
+backend/routes/wizard.js        → copy as-is, swap customerId → subAccountId
+backend/routes/suggestions.js   → copy as-is
+backend/routes/intelligence.js  → copy as-is
+backend/routes/inbox.js         → copy as-is
+backend/routes/knowledge.js     → copy as-is
+backend/routes/dms.js           → copy as-is
+backend/services/SystemPromptBuilder.js  → unchanged
+backend/services/SuggestionsEngine.js   → unchanged
+backend/services/ClaudeService.js       → unchanged
+backend/data/industryKnowledge.js       → unchanged
+Frontend: The ItsPosting pages become AgentIQ's Social Brain section, mounted at /social/*. The layout switches to AgentIQ's sidebar when inside a sub-account. The PostCore banner, wizard, calendar, suggestions, inbox — all appear under the Social Brain tab.
+
+Deliverable: Agency opens a client sub-account → sees the full PostCore Social Brain exactly as ItsPosting works today.
+
+Phase 2 — CRM + Pipelines (Week 5–7)
+Build the GHL-parity layer: contacts, pipelines, conversations, calendars.
+
+This is the standard GHL CRM work. ItsPosting's contacts table already exists. Extend it with:
+
+Sales pipelines (Kanban board)
+Unified conversations inbox (SMS + email + social DMs — ItsPosting's DM inbox is already 80% of this)
+Appointment calendars
+Basic workflow automation (trigger → action)
+The Social Brain already feeds into this — a DM from Facebook shows up in both the Social Brain inbox AND the CRM conversation thread for that contact.
+
+Deliverable: AgentIQ has a working CRM that surpasses GHL's by having PostCore intelligence attached to every contact's social media activity.
+
+Phase 3 — Agency SaaS Mode (Week 8–10)
+The revenue model: agencies resell AgentIQ to their clients.
+
+SaaS plan configurator (which features each plan includes)
+Automated sub-account provisioning on payment
+Rebilling (agency marks up credits and charges clients)
+White-label (agency's branding, not AgentIQ's)
+Agency MRR dashboard
+The Social Brain credits become the primary rebillable item. Agency pays AgentIQ wholesale rates, charges clients retail. The Social Brain is the reason clients stay — no other CRM has PostCore.
+
+Deliverable: Agency sets up a $149/month plan, client pays, gets a branded PostCore-powered workspace automatically.
+
+Phase 4 — Social Brain Expansion (Week 11–14)
+Extend ItsPosting's social capabilities now that it has a bigger platform to grow in.
+
+LinkedIn, TikTok, X/Twitter publishing (beyond FB/IG/Google)
+Comment + review inbox (not just DMs — all social engagement in one thread)
+Auto-reply to comments using PostCore's voice + business knowledge
+Competitor social tracking ("your engagement vs other roofers in your city")
+Cross-client reporting for agencies ("all 12 of my clients' social performance")
+PostCore briefing becomes agency-level ("3 of your clients haven't posted this week")
+Deliverable: The moat gets deeper. No GHL plugin or add-on can replicate this because it requires both the CRM context AND the industry AI working together.
+
+Phase 5 — AI Workflow Engine (Week 15–18)
+Connect the Social Brain to AgentIQ's workflow automation.
+
+This is where it gets truly unique. Example workflows:
+
+Contact books appointment → PostCore generates a "new client welcome" social post with their story (with permission)
+Review received on Google → PostCore generates a reply AND a social post featuring that review
+Job completed → PostCore sends a follow-up DM + creates a before/after post suggestion
+Contact goes cold in pipeline → PostCore suggests a re-engagement social post targeting their neighbourhood
+GHL has workflow automation. GHL does not have workflow automation that knows what season it is, what industry the business is in, and generates specific, local social content in response to CRM events.
+
+Deliverable: Every CRM event can trigger intelligent social content. This is the feature that sells the platform.
+
+The pitch that closes deals
+When you show this to a marketing agency owner:
+
+"GHL gives your clients a social media scheduler. AgentIQ gives your clients PostCore — an AI that knows it's January, knows they're a plumber, knows what frozen pipes mean for their business, and has a post ready before they even open the app. Your clients post consistently. They get results. They don't churn. You keep the revenue."
+
+That's not a feature comparison. That's a value proposition GHL cannot copy without rebuilding from scratch — and they won't, because their entire focus is CRM breadth, not social depth.
+
+First thing

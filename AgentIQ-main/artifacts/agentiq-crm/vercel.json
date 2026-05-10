@@ -1,0 +1,7 @@
+{
+  "rewrites": [
+    { "source": "/api/:path*", "destination": "https://agent-iq-api-server.vercel.app/api/:path*" },
+    { "source": "/uploads/:path*", "destination": "https://agent-iq-api-server.vercel.app/uploads/:path*" },
+    { "source": "/((?!api|uploads).*)", "destination": "/index.html" }
+  ]
+}

@@ -1,0 +1,707 @@
+Agentiq complete architecture · MD
+Copy
+
+AgentIQ — Complete Architecture & Build Reference
+Based on full codebase audit of /artifacts/agentiq-crm + /artifacts/api-server Goal: GHL-identical CRM with Odoo-style product structure + SaaS Mode
+
+PART 1 — YOUR ACTUAL ARCHITECTURE (What's Already Built)
+1.1 The 4-Tier Structure You Have
+PLATFORM (SuperAdmin)
+│  /admin/*
+│  Manages: Agencies, Products, Users
+│
+├── PRODUCT LAYER (Odoo-style)
+│   /products → ProductDashboard (app picker)
+│   /products/:slug → ProductRouter → manifest.component()
+│   Each product = manifest (slug, nav, permissions, lazy component)
+│   Currently: CRM manifest + POS manifest
+│
+├── AGENCY (= GHL Agency Account)
+│   /agency/:agencyId/*
+│   Has: Dashboard, Accounts, Prospecting, White-Label, Billing,
+│        Members, Audit Logs, Permissions, Stripe, SaaS Configurator
+│
+└── ACCOUNT (= GHL Sub-Account)
+    /accounts/:id/*
+    Has: Dashboard, Contacts, Pipeline, Inbox, Flows, Calendar,
+         Reviews, Reports, Social Planner, Email Templates, Forms,
+         Integrations, Settings, My Staff, Custom Fields, Custom Values,
+         Private Integrations, Tags, Audit Logs, Members, Pulse AI
+1.2 Auth & Access Control (Built)
+JWT-based auth (/lib/auth/jwt.ts)
+RBAC system (/lib/auth/rbac.ts)
+Product permissions (/lib/auth/productPermissions.ts)
+RBAC middleware (/middlewares/permissionMiddleware.ts)
+Tenancy middleware (/middlewares/tenancyMiddleware.ts)
+Audit middleware (captures before/after on POST/PATCH/DELETE)
+Route guards: RequireSuperAdmin, RequireAgencyAccess, RequireAccountAccess, RequireProductAccess
+SmartHomeRedirect — routes user to correct starting point based on role
+1.3 Product/Odoo Layer (Built)
+ProductManifest type:
+ts
+{
+  slug: string          // URL-safe, matches DB products.slug
+  name: string
+  icon: string          // Lucide icon name
+  color: string         // Hex accent
+  basePath: string      // e.g. "/products/crm"
+  navItems: ProductNavItem[]
+  settingsNavItems?: ProductNavItem[]
+  permissions: string[]
+  component: LazyExoticComponent  // lazy-loaded root component
+}
+ProductNavItem type:
+ts
+{
+  label: string
+  icon: string
+  path: string          // relative to basePath
+  requiredPermission?: string
+  requiredModule?: string
+  children?: ProductNavItem[]  // one level deep
+}
+Registered Products (currently):
+crm → CrmProductRouter (agency/account picker)
+pos → PosProductRouter
+Product Gating (Built):
+agency_products table: links agencies to products
+featureRestrictions JSON per assignment: { maxFlows, maxContacts, maxEmailTemplates, disabledModules[], ... }
+enforceFeatureLimit() — throws 403 if limit exceeded
+isFeatureEnabled() — checks boolean flags
+isModuleEnabled() — checks disabledModules array
+1.4 Agency Layer (Built Pages)
+Route	Component	Status
+/agency/:id/dashboard	AgencyDashboard	✅ Built
+/agency/:id/accounts	AgencyAccounts	✅ Built
+/agency/:id/manage-accounts	ManageAccountsList	✅ Built
+/agency/:id/manage-accounts/create	CreateAccount	✅ Built
+/agency/:id/manage-accounts/:acctId	AgencyAccountDetail	✅ Built
+/agency/:id/prospecting	AgencyProspecting	✅ Built
+/agency/:id/white-label	AgencyWhiteLabel	✅ Built
+/agency/:id/billing	AgencyBilling	✅ Built
+/agency/:id/profile	AgencyProfile	✅ Built
+/agency/:id/company	AgencyCompany	✅ Built
+/agency/:id/stripe	AgencyStripe	✅ Built
+/agency/:id/audit-logs	AgencyAuditLogs	✅ Built
+/agency/:id/authorization	AgencyAuthorization	✅ Built
+/agency/:id/settings/members	AgencyMembersPage	✅ Built
+/agency/:id/settings/products	AgencyProducts	✅ Built
+/agency/:id/settings/usage	AgencyUsage	✅ Built
+/agency/:id/settings/permissions	AgencyPermissions	✅ Built
+/agency/:id/launchpad	AgencyLaunchpad	✅ Built
+AgencyDashboard stats computed from:
+totalAccounts, activeAccounts, totalMrr, totalLeadsToday, totalLeadsHandledByAi
+homeServicesCount, medSpaCount
+Pulse Activity feed (real-time events)
+AgencyBilling Plans:
+Starter ($97/mo) — 3 accounts
+Agency ($247/mo) — 20 accounts ← current
+Scale ($497/mo) — unlimited accounts + Voice AI + API access
+1.5 Account Layer (Built Pages)
+Route	Component	Status
+/accounts/:id	AccountDashboard	✅ Built
+/accounts/:id/contacts	AccountContacts	✅ Built
+/accounts/:id/contacts/:contactId	ContactDetailPage	✅ Built
+/accounts/:id/pipeline	AccountPipeline	✅ Built
+/accounts/:id/inbox	AccountInbox	✅ Built
+/accounts/:id/flows	AccountFlows	✅ Built
+/accounts/:id/flows/:flowId/builder	AccountFlowBuilder	✅ Built
+/accounts/:id/calendar	AccountCalendar	✅ Built
+/accounts/:id/reviews	AccountReviews	✅ Built
+/accounts/:id/reports	AccountReports	✅ Built
+/accounts/:id/pulse	AccountPulse	✅ Built
+/accounts/:id/memberships	AccountMemberships	✅ Built
+/accounts/:id/integrations	AccountIntegrations	✅ Built
+/accounts/:id/social-planner	AccountSocialPlanner	✅ Built
+/accounts/:id/email-templates	AccountEmailTemplates	✅ Built
+/accounts/:id/email-templates/:id/edit	EmailBuilder	✅ Built
+/accounts/:id/forms	AccountForms	✅ Built
+/accounts/:id/forms/:id/edit	FormBuilder	✅ Built
+/accounts/:id/settings/business-profile	AccountSettings	✅ Built
+/accounts/:id/settings/calendar	CalendarSettingsPage	✅ Built
+/accounts/:id/my-staff	AccountMyStaff	✅ Built
+/accounts/:id/custom-fields	AccountCustomFields	✅ Built
+/accounts/:id/custom-values	AccountCustomValues	✅ Built
+/accounts/:id/private-integrations	AccountPrivateIntegrations	✅ Built
+/accounts/:id/tags	AccountTags	✅ Built
+/accounts/:id/audit-logs	AccountAuditLogs	✅ Built
+/accounts/:id/settings/members	AccountMembersPage	✅ Built
+1.6 Account Sidebar Structure (Built)
+Main nav sections:
+Workspace: Dashboard, Inbox, Pipeline, Contacts, Calendar, (Memberships for medspa)
+Automation: Flows, Pulse AI
+Marketing: Social Planner, Email Templates
+Sites: Forms, Websites (coming soon)
+Insights: Reputation, Reports, Integrations
+Settings (toggles to settings mode)
+Settings mode nav sections:
+My Business: Business Profile, Billing (soon), My Staff, Members, Opportunities & Pipelines (soon)
+Business Services: Calendars, Email Services (soon), Phone System (soon), WhatsApp (soon)
+Other Settings: Objects (soon), Custom Fields, Custom Values, Private Integrations, Manage Scoring (soon), Domains & Redirects (soon), External Tracking (soon), Integrations, Tags, Labs (soon), Audit Logs, Brand Boards (soon)
+1.7 API Routes (Built)
+Module	Router File
+Auth	/routes/auth.ts
+Admin	/routes/admin.ts
+Agency	/routes/agency.ts + /routes/agency-management.ts
+Accounts	/routes/accounts.ts
+Contacts	/routes/contacts.ts
+Pipeline	/routes/pipeline.ts
+Inbox	/routes/inbox.ts
+Flows	/routes/flows.ts
+Integrations	/routes/integrations.ts + /routes/account-integrations.ts
+OAuth	/routes/oauth.ts
+Calendar	/routes/calendar.ts + /routes/calendar-sync-helper.ts
+Reviews	/routes/reviews.ts
+Reports	/routes/reports.ts
+Pulse	/routes/pulse.ts
+Social	/routes/social.ts
+Email Templates	/routes/email-templates.ts + /routes/email.ts
+Forms	/routes/forms.ts
+Media	/routes/media.ts
+Hashtag Groups	/routes/hashtag-groups.ts
+Users	/routes/users.ts
+Products	/routes/products.ts
+POS	/routes/pos.ts
+Niche	/routes/niche.ts
+Docs	/routes/docs.ts
+Health	/routes/health.ts
+1.8 Flow Builder (Built — GHL Workflows equivalent)
+The flow builder at /accounts/:id/flows/:flowId/builder uses @xyflow/react (React Flow).
+
+Current step types in flow-builder:
+Triggers: trigger_manual, trigger_contact_created, trigger_form_submitted, trigger_tag_added, trigger_appointment, trigger_opportunity_changed, trigger_inbound_webhook, trigger_email_event, trigger_customer_replied
+
+Messaging: action_sms, action_email, action_instagram_dm, action_fb_messenger, action_whatsapp
+
+Contact: action_add_tag, action_remove_tag, action_update_field, action_assign_user, action_create_opportunity
+
+Flow Control: action_wait, action_if_else, action_go_to, action_webhook
+
+Missing (vs GHL's 89 triggers / 71 actions): See Part 3.
+
+PART 2 — THE GAP: WHAT'S MISSING vs GHL
+2.1 Missing Account-Level Pages (Not in App.tsx yet)
+These need new page files AND new routes in App.tsx:
+
+GHL Feature	Your Route to Add	Priority
+Opportunities (Kanban + List)	/accounts/:id/opportunities	🔴 High
+Funnels	/accounts/:id/funnels	🔴 High
+Websites	/accounts/:id/websites	🔴 High
+Courses / LMS	/accounts/:id/courses	🔴 High
+Communities	/accounts/:id/communities	🟡 Medium
+Surveys	/accounts/:id/surveys	🟡 Medium
+Payments / Products Catalog	/accounts/:id/payments	🔴 High
+Invoices	/accounts/:id/payments/invoices	🔴 High
+Subscriptions	/accounts/:id/payments/subscriptions	🟡 Medium
+Affiliate Manager	/accounts/:id/affiliates	🟡 Medium
+Chat Widget Config	/accounts/:id/chat-widget	🟡 Medium
+Media Library	/accounts/:id/media	🟡 Medium
+Blog	/accounts/:id/blog	🟡 Medium
+QR Codes	/accounts/:id/qr-codes	🟢 Low
+Certificates	/accounts/:id/certificates	🟢 Low
+Documents & Contracts	/accounts/:id/documents	🟡 Medium
+Voice AI Agent Config	/accounts/:id/voice-ai	🔴 High
+Conversation AI Config	/accounts/:id/conversation-ai	🔴 High
+Ad Manager	/accounts/:id/ads	🟡 Medium
+Trigger Links	/accounts/:id/trigger-links	🟡 Medium
+Smart Lists	/accounts/:id/smart-lists	🟡 Medium
+Note: You already created Opportunities, Funnels, Courses, Communities, Surveys as standalone components in the conversation above — they just need to be wired into App.tsx and the account sidebar.
+
+2.2 Missing Agency-Level Features
+Missing Feature	Notes
+SaaS Configurator page	/agency/:id/saas-configurator — full plan builder
+SaaS Plan creation UI	Create up to 20 plans with features, limits, credits, rebilling
+SaaS Subscriber management	View subscribers, statuses, pause/resume, upgrade/downgrade
+Agency Wallet UI	Show balance, top up, view charges by sub-account
+Rebilling configuration	Per-sub-account markup settings
+Snapshot system	Export/import account templates
+Agency MRR Dashboard	SaaS-specific analytics (MRR, churn, trial conversion)
+Tabular sub-account view	Spreadsheet-style account list with bulk actions
+Sub-account tagging	Tag accounts for filtering
+2.3 Missing Workflow Triggers (vs GHL's 89)
+Your current triggers vs GHL official list:
+
+Triggers You Have:
+trigger_manual, trigger_contact_created, trigger_form_submitted, trigger_tag_added, trigger_appointment, trigger_opportunity_changed, trigger_inbound_webhook, trigger_email_event, trigger_customer_replied
+
+Missing Triggers to Add:
+Contact category (missing):
+
+Birthday Reminder
+Contact Changed (field-level)
+Contact DND (on/off)
+Custom Date Reminder
+Note Added / Note Changed
+Task Added / Task Reminder / Task Completed
+Contact Engagement Score
+Events category (missing):
+
+Scheduler (time-based, no contact)
+Call Details
+Conversation AI Trigger
+Custom Trigger
+Survey Submitted
+Trigger Link Clicked
+Facebook Lead Form Submitted
+TikTok Form Submitted
+LinkedIn Lead Form Submitted
+Video Tracking
+Number Validation
+Messaging Error – SMS
+Funnel/Website PageView
+Quiz Submitted
+New Review Received
+Prospect Generated
+Click To WhatsApp Ads
+External Tracking Event
+Appointments (missing):
+
+Service Booking
+Rental Booking
+Opportunities (missing):
+
+Opportunity Created
+Stale Opportunities
+Affiliate (missing — entire category):
+
+Affiliate Created
+New Affiliate Sales
+Affiliate Enrolled In Campaign
+Lead Created (affiliate)
+Courses (missing — entire category):
+
+Category Started / Completed
+Lesson Started / Completed
+New Signup
+Offer Access Granted / Removed
+Product Access Granted / Removed
+Product Started / Completed
+User Login
+Payments (missing — entire category):
+
+Invoice (lifecycle)
+Payment Received
+Order Form Submission
+Order Submitted
+Documents & Contracts
+Estimates
+Subscription (lifecycle)
+Refund
+Coupon Code Applied / Redeemed / Expired / Limit Reached
+Ecommerce (missing — entire category):
+
+Shopify Order Placed
+Order Fulfilled
+Product Review Submitted
+Abandoned Checkout
+IVR (missing): Start IVR Trigger
+
+Facebook/Instagram (missing):
+
+Facebook Comment(s) On A Post
+Instagram Comment(s) On A Post
+Communities (missing — entire category):
+
+Group Access Granted / Revoked
+Private Channel Access Granted / Revoked
+Community Leaderboard Level Changed
+Certificates (missing): Certificates Issued
+
+Communication (missing):
+
+TikTok Comment(s) On A Video
+Transcript Generated
+Google Ads (missing): Google Lead Form Submitted
+
+2.4 Missing Workflow Actions (vs GHL's 71)
+Actions You Have:
+action_sms, action_email, action_instagram_dm, action_fb_messenger, action_whatsapp, action_add_tag, action_remove_tag, action_update_field, action_assign_user, action_create_opportunity, action_wait, action_if_else, action_go_to, action_webhook
+
+Missing Actions to Add:
+Contact Actions (missing):
+
+Find Contact
+Remove Assigned User
+Edit Conversation (mark/archive/unarchive)
+Disable/Enable DND
+Add Note
+Add Task
+Copy Contact (to another sub-account)
+Delete Contact
+Modify Contact Engagement Score
+Add/Remove Contact Followers
+Communication Actions (missing):
+
+Send Slack Message
+Call (auto-dial contact → connect to agent)
+Manual Action (prompt human to do something)
+GMB Messaging
+Send Internal Notification
+Send Review Request
+Conversation AI (auto-respond with AI)
+Facebook Interactive Messenger (respond to FB comments)
+Instagram Interactive Messenger
+Reply in Comments
+Send Live Chat Message
+Send Data (missing):
+
+Google Sheets (update/lookup)
+Internal Tools (missing):
+
+Goal Event (skip to specific point)
+Split (A/B test within flow)
+Update Custom Value
+Remove from Workflow
+Arrays (multi-value handler)
+Drip Mode (batch rate control)
+Text Formatter
+Custom Code (run JS)
+AI Actions (missing):
+
+AI Prompt (GPT action)
+AI Summarize
+Appointments (missing):
+
+Generate One Time Booking Link
+Payments (missing — entire category):
+
+Stripe One-Time Charge
+Send Invoice
+Send Documents and Contracts
+Marketing (missing):
+
+Add to Google Analytics
+Add to Google AdWords
+Add to Custom Audience (Facebook)
+Remove from Custom Audience (Facebook)
+Facebook Conversion API
+Affiliate (missing — entire category):
+
+Add to Affiliate Manager
+Update Affiliate
+Add/Remove from Affiliate Campaign
+Courses (missing — entire category):
+
+Course Grant Offer
+Course Revoke Offer
+IVR (missing — entire category):
+
+Gather Input on Call
+Play Message
+Connect to Call
+End Call
+Record Voicemail
+Communities (missing — entire category):
+
+Grant Group Access
+Revoke Group Access
+2.5 Missing Settings Pages (account-level)
+Setting	Status
+Billing (account-level)	comingSoon
+Opportunities & Pipelines settings	comingSoon
+Email Services	comingSoon
+Phone System	comingSoon
+WhatsApp	comingSoon
+Objects	comingSoon
+Manage Scoring	comingSoon
+Domains & Redirects	comingSoon
+External Tracking	comingSoon
+Labs	comingSoon
+Brand Boards	comingSoon
+Websites (settings/builder)	comingSoon
+PART 3 — THE BUILD PLAN
+3.1 Priority Order for What to Build Next
+Phase 1: Core GHL Features (Account Level)
+Opportunities page — wire in what you already built from the conversation (opportunities.tsx)
+Funnels page — wire in funnels.tsx
+Payments module — Products catalog + Order forms + Invoices + Subscriptions
+Voice AI Config page — configure AI voice agents per account
+Conversation AI Config page — train bots, set modes, knowledge base
+Phase 2: Content & Community
+Courses/LMS — wire in courses.tsx
+Communities — wire in communities.tsx
+Surveys — wire in surveys.tsx
+Blog — simple blog CMS
+Media Library — centralized asset storage
+Documents & Contracts — e-sign workflow
+Phase 3: Agency SaaS Mode
+SaaS Configurator — full plan builder at agency level
+SaaS Subscriber Dashboard — manage paying clients
+Agency Wallet UI — balance, usage, per-account breakdown
+Rebilling UI — set markups per sub-account per service
+Snapshot system — export/import account templates
+Agency MRR Dashboard — revenue analytics
+Phase 4: Workflow Completion
+Add all 89 triggers — add to trigger picker in flow-builder
+Add all 71 actions — add to action picker in flow-builder
+IVR builder — visual call flow designer
+Drip mode action — batch rate controller
+Phase 5: Polish
+All comingSoon settings pages
+Smart Lists
+Trigger Links
+QR Codes
+Certificates
+Ad Manager integration
+Affiliate Manager
+3.2 How to Wire In Existing Components
+The 5 components already built (from your conversation above) need these additions:
+
+In App.tsx — add routes:
+tsx
+// Opportunities
+<Route path="/accounts/:id/opportunities">
+  {params => <RequireAccountAccess accountId={parseInt(params.id)}>
+    <AccountLayout accountId={parseInt(params.id)}>
+      <AccountOpportunities accountId={parseInt(params.id)} />
+    </AccountLayout>
+  </RequireAccountAccess>}
+</Route>
+
+// Funnels
+<Route path="/accounts/:id/funnels">
+  {params => <RequireAccountAccess accountId={parseInt(params.id)}>
+    <AccountLayout accountId={parseInt(params.id)}>
+      <AccountFunnels accountId={parseInt(params.id)} />
+    </AccountLayout>
+  </RequireAccountAccess>}
+</Route>
+
+// Courses
+<Route path="/accounts/:id/courses">
+  {params => <RequireAccountAccess accountId={parseInt(params.id)}>
+    <AccountLayout accountId={parseInt(params.id)}>
+      <AccountCourses accountId={parseInt(params.id)} />
+    </AccountLayout>
+  </RequireAccountAccess>}
+</Route>
+
+// Communities
+<Route path="/accounts/:id/communities">
+  {params => <RequireAccountAccess accountId={parseInt(params.id)}>
+    <AccountLayout accountId={parseInt(params.id)}>
+      <AccountCommunities accountId={parseInt(params.id)} />
+    </AccountLayout>
+  </RequireAccountAccess>}
+</Route>
+
+// Surveys
+<Route path="/accounts/:id/surveys">
+  {params => <RequireAccountAccess accountId={parseInt(params.id)}>
+    <AccountLayout accountId={parseInt(params.id)}>
+      <AccountSurveys accountId={parseInt(params.id)} />
+    </AccountLayout>
+  </RequireAccountAccess>}
+</Route>
+In account-layout.tsx — add to sidebar:
+Under Workspace section:
+
+tsx
+<NavItem href={`${basePath}/opportunities`} label="Opportunities" icon={TrendingUp} base={basePath} />
+Add new Commerce section:
+
+tsx
+<NavSection label="Commerce">
+  <NavItem href={`${basePath}/payments`} label="Payments" icon={CreditCard} base={basePath} />
+  <NavItem href={`${basePath}/funnels`} label="Funnels" icon={Layers} base={basePath} />
+  <NavItem href={`${basePath}/surveys`} label="Surveys" icon={ClipboardList} base={basePath} />
+</NavSection>
+Add new Content section:
+
+tsx
+<NavSection label="Content">
+  <NavItem href={`${basePath}/courses`} label="Courses" icon={BookOpen} base={basePath} />
+  <NavItem href={`${basePath}/communities`} label="Communities" icon={Users} base={basePath} />
+  <NavItem href={`${basePath}/blog`} label="Blog" icon={FileText} base={basePath} comingSoon />
+  <NavItem href={`${basePath}/media`} label="Media Library" icon={Image} base={basePath} comingSoon />
+</NavSection>
+Add new AI section:
+
+tsx
+<NavSection label="AI">
+  <NavItem href={`${basePath}/conversation-ai`} label="Conversation AI" icon={Bot} base={basePath} comingSoon />
+  <NavItem href={`${basePath}/voice-ai`} label="Voice AI" icon={Mic} base={basePath} comingSoon />
+</NavSection>
+PART 4 — SaaS MODE ARCHITECTURE (What to Build)
+4.1 Agency SaaS Configurator — Data Model
+ts
+// SaaS Plan (stored as a product in agency sub-account payments)
+interface SaasPlan {
+  id: number
+  agencyId: number
+  name: string
+  description: string
+  monthlyPrice: number
+  annualPrice?: number
+  trialDays: number
+  addCreditsAfterTrial: boolean
+
+  // Feature gating
+  features: string[]          // which modules are enabled
+  usageLimits: {
+    maxContacts?: number
+    maxUsers?: number
+    maxSmsCredits?: number
+    maxEmailCredits?: number
+    maxAiCredits?: number
+    maxCalendars?: number
+    maxPipelines?: number
+    maxFunnels?: number
+    maxWorkflows?: number
+  }
+
+  // Billing
+  complimentaryCredits: {     // credits given monthly
+    sms?: number
+    email?: number
+    ai?: number
+  }
+  rebilling: {
+    sms: boolean
+    email: boolean
+    ai: boolean
+    calls: boolean
+    markup?: number             // % markup (Pro plan only)
+  }
+
+  // Add-ons included
+  addons: string[]            // e.g. ["wordpress", "whatsapp", "yext"]
+  marketplaceApps: string[]
+  customMenuLinks: { label: string; url: string; icon?: string }[]
+}
+4.2 SaaS Subscriber State Machine
+TRIAL → ACTIVE → PAST_DUE → PAUSED
+                     ↑
+              (payment retry)
+
+ACTIVE → CANCELLED
+PAUSED → ACTIVE (payment succeeds)
+PAUSED → CANCELLED (manual)
+4.3 Billing Flow (3-tier wallet)
+GHL/Platform → charges → Agency Wallet
+Agency Wallet → (rebill) → Sub-Account Wallet
+Sub-Account Wallet → (deducted per usage)
+In your system:
+
+AgentIQ Platform → charges → Agency.walletBalance
+Agency.walletBalance → (rebill with markup) → Account.walletBalance
+Account.walletBalance → deducted per: SMS, email, AI call, voice minute
+4.4 SaaS Configurator Page Structure
+/agency/:id/saas-configurator
+├── Overview tab
+│   ├── MRR widget
+│   ├── Active subscribers count
+│   ├── Trial conversion rate
+│   └── Churn this month
+├── Plans tab
+│   ├── Plan list (up to 20)
+│   ├── Create plan button
+│   └── Each plan card:
+│       ├── Name + price
+│       ├── Active subscribers count
+│       ├── Checkout link (copy)
+│       └── Edit / Delete
+├── Subscribers tab
+│   ├── Table: Name, Plan, Status, MRR, Last Payment, Actions
+│   ├── Filter by plan/status
+│   ├── Bulk: pause, cancel, upgrade
+│   └── Per-subscriber: pause, resume, upgrade, cancel, refund
+└── Settings tab
+    ├── Payment gateway (Stripe/NMI/Square/Authorize.net)
+    ├── Agency sub-account selector
+    ├── Welcome email template
+    ├── Dunning settings (retry schedule)
+    └── Webhook URL (notify on subscription events)
+PART 5 — WHAT'S IN YOUR CODEBASE THAT'S NOT IN YOUR UI YET
+These are things already in your backend/frontend but not fully surfaced:
+
+Thing	Where It Exists	Where to Surface
+AccountOpportunities component	Built in conversation	Wire into App.tsx + sidebar
+AccountFunnels component	Built in conversation	Wire into App.tsx + sidebar
+AccountCourses component	Built in conversation	Wire into App.tsx + sidebar
+AccountCommunities component	Built in conversation	Wire into App.tsx + sidebar
+AccountSurveys component	Built in conversation	Wire into App.tsx + sidebar
+Pipeline deals API	/routes/pipeline.ts	Already wired to AccountPipeline
+Social hashtag groups	/routes/hashtag-groups.ts	Not in any UI page
+Email route	/routes/email.ts	Not surfaced in settings
+Flow executor	/lib/flowExecutor.ts	Backend only, no UI trigger
+Niche route	/routes/niche.ts	Not in any UI page
+Google Drive storage	/services/storage/googleDriveStorage.ts	Not surfaced
+POS product	/pages/products/PosProductRouter.tsx	Listed in manifests, accessible via /products/pos
+AccountMemberships	App.tsx route exists	In sidebar as coming soon for medspa
+PART 6 — COMPLETE FILE INDEX
+Frontend Files — Account Pages (what each one is)
+File	GHL Equivalent
+dashboard.tsx	Account Dashboard
+contacts.tsx	CRM Contacts list
+contact-detail.tsx	Contact record (full detail)
+pipeline.tsx	Sales Pipeline (Kanban)
+inbox.tsx	Unified Conversations Inbox
+flows.tsx	Workflows list
+flow-builder.tsx	Workflow Builder (React Flow)
+calendar.tsx	Calendar + Appointments
+calendar-settings.tsx	Calendar configuration
+reviews.tsx	Reputation Management
+reports.tsx	Analytics & Reports
+pulse.tsx	Pulse AI (GHL's "Conversation AI activity")
+memberships.tsx	Membership sites (medspa niche)
+integrations.tsx	Account Integrations
+social-planner.tsx	Social Media Planner
+email-templates.tsx	Email Template library
+email-builder.tsx	Drag-drop Email Builder
+forms.tsx	Forms list
+form-builder.tsx	Form Builder
+settings.tsx	Business Profile settings
+my-staff.tsx	Team members (account-level users)
+custom-fields.tsx	Custom Fields manager
+custom-values.tsx	Custom Values (site-wide variables)
+private-integrations.tsx	API keys / webhooks
+tags.tsx	Tags manager
+audit-logs.tsx	Audit log viewer
+members-page.tsx	Account membership management
+Frontend Files — Agency Pages
+File	GHL Equivalent
+dashboard.tsx	Agency Dashboard
+accounts.tsx	Accounts overview
+manage-accounts.tsx	Sub-Account list with actions
+create-account.tsx	Create Sub-Account
+account-detail.tsx	Sub-Account detail (agency view)
+billing.tsx	Agency Billing (Starter/Agency/Scale plans)
+white-label.tsx	White Label settings
+prospecting.tsx	Prospecting Tool
+products.tsx	Agency Product assignments
+usage.tsx	Usage dashboard
+permissions.tsx	Agency permissions
+members.tsx	Agency team members
+audit-logs.tsx	Agency audit logs
+authorization.tsx	Role/permission management
+stripe.tsx	Stripe Connect
+profile.tsx	Agency profile
+company.tsx	Company settings
+launchpad.tsx	Agency Launchpad (onboarding)
+PART 7 — QUICK REFERENCE: KEY ARCHITECTURAL DECISIONS
+Decision 1: Product vs Account Access
+Products (/products/*) = Odoo-style app selector. User picks which product (CRM, POS, etc.)
+Agency (/agency/:id/*) = GHL Agency Account. Manages sub-accounts.
+Account (/accounts/:id/*) = GHL Sub-Account. The actual CRM workspace.
+These are separate layers — a user can be in an agency without being in any specific account.
+Decision 2: Feature Gating Architecture
+Platform Admin creates Products (in /admin/manage-products)
+Platform Admin assigns Products to Agencies (with featureRestrictions JSON)
+Agencies can then use those products
+Feature limits: maxFlows, maxContacts, etc. in featureRestrictions
+Module disable: disabledModules[] in featureRestrictions
+This IS the SaaS gating layer — extend it for SaaS plans at agency→account level
+Decision 3: Two Levels of "Accounts"
+Your naming is correct but can be confusing:
+Agency has sub-accounts (clients) = GHL Agency with Sub-Accounts
+Account = GHL Sub-Account = client workspace
+Don't confuse with "account" in auth (user account) — that's a user
+Decision 4: Type System for Accounts
+Account type field: hvac, medspa, custom
+This controls niche-specific UI (Memberships shown only for medspa)
+Extend this to add more niches or make it generic
+Decision 5: Niche-Agnostic Going Forward
+GHL is fully niche-agnostic — every feature available to all niches
+Your current type-gating (medspa/hvac) is fine for now but consider removing it when building GHL-parity
+Generated: May 2026 | Based on full codebase audit of AgentIQ-main

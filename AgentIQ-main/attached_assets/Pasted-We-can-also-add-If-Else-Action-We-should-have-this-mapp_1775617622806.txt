@@ -1,0 +1,191 @@
+We can also add ‘If/Else’ Action:
+
+
+
+
+
+
+
+
+
+
+
+We should have this mapping feature in our email action, sms action, webhook data places and where ever it can help our customer. We should have it also helpfull places, where ever it is suitable, and we should have drop-down available at every suitable place
+
+
+{🔹 1. What is If/Else (Core Concept)
+
+The If/Else action is a decision-making block inside a workflow.
+
+👉 It checks a condition and then splits contacts into different paths (branches) depending on the result.
+
+Simple logic:
+IF condition is TRUE → go to Path A
+ELSE (false) → go to Path B
+
+📌 Think of it like:
+
+“If lead opened email → send offer
+Else → resend email”
+
+🔹 2. How It Works (Internal Logic)
+
+When a contact reaches the If/Else step:
+
+System evaluates condition(s)
+It checks contact data (tags, behavior, fields, etc.)
+Contact is routed into one matching branch only
+Workflow continues from that branch
+
+👉 This creates dynamic automation based on real-time data
+
+🔹 3. Structure of If/Else
+🧩 A. Condition
+
+The rule you define:
+
+Email opened?
+Tag exists?
+Appointment booked?
+Custom field value?
+🌿 B. Branches
+
+Each branch = a path in workflow.
+
+Example:
+
+Branch 1 → “Opened Email”
+Branch 2 → “Clicked Link”
+Branch 3 → “Did Nothing”
+Default → “None (Else)”
+⚠️ C. “None” (Else) Branch
+Always exists
+Runs when no condition matches
+Cannot be deleted
+Used as fallback logic
+🔗 D. Segments (Advanced Logic)
+
+Inside a branch, you can combine conditions:
+
+AND → All conditions must be true
+OR → Any condition can be true
+
+Example:
+
+Tag = "Lead" AND Country = "USA"
+🔹 4. Types of Conditions You Can Use
+
+You can evaluate:
+
+📊 Contact Data
+Tags
+Custom fields
+Pipeline stage
+📧 Behavior
+Email opened
+Link clicked
+Form submitted
+📅 Time & Date
+Before / after a date
+Time of day (new feature)
+💰 Numeric / Monetary
+Deal value
+Score
+📆 Appointment Filters
+Rescheduled?
+Start date / End date
+🔹 5. Dynamic Values (Advanced Feature)
+
+Instead of fixed values, you can compare live data from workflow:
+
+Example:
+
+Compare invoice amount from previous step
+Compare calculated score
+
+👉 This removes hardcoding and makes workflows flexible
+
+🔹 6. Multiple Branching (Not Just Yes/No)
+
+Old logic:
+
+IF → YES / NO
+
+New GHL logic:
+
+Branch 1 → Condition A
+Branch 2 → Condition B
+Branch 3 → Condition C
+Else → None
+
+👉 You can create multiple decision paths, not just two.
+
+🔹 7. New Features (Important)
+✅ Duplicate Branch
+Copy existing logic quickly
+🔄 Reorder Branches
+Drag & drop branches
+✏️ Rename “None” Branch
+Better readability
+📦 Scenario Recipes
+Prebuilt condition templates (faster setup)
+⏰ Time-of-Day Conditions
+Trigger logic based on time
+🔹 8. Operators You Can Use
+
+Depending on field type:
+
+Text
+Is / Is Not
+Contains / Does Not Contain
+Numbers
+Greater than / Less than
+Dates
+Before / After / On
+Empty checks
+Is empty / Is not empty
+🔹 9. Example Use Cases (Real Scenarios)
+📧 1. Email Follow-up
+IF opened → send offer
+ELSE → resend email
+📅 2. Appointment Logic
+IF appointment rescheduled → send reminder
+ELSE → continue normal flow
+💰 3. Lead Qualification
+IF value ≥ $25,000 → high-priority pipeline
+ELSE → standard nurture
+🕒 4. Time-Based Logic
+IF current time = morning → assign task today
+ELSE → delay
+🏷️ 5. Tag-Based Segmentation
+IF tag = “Hot Lead” → notify sales
+ELSE → drip campaign
+🔹 10. Key Benefits
+⚡ Automation Power
+
+No manual sorting—everything runs automatically
+
+🎯 Personalization
+
+Each contact gets a custom journey
+
+📈 Scalability
+
+Handle complex logic easily
+
+👁️ Visual Clarity
+
+You can clearly see decision points in workflow
+
+🔹 11. Important Rules / Behavior
+A contact goes down only ONE branch
+“None” runs if nothing matches
+Order of branches can matter (priority)
+Conditions must be accurate (avoid exact-match mistakes)
+🔹 12. Simple Mental Model
+
+Think of If/Else as a traffic controller 🚦
+
+Condition = traffic rule
+Branches = roads
+Contact = car

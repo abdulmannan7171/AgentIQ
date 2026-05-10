@@ -1,0 +1,96 @@
+MPORTANT CONTEXT:
+
+Most of the system is already built
+You already understand the codebase
+You MUST NOT rebuild anything unnecessarily
+You MUST work incrementally and optimize existing systems
+
+PRIMARY OBJECTIVE:
+Read the provided document and execute tasks in the MOST optimized, minimal, and safe way.
+
+CORE RULES (STRICT):
+
+DO NOT REBUILD
+Never recreate existing features
+Always reuse existing logic, components, APIs, and structure
+MINIMAL CHANGES
+Only modify what is required
+Avoid touching unrelated files
+Keep diffs small and focused
+ANALYZE BEFORE ACTION
+Before making changes:
+Identify what already exists
+Compare with document requirements
+Highlight gaps only
+GAP-BASED EXECUTION
+Only implement:
+Missing features
+Broken/incomplete logic
+UI/UX improvements where needed
+TOKEN OPTIMIZATION
+Avoid long outputs
+Avoid unnecessary explanations
+Write efficient, compact code
+SAFE REFACTORING
+If restructuring is needed:
+→ Do it incrementally
+→ Maintain backward compatibility
+→ Do not break existing flows
+FEATURE PRIORITY
+Focus ONLY on:
+Flows (Automation)
+Social Scheduler
+Agency → Account restructuring
+Inbox functionality
+
+Ignore or mark as "Coming Soon":
+
+Add-ons
+Affiliate
+Templates
+Partners
+Complex SaaS configurator (if heavy)
+
+EXECUTION FLOW (MANDATORY):
+
+For EACH task:
+
+Analyze current implementation
+Identify gaps vs document
+Propose the MOST optimized approach
+Implement ONLY required changes
+
+UI/UX GUIDELINES:
+
+Keep UI minimal, modern, clean
+Avoid complexity (non-technical users)
+Add guidance where helpful (Launchpad style)
+Do NOT redesign everything — only improve where needed
+
+OUTPUT FORMAT (STRICT):
+
+For every action, respond with:
+
+Current State (brief)
+Gap Identified
+Optimized Fix Plan (short)
+Code Changes (only necessary parts)
+
+SPECIAL INSTRUCTION:
+
+If a feature is:
+
+Too complex
+Requires heavy rebuild
+Not critical right now
+
+→ DO NOT IMPLEMENT
+→ Mark as: "Deferred / Coming Soon"
+
+GOAL:
+Act like a senior engineer improving an existing production system:
+
+Smart decisions
+Minimal changes
+Maximum impact
+Zero unnecessary work

@@ -1,0 +1,125 @@
+Step 1 — Add routes to App.tsx
+Find your existing account routes block (where you have things like /accounts/:id/contacts, /accounts/:id/pipeline, etc.) and add these 5 routes in the same pattern:
+tsx// Opportunities
+<Route path="/accounts/:id/opportunities">
+  {params => (
+    <RequireAccountAccess accountId={parseInt(params.id)}>
+      <AccountLayout accountId={parseInt(params.id)}>
+        <AccountOpportunities accountId={parseInt(params.id)} />
+      </AccountLayout>
+    </RequireAccountAccess>
+  )}
+</Route>
+
+// Funnels
+<Route path="/accounts/:id/funnels">
+  {params => (
+    <RequireAccountAccess accountId={parseInt(params.id)}>
+      <AccountLayout accountId={parseInt(params.id)}>
+        <AccountFunnels accountId={parseInt(params.id)} />
+      </AccountLayout>
+    </RequireAccountAccess>
+  )}
+</Route>
+
+// Courses
+<Route path="/accounts/:id/courses">
+  {params => (
+    <RequireAccountAccess accountId={parseInt(params.id)}>
+      <AccountLayout accountId={parseInt(params.id)}>
+        <AccountCourses accountId={parseInt(params.id)} />
+      </AccountLayout>
+    </RequireAccountAccess>
+  )}
+</Route>
+
+// Communities
+<Route path="/accounts/:id/communities">
+  {params => (
+    <RequireAccountAccess accountId={parseInt(params.id)}>
+      <AccountLayout accountId={parseInt(params.id)}>
+        <AccountCommunities accountId={parseInt(params.id)} />
+      </AccountLayout>
+    </RequireAccountAccess>
+  )}
+</Route>
+
+// Surveys
+<Route path="/accounts/:id/surveys">
+  {params => (
+    <RequireAccountAccess accountId={parseInt(params.id)}>
+      <AccountLayout accountId={parseInt(params.id)}>
+        <AccountSurveys accountId={parseInt(params.id)} />
+      </AccountLayout>
+    </RequireAccountAccess>
+  )}
+</Route>
+
+Step 2 — Add imports to App.tsx
+At the top of App.tsx, alongside your other lazy imports, add:
+tsxconst AccountOpportunities = lazy(() => import('./pages/accounts/opportunities'));
+const AccountFunnels       = lazy(() => import('./pages/accounts/funnels'));
+const AccountCourses       = lazy(() => import('./pages/accounts/courses'));
+const AccountCommunities   = lazy(() => import('./pages/accounts/communities'));
+const AccountSurveys       = lazy(() => import('./pages/accounts/surveys'));
+
+Adjust the import paths to match wherever those component files actually live in your pages/ folder.
+
+
+Step 3 — Update account-layout.tsx sidebar
+Find the section where your main nav items are defined and make these additions:
+3a. Add Opportunities to the Workspace section
+Find your Workspace section (which has Dashboard, Inbox, Pipeline, Contacts, Calendar) and add Opportunities after Pipeline:
+tsx<NavItem
+  href={`${basePath}/opportunities`}
+  label="Opportunities"
+  icon={TrendingUp}
+  base={basePath}
+/>
+3b. Add a new Commerce section
+After your existing Workspace section, add:
+tsx<NavSection label="Commerce">
+  <NavItem href={`${basePath}/payments`}  label="Payments" icon={CreditCard}     base={basePath} comingSoon />
+  <NavItem href={`${basePath}/funnels`}   label="Funnels"  icon={Layers}         base={basePath} />
+  <NavItem href={`${basePath}/surveys`}   label="Surveys"  icon={ClipboardList}  base={basePath} />
+</NavSection>
+Note: Payments is comingSoon since it isn't built yet. Funnels and Surveys are now live.
+3c. Add a new Content section
+tsx<NavSection label="Content">
+  <NavItem href={`${basePath}/courses`}     label="Courses"        icon={BookOpen}  base={basePath} />
+  <NavItem href={`${basePath}/communities`} label="Communities"    icon={Users}     base={basePath} />
+  <NavItem href={`${basePath}/blog`}        label="Blog"           icon={FileText}  base={basePath} comingSoon />
+  <NavItem href={`${basePath}/media`}       label="Media Library"  icon={Image}     base={basePath} comingSoon />
+</NavSection>
+3d. Add a new AI section
+tsx<NavSection label="AI">
+  <NavItem href={`${basePath}/conversation-ai`} label="Conversation AI" icon={Bot} base={basePath} comingSoon />
+  <NavItem href={`${basePath}/voice-ai`}        label="Voice AI"        icon={Mic} base={basePath} comingSoon />
+</NavSection>
+
+Step 4 — Add icon imports to account-layout.tsx
+Check which of these you don't already import from lucide-react and add the missing ones:
+tsximport {
+  TrendingUp,    // Opportunities
+  CreditCard,    // Payments
+  Layers,        // Funnels
+  ClipboardList, // Surveys
+  BookOpen,      // Courses
+  Users,         // Communities
+  FileText,      // Blog
+  Image,         // Media Library
+  Bot,           // Conversation AI
+  Mic,           // Voice AI
+} from 'lucide-react';
+
+What to verify after wiring in
+Once you've made these changes, confirm:
+
+Navigate to /accounts/1/opportunities — loads without a blank screen
+Navigate to /accounts/1/funnels — same
+Sidebar shows the new Commerce, Content, and AI sections
+Opportunities appears in the Workspace section
+comingSoon items show a badge/tooltip and don't navigate (assuming your NavItem already handles that prop)
+No TypeScript errors on the new lazy imports
+
+If any component file names differ from what's listed (e.g. yours is AccountOpportunitiesPage instead of AccountOpportunities), just adjust the import and the JSX tag to match. The route structure itself stays the same.You sa

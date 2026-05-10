@@ -1,0 +1,2123 @@
+/**
+ * AgentIQ Flow Builder — Trigger Registry
+ * All 89 official triggers across 14 categories.
+ * Each trigger has: id, label, category, icon, description, configSchema
+ *
+ * configSchema drives the right-panel config form automatically.
+ * Field types: text | number | select | multiselect | toggle | date | time | tags | pipeline | stage | form | survey | tag | user | field | webhook
+ */
+
+export type FieldType =
+  | 'text'
+  | 'number'
+  | 'select'
+  | 'multiselect'
+  | 'toggle'
+  | 'date'
+  | 'time'
+  | 'tags'
+  | 'pipeline'
+  | 'stage'
+  | 'form'
+  | 'survey'
+  | 'tag'
+  | 'user'
+  | 'field'
+  | 'webhook'
+  | 'duration'
+  | 'json';
+
+export interface ConfigField {
+  key: string;
+  label: string;
+  type: FieldType;
+  required?: boolean;
+  placeholder?: string;
+  options?: { label: string; value: string }[];
+  defaultValue?: unknown;
+  helpText?: string;
+  dependsOn?: { key: string; value: string | boolean };
+}
+
+export interface TriggerDef {
+  id: string;
+  label: string;
+  category: TriggerCategory;
+  icon: string;           // Lucide icon name
+  color: string;          // hex accent for the trigger chip
+  description: string;
+  configSchema: ConfigField[];
+}
+
+export type TriggerCategory =
+  | 'Contact'
+  | 'Events'
+  | 'Appointments'
+  | 'Opportunities'
+  | 'Affiliate'
+  | 'Courses'
+  | 'Payments'
+  | 'Ecommerce'
+  | 'IVR'
+  | 'Facebook/Instagram'
+  | 'Communities'
+  | 'Certificates'
+  | 'Communication'
+  | 'Google Ads';
+
+export const TRIGGER_CATEGORIES: TriggerCategory[] = [
+  'Contact',
+  'Events',
+  'Appointments',
+  'Opportunities',
+  'Affiliate',
+  'Courses',
+  'Payments',
+  'Ecommerce',
+  'IVR',
+  'Facebook/Instagram',
+  'Communities',
+  'Certificates',
+  'Communication',
+  'Google Ads',
+];
+
+export const CATEGORY_META: Record<TriggerCategory, { color: string; icon: string; count: number }> = {
+  'Contact':           { color: '#6366f1', icon: 'Users',          count: 12 },
+  'Events':            { color: '#8b5cf6', icon: 'Zap',            count: 22 },
+  'Appointments':      { color: '#06b6d4', icon: 'Calendar',       count: 4  },
+  'Opportunities':     { color: '#10b981', icon: 'TrendingUp',     count: 5  },
+  'Affiliate':         { color: '#f59e0b', icon: 'Link2',          count: 4  },
+  'Courses':           { color: '#ec4899', icon: 'BookOpen',       count: 12 },
+  'Payments':          { color: '#22c55e', icon: 'CreditCard',     count: 12 },
+  'Ecommerce':         { color: '#f97316', icon: 'ShoppingCart',   count: 6  },
+  'IVR':               { color: '#64748b', icon: 'Phone',          count: 1  },
+  'Facebook/Instagram':{ color: '#3b82f6', icon: 'Share2',         count: 2  },
+  'Communities':       { color: '#a855f7', icon: 'Globe',          count: 5  },
+  'Certificates':      { color: '#14b8a6', icon: 'Award',          count: 1  },
+  'Communication':     { color: '#f43f5e', icon: 'MessageSquare',  count: 2  },
+  'Google Ads':        { color: '#eab308', icon: 'Target',         count: 1  },
+};
+
+// ─────────────────────────────────────────────────────────────────────────────
+// CATEGORY 1: CONTACT (12 triggers)
+// ─────────────────────────────────────────────────────────────────────────────
+
+const CONTACT_TRIGGERS: TriggerDef[] = [
+  {
+    id: 'trigger_birthday_reminder',
+    label: 'Birthday Reminder',
+    category: 'Contact',
+    icon: 'Cake',
+    color: '#ec4899',
+    description: 'Fires on or around a contact\'s birthday using the offset you set.',
+    configSchema: [
+      {
+        key: 'offset_days',
+        label: 'Days before/after birthday',
+        type: 'number',
+        required: true,
+        defaultValue: 0,
+        helpText: 'Use negative numbers to fire before. 0 = on the birthday.',
+        placeholder: '0',
+      },
+      {
+        key: 'fire_time',
+        label: 'Fire at time (contact\'s timezone)',
+        type: 'time',
+        required: false,
+        defaultValue: '09:00',
+      },
+    ],
+  },
+  {
+    id: 'trigger_contact_changed',
+    label: 'Contact Changed',
+    category: 'Contact',
+    icon: 'RefreshCw',
+    color: '#6366f1',
+    description: 'Fires when specified contact fields change to values you define.',
+    configSchema: [
+      {
+        key: 'field',
+        label: 'Contact field to watch',
+        type: 'field',
+        required: true,
+        helpText: 'Select which field change triggers this workflow.',
+      },
+      {
+        key: 'operator',
+        label: 'Condition',
+        type: 'select',
+        required: true,
+        options: [
+          { label: 'Changes to any value', value: 'any' },
+          { label: 'Changes to specific value', value: 'equals' },
+          { label: 'Changes from specific value', value: 'from' },
+        ],
+        defaultValue: 'any',
+      },
+      {
+        key: 'value',
+        label: 'Value',
+        type: 'text',
+        required: false,
+        placeholder: 'Enter value...',
+        dependsOn: { key: 'operator', value: 'equals' },
+      },
+      {
+        key: 'from_value',
+        label: 'From value',
+        type: 'text',
+        required: false,
+        placeholder: 'Previous value...',
+        dependsOn: { key: 'operator', value: 'from' },
+      },
+    ],
+  },
+  {
+    id: 'trigger_contact_created',
+    label: 'Contact Created',
+    category: 'Contact',
+    icon: 'UserPlus',
+    color: '#6366f1',
+    description: 'Fires when a new contact record is added to the CRM.',
+    configSchema: [
+      {
+        key: 'source',
+        label: 'Filter by source (optional)',
+        type: 'select',
+        required: false,
+        options: [
+          { label: 'Any source', value: 'any' },
+          { label: 'Form submission', value: 'form' },
+          { label: 'Manual entry', value: 'manual' },
+          { label: 'Import', value: 'import' },
+          { label: 'API', value: 'api' },
+          { label: 'Facebook Lead Ad', value: 'facebook_lead' },
+        ],
+        defaultValue: 'any',
+      },
+    ],
+  },
+  {
+    id: 'trigger_contact_dnd',
+    label: 'Contact DND',
+    category: 'Contact',
+    icon: 'BellOff',
+    color: '#ef4444',
+    description: 'Fires when a contact\'s Do Not Disturb is turned on or off.',
+    configSchema: [
+      {
+        key: 'dnd_action',
+        label: 'DND Action',
+        type: 'select',
+        required: true,
+        options: [
+          { label: 'DND turned ON', value: 'enabled' },
+          { label: 'DND turned OFF', value: 'disabled' },
+          { label: 'Either', value: 'any' },
+        ],
+        defaultValue: 'enabled',
+      },
+      {
+        key: 'channel',
+        label: 'Channel',
+        type: 'select',
+        required: false,
+        options: [
+          { label: 'All channels', value: 'all' },
+          { label: 'SMS', value: 'sms' },
+          { label: 'Email', value: 'email' },
+          { label: 'WhatsApp', value: 'whatsapp' },
+          { label: 'Calls', value: 'calls' },
+        ],
+        defaultValue: 'all',
+      },
+    ],
+  },
+  {
+    id: 'trigger_contact_tag',
+    label: 'Contact Tag',
+    category: 'Contact',
+    icon: 'Tag',
+    color: '#f59e0b',
+    description: 'Fires when a selected tag is added to or removed from a contact.',
+    configSchema: [
+      {
+        key: 'tags',
+        label: 'Tag(s) to watch',
+        type: 'tags',
+        required: true,
+        helpText: 'Select one or more tags. Trigger fires if any of these tags change.',
+      },
+      {
+        key: 'action',
+        label: 'Action',
+        type: 'select',
+        required: true,
+        options: [
+          { label: 'Tag added', value: 'added' },
+          { label: 'Tag removed', value: 'removed' },
+          { label: 'Either', value: 'any' },
+        ],
+        defaultValue: 'added',
+      },
+    ],
+  },
+  {
+    id: 'trigger_custom_date_reminder',
+    label: 'Custom Date Reminder',
+    category: 'Contact',
+    icon: 'CalendarClock',
+    color: '#06b6d4',
+    description: 'Fires before, on, or after a chosen custom date field on the contact.',
+    configSchema: [
+      {
+        key: 'date_field',
+        label: 'Custom date field',
+        type: 'field',
+        required: true,
+        helpText: 'Select a date-type custom field from your contacts.',
+      },
+      {
+        key: 'offset_days',
+        label: 'Days offset',
+        type: 'number',
+        required: true,
+        defaultValue: 0,
+        helpText: 'Negative = before the date, 0 = on the date, positive = after.',
+        placeholder: '0',
+      },
+      {
+        key: 'fire_time',
+        label: 'Fire at time',
+        type: 'time',
+        required: false,
+        defaultValue: '09:00',
+      },
+    ],
+  },
+  {
+    id: 'trigger_note_added',
+    label: 'Note Added',
+    category: 'Contact',
+    icon: 'StickyNote',
+    color: '#8b5cf6',
+    description: 'Fires when a new note is added on the contact.',
+    configSchema: [
+      {
+        key: 'added_by',
+        label: 'Added by (optional)',
+        type: 'user',
+        required: false,
+        helpText: 'Leave blank to fire for notes from any user.',
+      },
+    ],
+  },
+  {
+    id: 'trigger_note_changed',
+    label: 'Note Changed',
+    category: 'Contact',
+    icon: 'FilePen',
+    color: '#8b5cf6',
+    description: 'Fires when an existing contact note is edited.',
+    configSchema: [
+      {
+        key: 'changed_by',
+        label: 'Changed by (optional)',
+        type: 'user',
+        required: false,
+        helpText: 'Leave blank to fire for edits from any user.',
+      },
+    ],
+  },
+  {
+    id: 'trigger_task_added',
+    label: 'Task Added',
+    category: 'Contact',
+    icon: 'CheckSquare',
+    color: '#10b981',
+    description: 'Fires when a task is created for the contact.',
+    configSchema: [
+      {
+        key: 'assigned_to',
+        label: 'Task assigned to (optional)',
+        type: 'user',
+        required: false,
+        helpText: 'Leave blank to fire for tasks assigned to anyone.',
+      },
+    ],
+  },
+  {
+    id: 'trigger_task_reminder',
+    label: 'Task Reminder',
+    category: 'Contact',
+    icon: 'AlarmClock',
+    color: '#f97316',
+    description: 'Fires when the task\'s reminder time is reached.',
+    configSchema: [
+      {
+        key: 'task_type',
+        label: 'Task type (optional)',
+        type: 'select',
+        required: false,
+        options: [
+          { label: 'Any task type', value: 'any' },
+          { label: 'Call', value: 'call' },
+          { label: 'Email', value: 'email' },
+          { label: 'Follow-up', value: 'followup' },
+          { label: 'Meeting', value: 'meeting' },
+          { label: 'Other', value: 'other' },
+        ],
+        defaultValue: 'any',
+      },
+    ],
+  },
+  {
+    id: 'trigger_task_completed',
+    label: 'Task Completed',
+    category: 'Contact',
+    icon: 'CheckCircle2',
+    color: '#22c55e',
+    description: 'Fires when a task for the contact is marked completed.',
+    configSchema: [
+      {
+        key: 'completed_by',
+        label: 'Completed by (optional)',
+        type: 'user',
+        required: false,
+      },
+    ],
+  },
+  {
+    id: 'trigger_contact_engagement_score',
+    label: 'Contact Engagement Score',
+    category: 'Contact',
+    icon: 'Activity',
+    color: '#6366f1',
+    description: 'Fires when the contact\'s engagement score meets your rule.',
+    configSchema: [
+      {
+        key: 'operator',
+        label: 'Condition',
+        type: 'select',
+        required: true,
+        options: [
+          { label: 'Greater than', value: 'gt' },
+          { label: 'Less than', value: 'lt' },
+          { label: 'Equals', value: 'eq' },
+          { label: 'Greater than or equal', value: 'gte' },
+          { label: 'Less than or equal', value: 'lte' },
+        ],
+        defaultValue: 'gte',
+      },
+      {
+        key: 'score',
+        label: 'Score threshold',
+        type: 'number',
+        required: true,
+        defaultValue: 50,
+        placeholder: '50',
+      },
+    ],
+  },
+];
+
+// ─────────────────────────────────────────────────────────────────────────────
+// CATEGORY 2: EVENTS (22 triggers)
+// ─────────────────────────────────────────────────────────────────────────────
+
+const EVENTS_TRIGGERS: TriggerDef[] = [
+  {
+    id: 'trigger_inbound_webhook',
+    label: 'Inbound Webhook',
+    category: 'Events',
+    icon: 'Webhook',
+    color: '#8b5cf6',
+    description: 'Fires when data is received at the workflow\'s unique webhook URL.',
+    configSchema: [
+      {
+        key: 'webhook_url',
+        label: 'Your webhook URL',
+        type: 'webhook',
+        required: false,
+        helpText: 'This URL is auto-generated. Send a POST request to it to trigger this workflow.',
+      },
+      {
+        key: 'secret',
+        label: 'Webhook secret (optional)',
+        type: 'text',
+        required: false,
+        placeholder: 'Enter secret for signature verification...',
+      },
+    ],
+  },
+  {
+    id: 'trigger_scheduler',
+    label: 'Scheduler',
+    category: 'Events',
+    icon: 'Clock',
+    color: '#64748b',
+    description: 'Fires on a time-based schedule without needing a contact.',
+    configSchema: [
+      {
+        key: 'frequency',
+        label: 'Frequency',
+        type: 'select',
+        required: true,
+        options: [
+          { label: 'Daily', value: 'daily' },
+          { label: 'Weekly', value: 'weekly' },
+          { label: 'Monthly', value: 'monthly' },
+          { label: 'Custom (cron)', value: 'cron' },
+        ],
+        defaultValue: 'daily',
+      },
+      {
+        key: 'time',
+        label: 'Time',
+        type: 'time',
+        required: true,
+        defaultValue: '09:00',
+      },
+      {
+        key: 'day_of_week',
+        label: 'Day of week',
+        type: 'select',
+        required: false,
+        options: [
+          { label: 'Monday', value: '1' },
+          { label: 'Tuesday', value: '2' },
+          { label: 'Wednesday', value: '3' },
+          { label: 'Thursday', value: '4' },
+          { label: 'Friday', value: '5' },
+          { label: 'Saturday', value: '6' },
+          { label: 'Sunday', value: '0' },
+        ],
+        dependsOn: { key: 'frequency', value: 'weekly' },
+      },
+      {
+        key: 'cron_expression',
+        label: 'Cron expression',
+        type: 'text',
+        required: false,
+        placeholder: '0 9 * * 1',
+        helpText: 'Standard cron format: minute hour day month weekday',
+        dependsOn: { key: 'frequency', value: 'cron' },
+      },
+    ],
+  },
+  {
+    id: 'trigger_call_details',
+    label: 'Call Details',
+    category: 'Events',
+    icon: 'Phone',
+    color: '#06b6d4',
+    description: 'Fires when a call log matches selected details or outcomes.',
+    configSchema: [
+      {
+        key: 'direction',
+        label: 'Call direction',
+        type: 'select',
+        required: false,
+        options: [
+          { label: 'Any', value: 'any' },
+          { label: 'Inbound', value: 'inbound' },
+          { label: 'Outbound', value: 'outbound' },
+        ],
+        defaultValue: 'any',
+      },
+      {
+        key: 'status',
+        label: 'Call status',
+        type: 'multiselect',
+        required: false,
+        options: [
+          { label: 'Answered', value: 'answered' },
+          { label: 'No answer', value: 'no_answer' },
+          { label: 'Busy', value: 'busy' },
+          { label: 'Voicemail', value: 'voicemail' },
+          { label: 'Failed', value: 'failed' },
+        ],
+      },
+      {
+        key: 'min_duration_seconds',
+        label: 'Minimum duration (seconds)',
+        type: 'number',
+        required: false,
+        placeholder: '0',
+        defaultValue: 0,
+      },
+    ],
+  },
+  {
+    id: 'trigger_email_events',
+    label: 'Email Events',
+    category: 'Events',
+    icon: 'Mail',
+    color: '#3b82f6',
+    description: 'Fires on email: delivered, opened, clicked, bounced, spam, or unsubscribe.',
+    configSchema: [
+      {
+        key: 'event_type',
+        label: 'Email event',
+        type: 'multiselect',
+        required: true,
+        options: [
+          { label: 'Delivered', value: 'delivered' },
+          { label: 'Opened', value: 'opened' },
+          { label: 'Clicked', value: 'clicked' },
+          { label: 'Bounced', value: 'bounced' },
+          { label: 'Marked as spam', value: 'spam' },
+          { label: 'Unsubscribed', value: 'unsubscribed' },
+        ],
+      },
+      {
+        key: 'email_template_id',
+        label: 'Specific email template (optional)',
+        type: 'text',
+        required: false,
+        placeholder: 'Leave blank for any email',
+      },
+    ],
+  },
+  {
+    id: 'trigger_customer_replied',
+    label: 'Customer Replied',
+    category: 'Events',
+    icon: 'MessageSquareReply',
+    color: '#10b981',
+    description: 'Fires when the contact replies on any connected channel.',
+    configSchema: [
+      {
+        key: 'channels',
+        label: 'Channel(s)',
+        type: 'multiselect',
+        required: false,
+        options: [
+          { label: 'SMS', value: 'sms' },
+          { label: 'Email', value: 'email' },
+          { label: 'Facebook Messenger', value: 'facebook' },
+          { label: 'Instagram DM', value: 'instagram' },
+          { label: 'WhatsApp', value: 'whatsapp' },
+          { label: 'Live Chat', value: 'livechat' },
+          { label: 'Google Business Messages', value: 'gmb' },
+        ],
+      },
+      {
+        key: 'keyword_filter',
+        label: 'Keyword filter (optional)',
+        type: 'text',
+        required: false,
+        placeholder: 'e.g. YES, INTERESTED, STOP',
+        helpText: 'Comma-separated keywords. Only fire if reply contains one of these.',
+      },
+    ],
+  },
+  {
+    id: 'trigger_conversation_ai',
+    label: 'Conversation AI Trigger',
+    category: 'Events',
+    icon: 'Bot',
+    color: '#8b5cf6',
+    description: 'Fires when a configured Conversation AI event occurs.',
+    configSchema: [
+      {
+        key: 'event',
+        label: 'AI event',
+        type: 'select',
+        required: true,
+        options: [
+          { label: 'AI could not answer', value: 'unanswered' },
+          { label: 'Appointment booked by AI', value: 'appointment_booked' },
+          { label: 'Lead qualified by AI', value: 'lead_qualified' },
+          { label: 'Handoff requested', value: 'handoff' },
+        ],
+        defaultValue: 'unanswered',
+      },
+    ],
+  },
+  {
+    id: 'trigger_custom_trigger',
+    label: 'Custom Trigger',
+    category: 'Events',
+    icon: 'Zap',
+    color: '#f59e0b',
+    description: 'Fires from a custom event you define for non-standard use cases.',
+    configSchema: [
+      {
+        key: 'event_name',
+        label: 'Event name',
+        type: 'text',
+        required: true,
+        placeholder: 'e.g. my_custom_event',
+        helpText: 'Use this name when sending the event via the API.',
+      },
+      {
+        key: 'filter_data',
+        label: 'Filter by event data (optional, JSON)',
+        type: 'json',
+        required: false,
+        placeholder: '{ "key": "value" }',
+      },
+    ],
+  },
+  {
+    id: 'trigger_form_submitted',
+    label: 'Form Submitted',
+    category: 'Events',
+    icon: 'FileText',
+    color: '#6366f1',
+    description: 'Fires when a selected form is submitted.',
+    configSchema: [
+      {
+        key: 'form_id',
+        label: 'Form',
+        type: 'form',
+        required: true,
+        helpText: 'Select the form(s) to watch. Leave blank to watch all forms.',
+      },
+    ],
+  },
+  {
+    id: 'trigger_survey_submitted',
+    label: 'Survey Submitted',
+    category: 'Events',
+    icon: 'ClipboardList',
+    color: '#ec4899',
+    description: 'Fires when a selected survey is submitted.',
+    configSchema: [
+      {
+        key: 'survey_id',
+        label: 'Survey',
+        type: 'survey',
+        required: true,
+      },
+    ],
+  },
+  {
+    id: 'trigger_trigger_link_clicked',
+    label: 'Trigger Link Clicked',
+    category: 'Events',
+    icon: 'MousePointerClick',
+    color: '#f97316',
+    description: 'Fires when the contact clicks a defined trigger link.',
+    configSchema: [
+      {
+        key: 'trigger_link_id',
+        label: 'Trigger link',
+        type: 'text',
+        required: true,
+        placeholder: 'Select trigger link...',
+      },
+    ],
+  },
+  {
+    id: 'trigger_facebook_lead_form',
+    label: 'Facebook Lead Form Submitted',
+    category: 'Events',
+    icon: 'Facebook',
+    color: '#1877f2',
+    description: 'Fires when a Facebook Lead Ad form submission is received.',
+    configSchema: [
+      {
+        key: 'form_id',
+        label: 'Facebook form ID (optional)',
+        type: 'text',
+        required: false,
+        placeholder: 'Leave blank for all Facebook lead forms',
+      },
+      {
+        key: 'page_id',
+        label: 'Facebook page ID (optional)',
+        type: 'text',
+        required: false,
+        placeholder: 'Filter by specific Facebook page',
+      },
+    ],
+  },
+  {
+    id: 'trigger_tiktok_form_submitted',
+    label: 'TikTok Form Submitted',
+    category: 'Events',
+    icon: 'Music2',
+    color: '#000000',
+    description: 'Fires when a TikTok lead form is submitted.',
+    configSchema: [
+      {
+        key: 'form_id',
+        label: 'TikTok form ID (optional)',
+        type: 'text',
+        required: false,
+        placeholder: 'Leave blank for all TikTok lead forms',
+      },
+    ],
+  },
+  {
+    id: 'trigger_video_tracking',
+    label: 'Video Tracking',
+    category: 'Events',
+    icon: 'PlayCircle',
+    color: '#ef4444',
+    description: 'Fires when a viewer reaches a chosen percentage of a video.',
+    configSchema: [
+      {
+        key: 'video_id',
+        label: 'Video ID or URL',
+        type: 'text',
+        required: true,
+        placeholder: 'Enter video ID or URL...',
+      },
+      {
+        key: 'percentage',
+        label: 'Watch percentage reached (%)',
+        type: 'select',
+        required: true,
+        options: [
+          { label: '25%', value: '25' },
+          { label: '50%', value: '50' },
+          { label: '75%', value: '75' },
+          { label: '100% (completed)', value: '100' },
+        ],
+        defaultValue: '100',
+      },
+    ],
+  },
+  {
+    id: 'trigger_number_validation',
+    label: 'Number Validation',
+    category: 'Events',
+    icon: 'ShieldCheck',
+    color: '#06b6d4',
+    description: 'Fires based on the phone number validation result.',
+    configSchema: [
+      {
+        key: 'result',
+        label: 'Validation result',
+        type: 'select',
+        required: true,
+        options: [
+          { label: 'Valid', value: 'valid' },
+          { label: 'Invalid', value: 'invalid' },
+          { label: 'Landline', value: 'landline' },
+          { label: 'Mobile', value: 'mobile' },
+          { label: 'Any result', value: 'any' },
+        ],
+        defaultValue: 'invalid',
+      },
+    ],
+  },
+  {
+    id: 'trigger_sms_error',
+    label: 'Messaging Error – SMS',
+    category: 'Events',
+    icon: 'MessageSquareX',
+    color: '#ef4444',
+    description: 'Fires when an outbound SMS returns a specific error.',
+    configSchema: [
+      {
+        key: 'error_codes',
+        label: 'Error codes (optional)',
+        type: 'text',
+        required: false,
+        placeholder: 'e.g. 30003, 30008',
+        helpText: 'Comma-separated Twilio/LC error codes. Leave blank for any SMS error.',
+      },
+    ],
+  },
+  {
+    id: 'trigger_linkedin_lead_form',
+    label: 'LinkedIn Lead Form Submitted',
+    category: 'Events',
+    icon: 'Linkedin',
+    color: '#0a66c2',
+    description: 'Fires when a LinkedIn Lead Gen form submission is received.',
+    configSchema: [
+      {
+        key: 'form_id',
+        label: 'LinkedIn form ID (optional)',
+        type: 'text',
+        required: false,
+        placeholder: 'Leave blank for all LinkedIn lead forms',
+      },
+    ],
+  },
+  {
+    id: 'trigger_page_view',
+    label: 'Funnel/Website PageView',
+    category: 'Events',
+    icon: 'Eye',
+    color: '#8b5cf6',
+    description: 'Fires when the contact views a specified page/URL or UTM.',
+    configSchema: [
+      {
+        key: 'url',
+        label: 'Page URL (partial match)',
+        type: 'text',
+        required: false,
+        placeholder: '/thank-you',
+        helpText: 'Enter partial URL path. Leave blank to fire on any page view.',
+      },
+      {
+        key: 'utm_source',
+        label: 'UTM source (optional)',
+        type: 'text',
+        required: false,
+        placeholder: 'e.g. facebook',
+      },
+      {
+        key: 'utm_campaign',
+        label: 'UTM campaign (optional)',
+        type: 'text',
+        required: false,
+        placeholder: 'e.g. summer-promo',
+      },
+    ],
+  },
+  {
+    id: 'trigger_quiz_submitted',
+    label: 'Quiz Submitted',
+    category: 'Events',
+    icon: 'GraduationCap',
+    color: '#f59e0b',
+    description: 'Fires when a selected quiz is submitted.',
+    configSchema: [
+      {
+        key: 'quiz_id',
+        label: 'Quiz',
+        type: 'text',
+        required: true,
+        placeholder: 'Select quiz...',
+      },
+      {
+        key: 'min_score',
+        label: 'Minimum score % (optional)',
+        type: 'number',
+        required: false,
+        placeholder: 'Leave blank to fire for any score',
+      },
+      {
+        key: 'max_score',
+        label: 'Maximum score % (optional)',
+        type: 'number',
+        required: false,
+        placeholder: 'Leave blank to fire for any score',
+      },
+    ],
+  },
+  {
+    id: 'trigger_new_review',
+    label: 'New Review Received',
+    category: 'Events',
+    icon: 'Star',
+    color: '#eab308',
+    description: 'Fires when a new review arrives in Reviews/Reputation.',
+    configSchema: [
+      {
+        key: 'platform',
+        label: 'Platform',
+        type: 'select',
+        required: false,
+        options: [
+          { label: 'Any platform', value: 'any' },
+          { label: 'Google', value: 'google' },
+          { label: 'Facebook', value: 'facebook' },
+        ],
+        defaultValue: 'any',
+      },
+      {
+        key: 'min_rating',
+        label: 'Minimum rating',
+        type: 'select',
+        required: false,
+        options: [
+          { label: 'Any rating', value: '0' },
+          { label: '1 star or more', value: '1' },
+          { label: '2 stars or more', value: '2' },
+          { label: '3 stars or more', value: '3' },
+          { label: '4 stars or more', value: '4' },
+          { label: '5 stars only', value: '5' },
+        ],
+        defaultValue: '0',
+      },
+      {
+        key: 'max_rating',
+        label: 'Maximum rating (for negative review workflows)',
+        type: 'select',
+        required: false,
+        options: [
+          { label: 'Any rating', value: '5' },
+          { label: '1 star only', value: '1' },
+          { label: '2 stars or less', value: '2' },
+          { label: '3 stars or less', value: '3' },
+        ],
+        defaultValue: '5',
+      },
+    ],
+  },
+  {
+    id: 'trigger_prospect_generated',
+    label: 'Prospect Generated',
+    category: 'Events',
+    icon: 'UserSearch',
+    color: '#10b981',
+    description: 'Fires when a new prospect record is created.',
+    configSchema: [
+      {
+        key: 'source',
+        label: 'Prospect source (optional)',
+        type: 'text',
+        required: false,
+        placeholder: 'e.g. prospecting-tool',
+      },
+    ],
+  },
+  {
+    id: 'trigger_click_to_whatsapp',
+    label: 'Click To WhatsApp Ads',
+    category: 'Events',
+    icon: 'MessageCircle',
+    color: '#25d366',
+    description: 'Fires when an inbound WhatsApp thread starts from a Click-to-WhatsApp ad.',
+    configSchema: [
+      {
+        key: 'ad_id',
+        label: 'Ad ID (optional)',
+        type: 'text',
+        required: false,
+        placeholder: 'Leave blank for all Click-to-WhatsApp ads',
+      },
+    ],
+  },
+  {
+    id: 'trigger_external_tracking',
+    label: 'External Tracking Event',
+    category: 'Events',
+    icon: 'RadioTower',
+    color: '#6366f1',
+    description: 'Fires when a named client-side or server-side tracking event is captured.',
+    configSchema: [
+      {
+        key: 'event_name',
+        label: 'Event name',
+        type: 'text',
+        required: true,
+        placeholder: 'e.g. purchase, page_view, form_complete',
+      },
+      {
+        key: 'source',
+        label: 'Event source',
+        type: 'select',
+        required: false,
+        options: [
+          { label: 'Any source', value: 'any' },
+          { label: 'Client-side (browser)', value: 'client' },
+          { label: 'Server-side (API)', value: 'server' },
+        ],
+        defaultValue: 'any',
+      },
+    ],
+  },
+];
+
+// ─────────────────────────────────────────────────────────────────────────────
+// CATEGORY 3: APPOINTMENTS (4 triggers)
+// ─────────────────────────────────────────────────────────────────────────────
+
+const APPOINTMENT_TRIGGERS: TriggerDef[] = [
+  {
+    id: 'trigger_appointment_status',
+    label: 'Appointment Status',
+    category: 'Appointments',
+    icon: 'CalendarCheck',
+    color: '#06b6d4',
+    description: 'Fires on status changes: booked, rescheduled, canceled, no-show.',
+    configSchema: [
+      {
+        key: 'status',
+        label: 'Status(es)',
+        type: 'multiselect',
+        required: true,
+        options: [
+          { label: 'Booked', value: 'booked' },
+          { label: 'Rescheduled', value: 'rescheduled' },
+          { label: 'Cancelled', value: 'cancelled' },
+          { label: 'No-show', value: 'noshow' },
+          { label: 'Showed', value: 'showed' },
+          { label: 'Invalid', value: 'invalid' },
+        ],
+      },
+      {
+        key: 'calendar_id',
+        label: 'Calendar (optional)',
+        type: 'text',
+        required: false,
+        placeholder: 'Leave blank for all calendars',
+      },
+    ],
+  },
+  {
+    id: 'trigger_customer_booked_appointment',
+    label: 'Customer Booked Appointment',
+    category: 'Appointments',
+    icon: 'CalendarPlus',
+    color: '#06b6d4',
+    description: 'Fires when a customer books an appointment.',
+    configSchema: [
+      {
+        key: 'calendar_id',
+        label: 'Calendar (optional)',
+        type: 'text',
+        required: false,
+        placeholder: 'Leave blank for all calendars',
+      },
+      {
+        key: 'assigned_user',
+        label: 'Assigned to user (optional)',
+        type: 'user',
+        required: false,
+      },
+    ],
+  },
+  {
+    id: 'trigger_service_booking',
+    label: 'Service Booking',
+    category: 'Appointments',
+    icon: 'Wrench',
+    color: '#f97316',
+    description: 'Fires when a booking is made using Services (v2).',
+    configSchema: [
+      {
+        key: 'service_id',
+        label: 'Service (optional)',
+        type: 'text',
+        required: false,
+        placeholder: 'Leave blank for any service',
+      },
+    ],
+  },
+  {
+    id: 'trigger_rental_booking',
+    label: 'Rental Booking',
+    category: 'Appointments',
+    icon: 'Package',
+    color: '#8b5cf6',
+    description: 'Fires when a rental reservation is booked.',
+    configSchema: [
+      {
+        key: 'item_id',
+        label: 'Rental item (optional)',
+        type: 'text',
+        required: false,
+        placeholder: 'Leave blank for any rental item',
+      },
+    ],
+  },
+];
+
+// ─────────────────────────────────────────────────────────────────────────────
+// CATEGORY 4: OPPORTUNITIES (5 triggers)
+// ─────────────────────────────────────────────────────────────────────────────
+
+const OPPORTUNITY_TRIGGERS: TriggerDef[] = [
+  {
+    id: 'trigger_opportunity_status_changed',
+    label: 'Opportunity Status Changed',
+    category: 'Opportunities',
+    icon: 'TrendingUp',
+    color: '#10b981',
+    description: 'Fires when an opportunity\'s status changes (Open → Won/Lost).',
+    configSchema: [
+      {
+        key: 'from_status',
+        label: 'From status (optional)',
+        type: 'select',
+        required: false,
+        options: [
+          { label: 'Any', value: 'any' },
+          { label: 'Open', value: 'open' },
+          { label: 'Won', value: 'won' },
+          { label: 'Lost', value: 'lost' },
+          { label: 'Abandoned', value: 'abandoned' },
+        ],
+        defaultValue: 'any',
+      },
+      {
+        key: 'to_status',
+        label: 'To status',
+        type: 'select',
+        required: true,
+        options: [
+          { label: 'Any', value: 'any' },
+          { label: 'Open', value: 'open' },
+          { label: 'Won', value: 'won' },
+          { label: 'Lost', value: 'lost' },
+          { label: 'Abandoned', value: 'abandoned' },
+        ],
+        defaultValue: 'won',
+      },
+      {
+        key: 'pipeline_id',
+        label: 'Pipeline (optional)',
+        type: 'pipeline',
+        required: false,
+      },
+    ],
+  },
+  {
+    id: 'trigger_opportunity_created',
+    label: 'Opportunity Created',
+    category: 'Opportunities',
+    icon: 'PlusCircle',
+    color: '#10b981',
+    description: 'Fires when a new opportunity is created.',
+    configSchema: [
+      {
+        key: 'pipeline_id',
+        label: 'Pipeline (optional)',
+        type: 'pipeline',
+        required: false,
+      },
+    ],
+  },
+  {
+    id: 'trigger_opportunity_changed',
+    label: 'Opportunity Changed',
+    category: 'Opportunities',
+    icon: 'Edit3',
+    color: '#10b981',
+    description: 'Fires when selected opportunity fields change.',
+    configSchema: [
+      {
+        key: 'field',
+        label: 'Field to watch',
+        type: 'select',
+        required: true,
+        options: [
+          { label: 'Title', value: 'title' },
+          { label: 'Value', value: 'value' },
+          { label: 'Assigned user', value: 'assigned_user' },
+          { label: 'Close date', value: 'close_date' },
+          { label: 'Source', value: 'source' },
+        ],
+        defaultValue: 'value',
+      },
+    ],
+  },
+  {
+    id: 'trigger_pipeline_stage_changed',
+    label: 'Pipeline Stage Changed',
+    category: 'Opportunities',
+    icon: 'Columns',
+    color: '#10b981',
+    description: 'Fires when an opportunity moves to a different pipeline stage.',
+    configSchema: [
+      {
+        key: 'pipeline_id',
+        label: 'Pipeline',
+        type: 'pipeline',
+        required: true,
+      },
+      {
+        key: 'from_stage',
+        label: 'From stage (optional)',
+        type: 'stage',
+        required: false,
+        helpText: 'Leave blank to fire on move from any stage.',
+      },
+      {
+        key: 'to_stage',
+        label: 'To stage (optional)',
+        type: 'stage',
+        required: false,
+        helpText: 'Leave blank to fire on move to any stage.',
+      },
+    ],
+  },
+  {
+    id: 'trigger_stale_opportunities',
+    label: 'Stale Opportunities',
+    category: 'Opportunities',
+    icon: 'Clock4',
+    color: '#f59e0b',
+    description: 'Fires when opportunities meet your inactivity/stale rule.',
+    configSchema: [
+      {
+        key: 'days_inactive',
+        label: 'Days without activity',
+        type: 'number',
+        required: true,
+        defaultValue: 7,
+        placeholder: '7',
+      },
+      {
+        key: 'pipeline_id',
+        label: 'Pipeline (optional)',
+        type: 'pipeline',
+        required: false,
+      },
+      {
+        key: 'stage_id',
+        label: 'Stage (optional)',
+        type: 'stage',
+        required: false,
+      },
+    ],
+  },
+];
+
+// ─────────────────────────────────────────────────────────────────────────────
+// CATEGORY 5: AFFILIATE (4 triggers)
+// ─────────────────────────────────────────────────────────────────────────────
+
+const AFFILIATE_TRIGGERS: TriggerDef[] = [
+  {
+    id: 'trigger_affiliate_created',
+    label: 'Affiliate Created',
+    category: 'Affiliate',
+    icon: 'Link2',
+    color: '#f59e0b',
+    description: 'Fires when a new affiliate account is created.',
+    configSchema: [
+      {
+        key: 'campaign_id',
+        label: 'Campaign (optional)',
+        type: 'text',
+        required: false,
+        placeholder: 'Leave blank for any campaign',
+      },
+    ],
+  },
+  {
+    id: 'trigger_new_affiliate_sales',
+    label: 'New Affiliate Sales',
+    category: 'Affiliate',
+    icon: 'DollarSign',
+    color: '#22c55e',
+    description: 'Fires when a sale is attributed to an affiliate.',
+    configSchema: [
+      {
+        key: 'affiliate_id',
+        label: 'Specific affiliate (optional)',
+        type: 'text',
+        required: false,
+        placeholder: 'Leave blank for any affiliate',
+      },
+      {
+        key: 'min_amount',
+        label: 'Minimum sale amount ($)',
+        type: 'number',
+        required: false,
+        placeholder: '0',
+        defaultValue: 0,
+      },
+    ],
+  },
+  {
+    id: 'trigger_affiliate_enrolled',
+    label: 'Affiliate Enrolled In Campaign',
+    category: 'Affiliate',
+    icon: 'UserCheck',
+    color: '#f59e0b',
+    description: 'Fires when an affiliate is added to a campaign.',
+    configSchema: [
+      {
+        key: 'campaign_id',
+        label: 'Campaign (optional)',
+        type: 'text',
+        required: false,
+        placeholder: 'Leave blank for any campaign',
+      },
+    ],
+  },
+  {
+    id: 'trigger_affiliate_lead_created',
+    label: 'Lead Created (Affiliate)',
+    category: 'Affiliate',
+    icon: 'UserPlus',
+    color: '#f59e0b',
+    description: 'Fires when a new affiliate-attributed lead is created.',
+    configSchema: [
+      {
+        key: 'affiliate_id',
+        label: 'Specific affiliate (optional)',
+        type: 'text',
+        required: false,
+        placeholder: 'Leave blank for any affiliate',
+      },
+    ],
+  },
+];
+
+// ─────────────────────────────────────────────────────────────────────────────
+// CATEGORY 6: COURSES (12 triggers)
+// ─────────────────────────────────────────────────────────────────────────────
+
+const COURSES_TRIGGERS: TriggerDef[] = [
+  {
+    id: 'trigger_category_started',
+    label: 'Category Started',
+    category: 'Courses',
+    icon: 'FolderOpen',
+    color: '#ec4899',
+    description: 'Fires when a learner starts a selected course category.',
+    configSchema: [
+      { key: 'course_id', label: 'Course', type: 'text', required: true, placeholder: 'Select course...' },
+      { key: 'category_id', label: 'Category (optional)', type: 'text', required: false, placeholder: 'Leave blank for any category' },
+    ],
+  },
+  {
+    id: 'trigger_category_completed',
+    label: 'Category Completed',
+    category: 'Courses',
+    icon: 'FolderCheck',
+    color: '#ec4899',
+    description: 'Fires when a learner completes a selected course category.',
+    configSchema: [
+      { key: 'course_id', label: 'Course', type: 'text', required: true, placeholder: 'Select course...' },
+      { key: 'category_id', label: 'Category (optional)', type: 'text', required: false, placeholder: 'Leave blank for any category' },
+    ],
+  },
+  {
+    id: 'trigger_lesson_started',
+    label: 'Lesson Started',
+    category: 'Courses',
+    icon: 'PlayCircle',
+    color: '#ec4899',
+    description: 'Fires when a learner starts a lesson.',
+    configSchema: [
+      { key: 'course_id', label: 'Course', type: 'text', required: true },
+      { key: 'lesson_id', label: 'Lesson (optional)', type: 'text', required: false },
+    ],
+  },
+  {
+    id: 'trigger_lesson_completed',
+    label: 'Lesson Completed',
+    category: 'Courses',
+    icon: 'CheckSquare',
+    color: '#ec4899',
+    description: 'Fires when a learner completes a lesson.',
+    configSchema: [
+      { key: 'course_id', label: 'Course', type: 'text', required: true },
+      { key: 'lesson_id', label: 'Lesson (optional)', type: 'text', required: false },
+    ],
+  },
+  {
+    id: 'trigger_course_new_signup',
+    label: 'New Signup',
+    category: 'Courses',
+    icon: 'UserPlus',
+    color: '#ec4899',
+    description: 'Fires when a user signs up for a course or offer.',
+    configSchema: [
+      { key: 'course_id', label: 'Course/Offer (optional)', type: 'text', required: false, placeholder: 'Leave blank for any course' },
+    ],
+  },
+  {
+    id: 'trigger_offer_access_granted',
+    label: 'Offer Access Granted',
+    category: 'Courses',
+    icon: 'Unlock',
+    color: '#22c55e',
+    description: 'Fires when access to an offer is granted.',
+    configSchema: [
+      { key: 'offer_id', label: 'Offer (optional)', type: 'text', required: false },
+    ],
+  },
+  {
+    id: 'trigger_offer_access_removed',
+    label: 'Offer Access Removed',
+    category: 'Courses',
+    icon: 'Lock',
+    color: '#ef4444',
+    description: 'Fires when access to an offer is removed.',
+    configSchema: [
+      { key: 'offer_id', label: 'Offer (optional)', type: 'text', required: false },
+    ],
+  },
+  {
+    id: 'trigger_product_access_granted',
+    label: 'Product Access Granted',
+    category: 'Courses',
+    icon: 'Unlock',
+    color: '#22c55e',
+    description: 'Fires when access to a product is granted.',
+    configSchema: [
+      { key: 'product_id', label: 'Product (optional)', type: 'text', required: false },
+    ],
+  },
+  {
+    id: 'trigger_product_access_removed',
+    label: 'Product Access Removed',
+    category: 'Courses',
+    icon: 'Lock',
+    color: '#ef4444',
+    description: 'Fires when access to a product is removed.',
+    configSchema: [
+      { key: 'product_id', label: 'Product (optional)', type: 'text', required: false },
+    ],
+  },
+  {
+    id: 'trigger_product_started',
+    label: 'Product Started',
+    category: 'Courses',
+    icon: 'Play',
+    color: '#ec4899',
+    description: 'Fires when a learner starts a product/course.',
+    configSchema: [
+      { key: 'product_id', label: 'Product (optional)', type: 'text', required: false },
+    ],
+  },
+  {
+    id: 'trigger_product_completed',
+    label: 'Product Completed',
+    category: 'Courses',
+    icon: 'Trophy',
+    color: '#eab308',
+    description: 'Fires when a learner completes a product/course.',
+    configSchema: [
+      { key: 'product_id', label: 'Product (optional)', type: 'text', required: false },
+    ],
+  },
+  {
+    id: 'trigger_user_login',
+    label: 'User Login',
+    category: 'Courses',
+    icon: 'LogIn',
+    color: '#ec4899',
+    description: 'Fires when a learner logs in to the learning portal.',
+    configSchema: [
+      {
+        key: 'min_days_since_last_login',
+        label: 'Minimum days since last login (optional)',
+        type: 'number',
+        required: false,
+        placeholder: 'Leave blank to fire on every login',
+        helpText: 'e.g. 7 — only fire if user hasn\'t logged in for 7+ days',
+      },
+    ],
+  },
+];
+
+// ─────────────────────────────────────────────────────────────────────────────
+// CATEGORY 7: PAYMENTS (12 triggers)
+// ─────────────────────────────────────────────────────────────────────────────
+
+const PAYMENTS_TRIGGERS: TriggerDef[] = [
+  {
+    id: 'trigger_invoice',
+    label: 'Invoice',
+    category: 'Payments',
+    icon: 'FileText',
+    color: '#22c55e',
+    description: 'Fires on invoice lifecycle events: created, sent, due, or paid.',
+    configSchema: [
+      {
+        key: 'event',
+        label: 'Invoice event',
+        type: 'multiselect',
+        required: true,
+        options: [
+          { label: 'Created', value: 'created' },
+          { label: 'Sent', value: 'sent' },
+          { label: 'Due', value: 'due' },
+          { label: 'Overdue', value: 'overdue' },
+          { label: 'Paid', value: 'paid' },
+          { label: 'Void', value: 'void' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'trigger_payment_received',
+    label: 'Payment Received',
+    category: 'Payments',
+    icon: 'CreditCard',
+    color: '#22c55e',
+    description: 'Fires when a payment is successfully captured.',
+    configSchema: [
+      {
+        key: 'min_amount',
+        label: 'Minimum amount ($, optional)',
+        type: 'number',
+        required: false,
+        placeholder: '0',
+      },
+      {
+        key: 'product_id',
+        label: 'Specific product (optional)',
+        type: 'text',
+        required: false,
+      },
+    ],
+  },
+  {
+    id: 'trigger_order_form_submission',
+    label: 'Order Form Submission',
+    category: 'Payments',
+    icon: 'ShoppingBag',
+    color: '#f97316',
+    description: 'Fires when a checkout/order form is submitted.',
+    configSchema: [
+      {
+        key: 'form_id',
+        label: 'Order form (optional)',
+        type: 'text',
+        required: false,
+        placeholder: 'Leave blank for any order form',
+      },
+    ],
+  },
+  {
+    id: 'trigger_order_submitted',
+    label: 'Order Submitted',
+    category: 'Payments',
+    icon: 'PackageCheck',
+    color: '#22c55e',
+    description: 'Fires when an order is successfully submitted at checkout.',
+    configSchema: [
+      {
+        key: 'product_id',
+        label: 'Product (optional)',
+        type: 'text',
+        required: false,
+      },
+    ],
+  },
+  {
+    id: 'trigger_documents_contracts',
+    label: 'Documents & Contracts',
+    category: 'Payments',
+    icon: 'FileSignature',
+    color: '#6366f1',
+    description: 'Fires on document status events: sent, signed, or declined.',
+    configSchema: [
+      {
+        key: 'event',
+        label: 'Document event',
+        type: 'multiselect',
+        required: true,
+        options: [
+          { label: 'Sent', value: 'sent' },
+          { label: 'Viewed', value: 'viewed' },
+          { label: 'Signed', value: 'signed' },
+          { label: 'Declined', value: 'declined' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'trigger_estimates',
+    label: 'Estimates',
+    category: 'Payments',
+    icon: 'Calculator',
+    color: '#8b5cf6',
+    description: 'Fires on estimate events: sent, accepted, or declined.',
+    configSchema: [
+      {
+        key: 'event',
+        label: 'Estimate event',
+        type: 'multiselect',
+        required: true,
+        options: [
+          { label: 'Sent', value: 'sent' },
+          { label: 'Accepted', value: 'accepted' },
+          { label: 'Declined', value: 'declined' },
+          { label: 'Expired', value: 'expired' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'trigger_subscription',
+    label: 'Subscription',
+    category: 'Payments',
+    icon: 'RefreshCcw',
+    color: '#22c55e',
+    description: 'Fires on subscription: create, update, pause, resume, or cancel.',
+    configSchema: [
+      {
+        key: 'event',
+        label: 'Subscription event',
+        type: 'multiselect',
+        required: true,
+        options: [
+          { label: 'Created', value: 'created' },
+          { label: 'Updated', value: 'updated' },
+          { label: 'Paused', value: 'paused' },
+          { label: 'Resumed', value: 'resumed' },
+          { label: 'Cancelled', value: 'cancelled' },
+          { label: 'Past due', value: 'past_due' },
+        ],
+      },
+      {
+        key: 'product_id',
+        label: 'Product (optional)',
+        type: 'text',
+        required: false,
+      },
+    ],
+  },
+  {
+    id: 'trigger_refund',
+    label: 'Refund',
+    category: 'Payments',
+    icon: 'RotateCcw',
+    color: '#ef4444',
+    description: 'Fires when a refund is issued.',
+    configSchema: [
+      {
+        key: 'min_amount',
+        label: 'Minimum refund amount ($, optional)',
+        type: 'number',
+        required: false,
+        placeholder: '0',
+      },
+    ],
+  },
+  {
+    id: 'trigger_coupon_applied',
+    label: 'Coupon Code Applied',
+    category: 'Payments',
+    icon: 'Tag',
+    color: '#f59e0b',
+    description: 'Fires when a coupon code is applied to a purchase.',
+    configSchema: [
+      {
+        key: 'coupon_id',
+        label: 'Coupon (optional)',
+        type: 'text',
+        required: false,
+        placeholder: 'Leave blank for any coupon',
+      },
+    ],
+  },
+  {
+    id: 'trigger_coupon_limit_reached',
+    label: 'Coupon Redemption Limit Reached',
+    category: 'Payments',
+    icon: 'AlertTriangle',
+    color: '#ef4444',
+    description: 'Fires when a coupon hits its redemption limit.',
+    configSchema: [
+      {
+        key: 'coupon_id',
+        label: 'Coupon (optional)',
+        type: 'text',
+        required: false,
+      },
+    ],
+  },
+  {
+    id: 'trigger_coupon_expired',
+    label: 'Coupon Code Expired',
+    category: 'Payments',
+    icon: 'Calendar',
+    color: '#64748b',
+    description: 'Fires when a coupon code expires.',
+    configSchema: [
+      {
+        key: 'coupon_id',
+        label: 'Coupon (optional)',
+        type: 'text',
+        required: false,
+      },
+    ],
+  },
+  {
+    id: 'trigger_coupon_redeemed',
+    label: 'Coupon Code Redeemed',
+    category: 'Payments',
+    icon: 'Gift',
+    color: '#22c55e',
+    description: 'Fires when a coupon code is redeemed.',
+    configSchema: [
+      {
+        key: 'coupon_id',
+        label: 'Coupon (optional)',
+        type: 'text',
+        required: false,
+      },
+    ],
+  },
+];
+
+// ─────────────────────────────────────────────────────────────────────────────
+// CATEGORY 8: ECOMMERCE (6 triggers)
+// ─────────────────────────────────────────────────────────────────────────────
+
+const ECOMMERCE_TRIGGERS: TriggerDef[] = [
+  {
+    id: 'trigger_shopify_abandoned_cart',
+    label: 'Shopify Abandoned Cart',
+    category: 'Ecommerce',
+    icon: 'ShoppingCart',
+    color: '#95bf47',
+    description: 'Fires when a Shopify cart is abandoned. (Deprecating soon)',
+    configSchema: [
+      {
+        key: 'min_cart_value',
+        label: 'Minimum cart value ($)',
+        type: 'number',
+        required: false,
+        defaultValue: 0,
+      },
+      {
+        key: 'delay_minutes',
+        label: 'Minutes after abandonment',
+        type: 'number',
+        required: false,
+        defaultValue: 30,
+        helpText: 'Wait this many minutes before firing.',
+      },
+    ],
+  },
+  {
+    id: 'trigger_shopify_order_placed',
+    label: 'Shopify Order Placed',
+    category: 'Ecommerce',
+    icon: 'Package',
+    color: '#95bf47',
+    description: 'Fires when a Shopify order is placed.',
+    configSchema: [
+      {
+        key: 'min_order_value',
+        label: 'Minimum order value ($, optional)',
+        type: 'number',
+        required: false,
+        placeholder: '0',
+      },
+    ],
+  },
+  {
+    id: 'trigger_shopify_order_fulfilled',
+    label: 'Shopify Order Fulfilled',
+    category: 'Ecommerce',
+    icon: 'PackageCheck',
+    color: '#95bf47',
+    description: 'Fires when a Shopify order is fulfilled. (Deprecating soon)',
+    configSchema: [],
+  },
+  {
+    id: 'trigger_order_fulfilled',
+    label: 'Order Fulfilled',
+    category: 'Ecommerce',
+    icon: 'Truck',
+    color: '#10b981',
+    description: 'Fires when a store order is fulfilled in your current store connection.',
+    configSchema: [
+      {
+        key: 'store_id',
+        label: 'Store (optional)',
+        type: 'text',
+        required: false,
+      },
+    ],
+  },
+  {
+    id: 'trigger_product_review_submitted',
+    label: 'Product Review Submitted',
+    category: 'Ecommerce',
+    icon: 'Star',
+    color: '#eab308',
+    description: 'Fires when a product review is submitted.',
+    configSchema: [
+      {
+        key: 'product_id',
+        label: 'Product (optional)',
+        type: 'text',
+        required: false,
+      },
+      {
+        key: 'min_rating',
+        label: 'Minimum rating',
+        type: 'select',
+        required: false,
+        options: [
+          { label: 'Any', value: '0' },
+          { label: '1 star', value: '1' },
+          { label: '2 stars', value: '2' },
+          { label: '3 stars', value: '3' },
+          { label: '4 stars', value: '4' },
+          { label: '5 stars', value: '5' },
+        ],
+        defaultValue: '0',
+      },
+    ],
+  },
+  {
+    id: 'trigger_abandoned_checkout',
+    label: 'Abandoned Checkout',
+    category: 'Ecommerce',
+    icon: 'ShoppingCartX',
+    color: '#ef4444',
+    description: 'Fires when a checkout session is abandoned.',
+    configSchema: [
+      {
+        key: 'delay_minutes',
+        label: 'Minutes after abandonment',
+        type: 'number',
+        required: false,
+        defaultValue: 30,
+      },
+      {
+        key: 'min_cart_value',
+        label: 'Minimum cart value ($)',
+        type: 'number',
+        required: false,
+        defaultValue: 0,
+      },
+    ],
+  },
+];
+
+// ─────────────────────────────────────────────────────────────────────────────
+// CATEGORIES 9-14: Remaining triggers
+// ─────────────────────────────────────────────────────────────────────────────
+
+const IVR_TRIGGERS: TriggerDef[] = [
+  {
+    id: 'trigger_start_ivr',
+    label: 'Start IVR Trigger',
+    category: 'IVR',
+    icon: 'Phone',
+    color: '#64748b',
+    description: 'Fires when a caller reaches a configured IVR entry or option.',
+    configSchema: [
+      {
+        key: 'ivr_id',
+        label: 'IVR flow',
+        type: 'text',
+        required: true,
+        placeholder: 'Select IVR flow...',
+      },
+      {
+        key: 'option',
+        label: 'DTMF option pressed (optional)',
+        type: 'text',
+        required: false,
+        placeholder: 'e.g. 1, 2, * — leave blank for any entry',
+      },
+    ],
+  },
+];
+
+const FB_IG_TRIGGERS: TriggerDef[] = [
+  {
+    id: 'trigger_facebook_comment',
+    label: 'Facebook – Comment(s) On A Post',
+    category: 'Facebook/Instagram',
+    icon: 'Facebook',
+    color: '#1877f2',
+    description: 'Fires when comments are added to the selected Facebook post.',
+    configSchema: [
+      {
+        key: 'post_id',
+        label: 'Facebook post ID (optional)',
+        type: 'text',
+        required: false,
+        placeholder: 'Leave blank for comments on any post',
+      },
+      {
+        key: 'keyword',
+        label: 'Comment contains keyword (optional)',
+        type: 'text',
+        required: false,
+        placeholder: 'e.g. interested, price, more info',
+      },
+    ],
+  },
+  {
+    id: 'trigger_instagram_comment',
+    label: 'Instagram – Comment(s) On A Post',
+    category: 'Facebook/Instagram',
+    icon: 'Instagram',
+    color: '#e1306c',
+    description: 'Fires when comments are added to the selected Instagram post.',
+    configSchema: [
+      {
+        key: 'post_id',
+        label: 'Instagram post ID (optional)',
+        type: 'text',
+        required: false,
+        placeholder: 'Leave blank for comments on any post',
+      },
+      {
+        key: 'keyword',
+        label: 'Comment contains keyword (optional)',
+        type: 'text',
+        required: false,
+        placeholder: 'e.g. interested, price, DM',
+      },
+    ],
+  },
+];
+
+const COMMUNITIES_TRIGGERS: TriggerDef[] = [
+  {
+    id: 'trigger_group_access_granted',
+    label: 'Group Access Granted',
+    category: 'Communities',
+    icon: 'Users',
+    color: '#a855f7',
+    description: 'Fires when a member is granted access to a group.',
+    configSchema: [
+      { key: 'group_id', label: 'Group (optional)', type: 'text', required: false, placeholder: 'Leave blank for any group' },
+    ],
+  },
+  {
+    id: 'trigger_group_access_revoked',
+    label: 'Group Access Revoked',
+    category: 'Communities',
+    icon: 'UserX',
+    color: '#ef4444',
+    description: 'Fires when a member\'s group access is revoked.',
+    configSchema: [
+      { key: 'group_id', label: 'Group (optional)', type: 'text', required: false },
+    ],
+  },
+  {
+    id: 'trigger_private_channel_access_granted',
+    label: 'Private Channel Access Granted',
+    category: 'Communities',
+    icon: 'Unlock',
+    color: '#22c55e',
+    description: 'Fires when access to a private channel is granted.',
+    configSchema: [
+      { key: 'channel_id', label: 'Channel (optional)', type: 'text', required: false },
+    ],
+  },
+  {
+    id: 'trigger_private_channel_access_revoked',
+    label: 'Private Channel Access Revoked',
+    category: 'Communities',
+    icon: 'Lock',
+    color: '#ef4444',
+    description: 'Fires when access to a private channel is revoked.',
+    configSchema: [
+      { key: 'channel_id', label: 'Channel (optional)', type: 'text', required: false },
+    ],
+  },
+  {
+    id: 'trigger_leaderboard_level_changed',
+    label: 'Community Leaderboard Level Changed',
+    category: 'Communities',
+    icon: 'Trophy',
+    color: '#eab308',
+    description: 'Fires when a member\'s leaderboard level changes.',
+    configSchema: [
+      {
+        key: 'direction',
+        label: 'Level direction',
+        type: 'select',
+        required: false,
+        options: [
+          { label: 'Any change', value: 'any' },
+          { label: 'Level up', value: 'up' },
+          { label: 'Level down', value: 'down' },
+        ],
+        defaultValue: 'up',
+      },
+      { key: 'level', label: 'Specific level (optional)', type: 'number', required: false, placeholder: 'Leave blank for any level' },
+    ],
+  },
+];
+
+const CERTIFICATES_TRIGGERS: TriggerDef[] = [
+  {
+    id: 'trigger_certificate_issued',
+    label: 'Certificates Issued',
+    category: 'Certificates',
+    icon: 'Award',
+    color: '#14b8a6',
+    description: 'Fires when a course certificate is generated.',
+    configSchema: [
+      { key: 'course_id', label: 'Course (optional)', type: 'text', required: false },
+      { key: 'certificate_template_id', label: 'Certificate template (optional)', type: 'text', required: false },
+    ],
+  },
+];
+
+const COMMUNICATION_TRIGGERS: TriggerDef[] = [
+  {
+    id: 'trigger_tiktok_comment',
+    label: 'TikTok – Comment(s) On A Video',
+    category: 'Communication',
+    icon: 'Music2',
+    color: '#000000',
+    description: 'Fires when comments are added to a selected TikTok video.',
+    configSchema: [
+      { key: 'video_id', label: 'TikTok video ID (optional)', type: 'text', required: false, placeholder: 'Leave blank for any video' },
+      { key: 'keyword', label: 'Comment keyword (optional)', type: 'text', required: false },
+    ],
+  },
+  {
+    id: 'trigger_transcript_generated',
+    label: 'Transcript Generated',
+    category: 'Communication',
+    icon: 'FileAudio',
+    color: '#f43f5e',
+    description: 'Fires when a call or conversation transcript is created.',
+    configSchema: [
+      {
+        key: 'source',
+        label: 'Source',
+        type: 'select',
+        required: false,
+        options: [
+          { label: 'Any', value: 'any' },
+          { label: 'Phone call', value: 'call' },
+          { label: 'Conversation', value: 'conversation' },
+        ],
+        defaultValue: 'any',
+      },
+    ],
+  },
+];
+
+const GOOGLE_ADS_TRIGGERS: TriggerDef[] = [
+  {
+    id: 'trigger_google_lead_form',
+    label: 'Google Lead Form Submitted',
+    category: 'Google Ads',
+    icon: 'Target',
+    color: '#eab308',
+    description: 'Fires when a Google Ads lead form submission is received.',
+    configSchema: [
+      { key: 'campaign_id', label: 'Campaign ID (optional)', type: 'text', required: false },
+      { key: 'form_id', label: 'Form ID (optional)', type: 'text', required: false },
+    ],
+  },
+];
+
+// ─────────────────────────────────────────────────────────────────────────────
+// MASTER REGISTRY — All 89 triggers
+// ─────────────────────────────────────────────────────────────────────────────
+
+export const ALL_TRIGGERS: TriggerDef[] = [
+  ...CONTACT_TRIGGERS,       // 12
+  ...EVENTS_TRIGGERS,        // 22
+  ...APPOINTMENT_TRIGGERS,   // 4
+  ...OPPORTUNITY_TRIGGERS,   // 5
+  ...AFFILIATE_TRIGGERS,     // 4
+  ...COURSES_TRIGGERS,       // 12
+  ...PAYMENTS_TRIGGERS,      // 12
+  ...ECOMMERCE_TRIGGERS,     // 6
+  ...IVR_TRIGGERS,           // 1
+  ...FB_IG_TRIGGERS,         // 2
+  ...COMMUNITIES_TRIGGERS,   // 5
+  ...CERTIFICATES_TRIGGERS,  // 1
+  ...COMMUNICATION_TRIGGERS, // 2
+  ...GOOGLE_ADS_TRIGGERS,    // 1
+];
+// Total: 89 ✓
+
+export const TRIGGERS_BY_CATEGORY = TRIGGER_CATEGORIES.reduce((acc, cat) => {
+  acc[cat] = ALL_TRIGGERS.filter((t) => t.category === cat);
+  return acc;
+}, {} as Record<TriggerCategory, TriggerDef[]>);
+
+export function getTriggerById(id: string): TriggerDef | undefined {
+  return ALL_TRIGGERS.find((t) => t.id === id);
+}
