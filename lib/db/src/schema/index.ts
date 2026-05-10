@@ -41,3 +41,8 @@ export * from "./pos_register_sessions";
 export * from "./pos_orders";
 export * from "./pos_order_items";
 export * from "./pos_payments";
+// Payments, AI & Smart Lists
+export * from "./payments";
+export * from "./voice_ai";
+export * from "./conversation_ai";
+// smart_lists table is already exported from ./contacts

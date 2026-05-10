@@ -71,6 +71,10 @@ import { AccountFunnels } from "@/pages/account/funnels";
 import { AccountCourses } from "@/pages/account/courses";
 import { AccountCommunities } from "@/pages/account/communities";
 import { AccountSurveys } from "@/pages/account/surveys";
+import { AccountPayments } from "@/pages/account/payments";
+import { AccountVoiceAI } from "@/pages/account/voice-ai";
+import { AccountConversationAI } from "@/pages/account/conversation-ai";
+import { AccountSmartLists } from "@/pages/account/smart-lists";
 
 // Account Pages
 import { AccountDashboard } from "@/pages/account/dashboard";
@@ -421,6 +425,18 @@ function Router() {
       </Route>
       <Route path="/accounts/:id/settings/members">
         {params => <RequireAccountAccess accountId={parseInt(params.id)}><AccountLayout accountId={parseInt(params.id)}><AccountMembersPage accountId={parseInt(params.id)} /></AccountLayout></RequireAccountAccess>}
+      </Route>
+      <Route path="/accounts/:id/payments">
+        {params => <RequireAccountAccess accountId={parseInt(params.id)}><AccountLayout accountId={parseInt(params.id)} fullBleed><AccountPayments accountId={parseInt(params.id)} /></AccountLayout></RequireAccountAccess>}
+      </Route>
+      <Route path="/accounts/:id/voice-ai">
+        {params => <RequireAccountAccess accountId={parseInt(params.id)}><AccountLayout accountId={parseInt(params.id)} fullBleed><AccountVoiceAI accountId={parseInt(params.id)} /></AccountLayout></RequireAccountAccess>}
+      </Route>
+      <Route path="/accounts/:id/conversation-ai">
+        {params => <RequireAccountAccess accountId={parseInt(params.id)}><AccountLayout accountId={parseInt(params.id)} fullBleed><AccountConversationAI accountId={parseInt(params.id)} /></AccountLayout></RequireAccountAccess>}
+      </Route>
+      <Route path="/accounts/:id/smart-lists">
+        {params => <RequireAccountAccess accountId={parseInt(params.id)}><AccountLayout accountId={parseInt(params.id)}><AccountSmartLists accountId={parseInt(params.id)} /></AccountLayout></RequireAccountAccess>}
       </Route>
 
       <Route component={NotFound} />

@@ -27,6 +27,9 @@ import usersRouter from "./users";
 import productsRouter from "./products";
 import posRouter from "./pos";
 import emailRouter from "./email";
+import paymentsRouter from "./payments";
+import aiAgentsRouter from "./ai-agents";
+import smartListsRouter from "./smart-lists";
 import { auditMiddleware } from "../middlewares/auditMiddleware.js";
 
 const router: IRouter = Router();
@@ -63,5 +66,8 @@ router.use(usersRouter);
 router.use(productsRouter);
 router.use(posRouter);
 router.use(emailRouter);
+router.use(paymentsRouter);
+router.use(aiAgentsRouter);
+router.use(smartListsRouter);
 
 export default router;

@@ -41,6 +41,7 @@ import {
   Image,
   Bot,
   Mic,
+  ListFilter,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useGetAccount } from "@workspace/api-client-react";
@@ -218,7 +219,7 @@ export function AccountLayout({ children, accountId, fullBleed = false }: Accoun
             </NavSection>
 
             <NavSection label="Commerce">
-              <NavItem href={`${basePath}/payments`} label="Payments" icon={CreditCard} base={basePath} comingSoon />
+              <NavItem href={`${basePath}/payments`} label="Payments" icon={CreditCard} base={basePath} />
               <NavItem href={`${basePath}/funnels`} label="Funnels" icon={Layers} base={basePath} />
               <NavItem href={`${basePath}/surveys`} label="Surveys" icon={ClipboardList} base={basePath} />
             </NavSection>
@@ -236,8 +237,9 @@ export function AccountLayout({ children, accountId, fullBleed = false }: Accoun
             </NavSection>
 
             <NavSection label="AI">
-              <NavItem href={`${basePath}/conversation-ai`} label="Conversation AI" icon={Bot} base={basePath} comingSoon />
-              <NavItem href={`${basePath}/voice-ai`} label="Voice AI" icon={Mic} base={basePath} comingSoon />
+              <NavItem href={`${basePath}/conversation-ai`} label="Conversation AI" icon={Bot} base={basePath} />
+              <NavItem href={`${basePath}/voice-ai`} label="Voice AI" icon={Mic} base={basePath} />
+              <NavItem href={`${basePath}/smart-lists`} label="Smart Lists" icon={ListFilter} base={basePath} />
             </NavSection>
 
             <NavSection label="Insights">
