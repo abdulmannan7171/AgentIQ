@@ -1,0 +1,1839 @@
+/**
+ * AgentIQ Flow Builder — Action Registry
+ * All 71 official actions across 14 categories.
+ *
+ * Priority build order (per spec):
+ *   1. Contact Actions (15)
+ *   2. Internal Tools (11)
+ *   3. Communication Actions (16)
+ *   4. Remaining categories
+ */
+
+import type { ConfigField } from './triggerRegistry';
+
+export interface ActionDef {
+  id: string;
+  label: string;
+  category: ActionCategory;
+  icon: string;         // Lucide icon name
+  color: string;        // hex accent
+  description: string;
+  configSchema: ConfigField[];
+  /** Premium actions cost credits per execution */
+  isPremium?: boolean;
+}
+
+export type ActionCategory =
+  | 'Contact Actions'
+  | 'Communication'
+  | 'Send Data'
+  | 'Internal Tools'
+  | 'Workflow AI'
+  | 'Eliza'
+  | 'Appointments'
+  | 'Opportunities'
+  | 'Payments'
+  | 'Marketing'
+  | 'Affiliate'
+  | 'Courses'
+  | 'IVR'
+  | 'Communities';
+
+export const ACTION_CATEGORIES: ActionCategory[] = [
+  'Contact Actions',
+  'Communication',
+  'Send Data',
+  'Internal Tools',
+  'Workflow AI',
+  'Eliza',
+  'Appointments',
+  'Opportunities',
+  'Payments',
+  'Marketing',
+  'Affiliate',
+  'Courses',
+  'IVR',
+  'Communities',
+];
+
+export const ACTION_CATEGORY_META: Record<ActionCategory, { color: string; icon: string; count: number }> = {
+  'Contact Actions': { color: '#6366f1', icon: 'Users',         count: 15 },
+  'Communication':   { color: '#3b82f6', icon: 'MessageSquare', count: 16 },
+  'Send Data':       { color: '#8b5cf6', icon: 'Send',          count: 2  },
+  'Internal Tools':  { color: '#64748b', icon: 'Settings',      count: 11 },
+  'Workflow AI':     { color: '#a855f7', icon: 'Sparkles',      count: 1  },
+  'Eliza':           { color: '#ec4899', icon: 'Bot',           count: 2  },
+  'Appointments':    { color: '#06b6d4', icon: 'Calendar',      count: 2  },
+  'Opportunities':   { color: '#10b981', icon: 'TrendingUp',    count: 2  },
+  'Payments':        { color: '#22c55e', icon: 'CreditCard',    count: 3  },
+  'Marketing':       { color: '#f97316', icon: 'Target',        count: 5  },
+  'Affiliate':       { color: '#f59e0b', icon: 'Link2',         count: 3  },
+  'Courses':         { color: '#ec4899', icon: 'BookOpen',      count: 2  },
+  'IVR':             { color: '#64748b', icon: 'Phone',         count: 5  },
+  'Communities':     { color: '#a855f7', icon: 'Globe',         count: 2  },
+};
+
+// ─────────────────────────────────────────────────────────────────────────────
+// CATEGORY 1: CONTACT ACTIONS (15) — PRIORITY 1
+// ─────────────────────────────────────────────────────────────────────────────
+
+const CONTACT_ACTIONS: ActionDef[] = [
+  {
+    id: 'action_create_contact',
+    label: 'Create Contact',
+    category: 'Contact Actions',
+    icon: 'UserPlus',
+    color: '#6366f1',
+    description: 'Adds a new contact to the system.',
+    configSchema: [
+      { key: 'first_name', label: 'First name', type: 'text', required: false, placeholder: '{{first_name}} or static value' },
+      { key: 'last_name', label: 'Last name', type: 'text', required: false, placeholder: '{{last_name}}' },
+      { key: 'email', label: 'Email', type: 'text', required: false, placeholder: '{{email}}' },
+      { key: 'phone', label: 'Phone', type: 'text', required: false, placeholder: '{{phone}}' },
+      { key: 'tags', label: 'Apply tags', type: 'tags', required: false },
+      {
+        key: 'duplicate_action',
+        label: 'If contact already exists',
+        type: 'select',
+        required: true,
+        options: [
+          { label: 'Update existing contact', value: 'update' },
+          { label: 'Skip (do nothing)', value: 'skip' },
+          { label: 'Create duplicate', value: 'create' },
+        ],
+        defaultValue: 'update',
+      },
+    ],
+  },
+  {
+    id: 'action_find_contact',
+    label: 'Find Contact',
+    category: 'Contact Actions',
+    icon: 'Search',
+    color: '#6366f1',
+    description: 'Locates a contact in the system based on provided data.',
+    configSchema: [
+      {
+        key: 'search_by',
+        label: 'Search by',
+        type: 'select',
+        required: true,
+        options: [
+          { label: 'Email', value: 'email' },
+          { label: 'Phone', value: 'phone' },
+          { label: 'Name', value: 'name' },
+          { label: 'Custom field', value: 'field' },
+        ],
+        defaultValue: 'email',
+      },
+      { key: 'value', label: 'Search value', type: 'text', required: true, placeholder: '{{email}} or static value' },
+    ],
+  },
+  {
+    id: 'action_update_contact_field',
+    label: 'Update Contact Field',
+    category: 'Contact Actions',
+    icon: 'Edit3',
+    color: '#6366f1',
+    description: 'Modifies a specific field on a contact.',
+    configSchema: [
+      { key: 'field', label: 'Field to update', type: 'field', required: true },
+      { key: 'value', label: 'New value', type: 'text', required: true, placeholder: 'Enter value or use {{variable}}' },
+      {
+        key: 'operation',
+        label: 'Operation',
+        type: 'select',
+        required: false,
+        options: [
+          { label: 'Set to value', value: 'set' },
+          { label: 'Append to value', value: 'append' },
+          { label: 'Clear field', value: 'clear' },
+          { label: 'Increment by', value: 'increment' },
+        ],
+        defaultValue: 'set',
+      },
+    ],
+  },
+  {
+    id: 'action_add_tag',
+    label: 'Add Contact Tag',
+    category: 'Contact Actions',
+    icon: 'Tag',
+    color: '#f59e0b',
+    description: 'Adds a tag to a contact for organization and segmentation.',
+    configSchema: [
+      { key: 'tags', label: 'Tags to add', type: 'tags', required: true },
+    ],
+  },
+  {
+    id: 'action_remove_tag',
+    label: 'Remove Contact Tag',
+    category: 'Contact Actions',
+    icon: 'TagOff',
+    color: '#f59e0b',
+    description: 'Removes a tag from a contact.',
+    configSchema: [
+      { key: 'tags', label: 'Tags to remove', type: 'tags', required: true },
+    ],
+  },
+  {
+    id: 'action_assign_user',
+    label: 'Assign to User',
+    category: 'Contact Actions',
+    icon: 'UserCheck',
+    color: '#6366f1',
+    description: 'Assigns a contact to a user in the system.',
+    configSchema: [
+      {
+        key: 'assign_type',
+        label: 'Assignment type',
+        type: 'select',
+        required: true,
+        options: [
+          { label: 'Specific user', value: 'specific' },
+          { label: 'Round-robin (all team members)', value: 'round_robin' },
+          { label: 'Round-robin (specific users)', value: 'round_robin_specific' },
+          { label: 'Least busy', value: 'least_busy' },
+        ],
+        defaultValue: 'specific',
+      },
+      {
+        key: 'user_id',
+        label: 'User',
+        type: 'user',
+        required: false,
+        dependsOn: { key: 'assign_type', value: 'specific' },
+      },
+    ],
+  },
+  {
+    id: 'action_remove_assigned_user',
+    label: 'Remove Assigned User',
+    category: 'Contact Actions',
+    icon: 'UserMinus',
+    color: '#ef4444',
+    description: 'Removes the assigned user from a contact.',
+    configSchema: [],
+  },
+  {
+    id: 'action_edit_conversation',
+    label: 'Edit Conversation',
+    category: 'Contact Actions',
+    icon: 'MessageSquare',
+    color: '#6366f1',
+    description: 'Edits a conversation — mark as read, archive, or unarchive.',
+    configSchema: [
+      {
+        key: 'action',
+        label: 'Conversation action',
+        type: 'select',
+        required: true,
+        options: [
+          { label: 'Mark as read', value: 'mark_read' },
+          { label: 'Mark as unread', value: 'mark_unread' },
+          { label: 'Archive', value: 'archive' },
+          { label: 'Unarchive', value: 'unarchive' },
+        ],
+        defaultValue: 'mark_read',
+      },
+    ],
+  },
+  {
+    id: 'action_disable_enable_dnd',
+    label: 'Disable/Enable DND',
+    category: 'Contact Actions',
+    icon: 'BellOff',
+    color: '#ef4444',
+    description: 'Disables or enables Do Not Disturb for a contact.',
+    configSchema: [
+      {
+        key: 'dnd_action',
+        label: 'Action',
+        type: 'select',
+        required: true,
+        options: [
+          { label: 'Enable DND', value: 'enable' },
+          { label: 'Disable DND', value: 'disable' },
+        ],
+        defaultValue: 'enable',
+      },
+      {
+        key: 'channels',
+        label: 'Channels',
+        type: 'multiselect',
+        required: false,
+        options: [
+          { label: 'All channels', value: 'all' },
+          { label: 'SMS', value: 'sms' },
+          { label: 'Email', value: 'email' },
+          { label: 'WhatsApp', value: 'whatsapp' },
+          { label: 'Calls', value: 'calls' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'action_add_note',
+    label: 'Add Note',
+    category: 'Contact Actions',
+    icon: 'StickyNote',
+    color: '#f59e0b',
+    description: 'Adds a custom note to a contact.',
+    configSchema: [
+      {
+        key: 'note_text',
+        label: 'Note content',
+        type: 'text',
+        required: true,
+        placeholder: 'Enter note... supports {{variables}}',
+      },
+    ],
+  },
+  {
+    id: 'action_add_task',
+    label: 'Add Task',
+    category: 'Contact Actions',
+    icon: 'CheckSquare',
+    color: '#10b981',
+    description: 'Creates a task for a contact.',
+    configSchema: [
+      { key: 'title', label: 'Task title', type: 'text', required: true, placeholder: 'Follow up with {{first_name}}' },
+      {
+        key: 'type',
+        label: 'Task type',
+        type: 'select',
+        required: false,
+        options: [
+          { label: 'Call', value: 'call' },
+          { label: 'Email', value: 'email' },
+          { label: 'Follow-up', value: 'followup' },
+          { label: 'Meeting', value: 'meeting' },
+          { label: 'Other', value: 'other' },
+        ],
+        defaultValue: 'followup',
+      },
+      {
+        key: 'due_offset_hours',
+        label: 'Due in (hours from now)',
+        type: 'number',
+        required: false,
+        defaultValue: 24,
+        placeholder: '24',
+      },
+      { key: 'assigned_user', label: 'Assign to user', type: 'user', required: false },
+      { key: 'notes', label: 'Task notes (optional)', type: 'text', required: false, placeholder: 'Additional notes...' },
+    ],
+  },
+  {
+    id: 'action_copy_contact',
+    label: 'Copy Contact',
+    category: 'Contact Actions',
+    icon: 'Copy',
+    color: '#8b5cf6',
+    description: 'Duplicates a contact into another sub-account.',
+    configSchema: [
+      {
+        key: 'target_account_id',
+        label: 'Target sub-account',
+        type: 'text',
+        required: true,
+        placeholder: 'Select sub-account...',
+      },
+      {
+        key: 'copy_tags',
+        label: 'Copy tags',
+        type: 'toggle',
+        required: false,
+        defaultValue: true,
+      },
+      {
+        key: 'copy_notes',
+        label: 'Copy notes',
+        type: 'toggle',
+        required: false,
+        defaultValue: false,
+      },
+    ],
+  },
+  {
+    id: 'action_delete_contact',
+    label: 'Delete Contact',
+    category: 'Contact Actions',
+    icon: 'Trash2',
+    color: '#ef4444',
+    description: 'Removes a contact from the system.',
+    configSchema: [
+      {
+        key: 'confirm',
+        label: 'Confirm: this action is permanent',
+        type: 'toggle',
+        required: true,
+        defaultValue: false,
+        helpText: 'Warning: this permanently deletes the contact and all associated data.',
+      },
+    ],
+  },
+  {
+    id: 'action_modify_engagement_score',
+    label: 'Modify Contact Engagement Score',
+    category: 'Contact Actions',
+    icon: 'Activity',
+    color: '#6366f1',
+    description: 'Adjusts a contact\'s engagement score.',
+    configSchema: [
+      {
+        key: 'operation',
+        label: 'Operation',
+        type: 'select',
+        required: true,
+        options: [
+          { label: 'Add points', value: 'add' },
+          { label: 'Subtract points', value: 'subtract' },
+          { label: 'Set to value', value: 'set' },
+        ],
+        defaultValue: 'add',
+      },
+      {
+        key: 'value',
+        label: 'Points',
+        type: 'number',
+        required: true,
+        defaultValue: 10,
+        placeholder: '10',
+      },
+    ],
+  },
+  {
+    id: 'action_add_remove_followers',
+    label: 'Add/Remove Contact Followers',
+    category: 'Contact Actions',
+    icon: 'Users',
+    color: '#6366f1',
+    description: 'Adds or removes followers to/from a contact.',
+    configSchema: [
+      {
+        key: 'action',
+        label: 'Action',
+        type: 'select',
+        required: true,
+        options: [
+          { label: 'Add followers', value: 'add' },
+          { label: 'Remove followers', value: 'remove' },
+        ],
+        defaultValue: 'add',
+      },
+      { key: 'users', label: 'Users', type: 'user', required: true },
+    ],
+  },
+];
+
+// ─────────────────────────────────────────────────────────────────────────────
+// CATEGORY 2: COMMUNICATION (16) — PRIORITY 3
+// ─────────────────────────────────────────────────────────────────────────────
+
+const COMMUNICATION_ACTIONS: ActionDef[] = [
+  {
+    id: 'action_send_email',
+    label: 'Send Email',
+    category: 'Communication',
+    icon: 'Mail',
+    color: '#3b82f6',
+    description: 'Sends an email to the contact.',
+    configSchema: [
+      {
+        key: 'from_name',
+        label: 'From name',
+        type: 'text',
+        required: false,
+        placeholder: 'Defaults to account name',
+      },
+      {
+        key: 'from_email',
+        label: 'From email',
+        type: 'text',
+        required: false,
+        placeholder: 'Defaults to configured sending address',
+      },
+      { key: 'to', label: 'To', type: 'text', required: false, placeholder: '{{email}} — defaults to contact email', defaultValue: '{{contact.email}}' },
+      { key: 'subject', label: 'Subject', type: 'text', required: true, placeholder: 'Subject line... {{first_name}}' },
+      {
+        key: 'template_type',
+        label: 'Email type',
+        type: 'select',
+        required: true,
+        options: [
+          { label: 'Use saved template', value: 'template' },
+          { label: 'Write plain text', value: 'plain' },
+          { label: 'Write HTML', value: 'html' },
+        ],
+        defaultValue: 'template',
+      },
+      {
+        key: 'template_id',
+        label: 'Email template',
+        type: 'text',
+        required: false,
+        placeholder: 'Select template...',
+        dependsOn: { key: 'template_type', value: 'template' },
+      },
+      {
+        key: 'body',
+        label: 'Email body',
+        type: 'text',
+        required: false,
+        placeholder: 'Hi {{first_name}}, ...',
+        dependsOn: { key: 'template_type', value: 'plain' },
+      },
+    ],
+  },
+  {
+    id: 'action_send_sms',
+    label: 'Send SMS',
+    category: 'Communication',
+    icon: 'MessageSquare',
+    color: '#10b981',
+    description: 'Sends an SMS to the contact.',
+    configSchema: [
+      { key: 'from_number', label: 'From number', type: 'text', required: false, placeholder: 'Defaults to account phone number' },
+      { key: 'to', label: 'To', type: 'text', required: false, placeholder: '{{phone}} — defaults to contact phone', defaultValue: '{{contact.phone}}' },
+      { key: 'message', label: 'Message', type: 'text', required: true, placeholder: 'Hi {{first_name}}! ...' },
+      {
+        key: 'media_url',
+        label: 'Media URL (MMS, optional)',
+        type: 'text',
+        required: false,
+        placeholder: 'https://... (send image/video with message)',
+      },
+    ],
+  },
+  {
+    id: 'action_send_slack',
+    label: 'Send Slack Message',
+    category: 'Communication',
+    icon: 'Hash',
+    color: '#4a154b',
+    description: 'Sends a message via Slack.',
+    isPremium: true,
+    configSchema: [
+      { key: 'channel', label: 'Slack channel', type: 'text', required: true, placeholder: '#general or @username' },
+      { key: 'message', label: 'Message', type: 'text', required: true, placeholder: 'New lead: {{first_name}} {{last_name}}' },
+    ],
+  },
+  {
+    id: 'action_call',
+    label: 'Call',
+    category: 'Communication',
+    icon: 'Phone',
+    color: '#22c55e',
+    description: 'Makes a phone call to the contact; if they pick up, rings a user.',
+    isPremium: true,
+    configSchema: [
+      { key: 'from_number', label: 'From number', type: 'text', required: false, placeholder: 'Defaults to account number' },
+      { key: 'to', label: 'To number', type: 'text', required: false, defaultValue: '{{contact.phone}}' },
+      {
+        key: 'connect_to',
+        label: 'Connect to user on answer',
+        type: 'user',
+        required: false,
+        helpText: 'When contact answers, immediately connect to this user.',
+      },
+      { key: 'whisper', label: 'Call whisper message', type: 'text', required: false, placeholder: 'This is a call from your CRM about {{first_name}}' },
+    ],
+  },
+  {
+    id: 'action_send_messenger',
+    label: 'Messenger',
+    category: 'Communication',
+    icon: 'Facebook',
+    color: '#1877f2',
+    description: 'Sends a Facebook message to the contact.',
+    configSchema: [
+      { key: 'message', label: 'Message', type: 'text', required: true, placeholder: 'Hi {{first_name}}! ...' },
+      {
+        key: 'template_type',
+        label: 'Message type',
+        type: 'select',
+        required: false,
+        options: [
+          { label: 'Text only', value: 'text' },
+          { label: 'With button', value: 'button' },
+        ],
+        defaultValue: 'text',
+      },
+    ],
+  },
+  {
+    id: 'action_instagram_dm',
+    label: 'Instagram DM',
+    category: 'Communication',
+    icon: 'Instagram',
+    color: '#e1306c',
+    description: 'Sends an Instagram Direct Message.',
+    configSchema: [
+      { key: 'message', label: 'Message', type: 'text', required: true, placeholder: 'Hi {{first_name}}! ...' },
+    ],
+  },
+  {
+    id: 'action_manual_action',
+    label: 'Manual Action',
+    category: 'Communication',
+    icon: 'Hand',
+    color: '#f59e0b',
+    description: 'Prompts a manual action to be performed by a user for a contact.',
+    configSchema: [
+      { key: 'title', label: 'Action title', type: 'text', required: true, placeholder: 'Call {{first_name}} to confirm appointment' },
+      { key: 'notes', label: 'Instructions', type: 'text', required: false, placeholder: 'Detailed steps for the team member...' },
+      { key: 'assigned_user', label: 'Assign to user', type: 'user', required: false },
+      {
+        key: 'due_offset_hours',
+        label: 'Due in (hours)',
+        type: 'number',
+        required: false,
+        defaultValue: 24,
+      },
+    ],
+  },
+  {
+    id: 'action_gmb_messaging',
+    label: 'GMB Messaging',
+    category: 'Communication',
+    icon: 'MapPin',
+    color: '#4285f4',
+    description: 'Respond to Google My Business messages.',
+    configSchema: [
+      { key: 'message', label: 'Message', type: 'text', required: true, placeholder: 'Thanks for reaching out, {{first_name}}! ...' },
+    ],
+  },
+  {
+    id: 'action_send_internal_notification',
+    label: 'Send Internal Notification',
+    category: 'Communication',
+    icon: 'Bell',
+    color: '#f59e0b',
+    description: 'Sends notifications to assigned users or contacts.',
+    configSchema: [
+      {
+        key: 'notify_type',
+        label: 'Notify',
+        type: 'select',
+        required: true,
+        options: [
+          { label: 'Assigned user', value: 'assigned_user' },
+          { label: 'Specific user(s)', value: 'specific' },
+          { label: 'All team members', value: 'all' },
+        ],
+        defaultValue: 'assigned_user',
+      },
+      { key: 'users', label: 'Users', type: 'user', required: false, dependsOn: { key: 'notify_type', value: 'specific' } },
+      { key: 'message', label: 'Notification message', type: 'text', required: true, placeholder: 'New lead assigned: {{first_name}} {{last_name}}' },
+      {
+        key: 'channels',
+        label: 'Notify via',
+        type: 'multiselect',
+        required: true,
+        options: [
+          { label: 'In-app notification', value: 'inapp' },
+          { label: 'Email', value: 'email' },
+          { label: 'SMS', value: 'sms' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'action_send_review_request',
+    label: 'Send Review Request',
+    category: 'Communication',
+    icon: 'Star',
+    color: '#eab308',
+    description: 'Sends a review request.',
+    configSchema: [
+      {
+        key: 'channel',
+        label: 'Send via',
+        type: 'select',
+        required: true,
+        options: [
+          { label: 'SMS', value: 'sms' },
+          { label: 'Email', value: 'email' },
+          { label: 'Both', value: 'both' },
+        ],
+        defaultValue: 'sms',
+      },
+      {
+        key: 'platform',
+        label: 'Review platform',
+        type: 'select',
+        required: true,
+        options: [
+          { label: 'Google', value: 'google' },
+          { label: 'Facebook', value: 'facebook' },
+          { label: 'Both', value: 'both' },
+        ],
+        defaultValue: 'google',
+      },
+      { key: 'custom_message', label: 'Custom message (optional)', type: 'text', required: false, placeholder: 'Leave blank to use default template' },
+    ],
+  },
+  {
+    id: 'action_conversation_ai',
+    label: 'Conversation AI',
+    category: 'Communication',
+    icon: 'Bot',
+    color: '#8b5cf6',
+    description: 'Manages inbound conversations with customers using AI.',
+    isPremium: true,
+    configSchema: [
+      {
+        key: 'mode',
+        label: 'AI mode',
+        type: 'select',
+        required: true,
+        options: [
+          { label: 'Auto-pilot (AI replies automatically)', value: 'autopilot' },
+          { label: 'Suggestive (AI suggests, human approves)', value: 'suggestive' },
+        ],
+        defaultValue: 'autopilot',
+      },
+      { key: 'bot_id', label: 'AI bot / knowledge base', type: 'text', required: false, placeholder: 'Select conversation AI bot...' },
+      {
+        key: 'stop_on_reply',
+        label: 'Stop AI on human reply',
+        type: 'toggle',
+        required: false,
+        defaultValue: true,
+        helpText: 'When a team member replies, pause the AI.',
+      },
+    ],
+  },
+  {
+    id: 'action_facebook_interactive',
+    label: 'Facebook Interactive Messenger',
+    category: 'Communication',
+    icon: 'Facebook',
+    color: '#1877f2',
+    description: 'Responds to Facebook comments on posts.',
+    configSchema: [
+      { key: 'comment_reply', label: 'Reply to comment', type: 'text', required: true, placeholder: 'Thanks for your comment, {{first_name}}! ...' },
+      {
+        key: 'send_dm',
+        label: 'Also send DM',
+        type: 'toggle',
+        required: false,
+        defaultValue: true,
+      },
+      { key: 'dm_message', label: 'DM message', type: 'text', required: false, placeholder: 'Hey {{first_name}}, thanks for commenting! ...' },
+    ],
+  },
+  {
+    id: 'action_instagram_interactive',
+    label: 'Instagram Interactive Messenger',
+    category: 'Communication',
+    icon: 'Instagram',
+    color: '#e1306c',
+    description: 'Responds to Instagram comments on posts.',
+    configSchema: [
+      { key: 'comment_reply', label: 'Reply to comment', type: 'text', required: true, placeholder: 'Thanks {{first_name}}! ...' },
+      { key: 'send_dm', label: 'Also send DM', type: 'toggle', required: false, defaultValue: true },
+      { key: 'dm_message', label: 'DM message', type: 'text', required: false },
+    ],
+  },
+  {
+    id: 'action_reply_in_comments',
+    label: 'Reply in Comments',
+    category: 'Communication',
+    icon: 'MessageSquareReply',
+    color: '#6366f1',
+    description: 'Replies to comments on Facebook or Instagram posts.',
+    configSchema: [
+      {
+        key: 'platform',
+        label: 'Platform',
+        type: 'select',
+        required: true,
+        options: [
+          { label: 'Facebook', value: 'facebook' },
+          { label: 'Instagram', value: 'instagram' },
+        ],
+        defaultValue: 'facebook',
+      },
+      { key: 'reply', label: 'Reply text', type: 'text', required: true, placeholder: 'Hey {{first_name}}! ...' },
+    ],
+  },
+  {
+    id: 'action_whatsapp',
+    label: 'WhatsApp',
+    category: 'Communication',
+    icon: 'MessageCircle',
+    color: '#25d366',
+    description: 'Sends WhatsApp messages.',
+    configSchema: [
+      { key: 'to', label: 'To', type: 'text', required: false, defaultValue: '{{contact.phone}}' },
+      {
+        key: 'message_type',
+        label: 'Message type',
+        type: 'select',
+        required: true,
+        options: [
+          { label: 'Text', value: 'text' },
+          { label: 'Template (approved)', value: 'template' },
+          { label: 'Media (image/video)', value: 'media' },
+        ],
+        defaultValue: 'text',
+      },
+      { key: 'message', label: 'Message', type: 'text', required: false, placeholder: 'Hi {{first_name}}! ...' },
+      { key: 'template_id', label: 'Template name', type: 'text', required: false, dependsOn: { key: 'message_type', value: 'template' } },
+      { key: 'media_url', label: 'Media URL', type: 'text', required: false, dependsOn: { key: 'message_type', value: 'media' } },
+    ],
+  },
+  {
+    id: 'action_send_live_chat',
+    label: 'Send Live Chat Message',
+    category: 'Communication',
+    icon: 'MessageCircle',
+    color: '#06b6d4',
+    description: 'Responds to live chat messages.',
+    configSchema: [
+      { key: 'message', label: 'Message', type: 'text', required: true, placeholder: 'Hi {{first_name}}! How can I help?' },
+    ],
+  },
+];
+
+// ─────────────────────────────────────────────────────────────────────────────
+// CATEGORY 3: SEND DATA (2)
+// ─────────────────────────────────────────────────────────────────────────────
+
+const SEND_DATA_ACTIONS: ActionDef[] = [
+  {
+    id: 'action_webhook',
+    label: 'Webhook / Custom Webhook',
+    category: 'Send Data',
+    icon: 'Send',
+    color: '#8b5cf6',
+    description: 'Sends data from AgentIQ to external applications or services.',
+    configSchema: [
+      { key: 'url', label: 'Webhook URL', type: 'text', required: true, placeholder: 'https://...' },
+      {
+        key: 'method',
+        label: 'HTTP Method',
+        type: 'select',
+        required: true,
+        options: [
+          { label: 'POST', value: 'POST' },
+          { label: 'PUT', value: 'PUT' },
+          { label: 'PATCH', value: 'PATCH' },
+          { label: 'GET', value: 'GET' },
+        ],
+        defaultValue: 'POST',
+      },
+      {
+        key: 'headers',
+        label: 'Headers (JSON)',
+        type: 'json',
+        required: false,
+        placeholder: '{ "Authorization": "Bearer token" }',
+      },
+      {
+        key: 'body',
+        label: 'Body (JSON, supports {{variables}})',
+        type: 'json',
+        required: false,
+        placeholder: '{ "name": "{{first_name}}", "email": "{{email}}" }',
+      },
+    ],
+  },
+  {
+    id: 'action_google_sheets',
+    label: 'Google Sheets',
+    category: 'Send Data',
+    icon: 'Table',
+    color: '#22c55e',
+    description: 'Manages data in Google Sheets — updates or lookups.',
+    isPremium: true,
+    configSchema: [
+      { key: 'spreadsheet_id', label: 'Spreadsheet ID', type: 'text', required: true, placeholder: 'From the Google Sheets URL' },
+      { key: 'sheet_name', label: 'Sheet/Tab name', type: 'text', required: true, placeholder: 'Sheet1', defaultValue: 'Sheet1' },
+      {
+        key: 'operation',
+        label: 'Operation',
+        type: 'select',
+        required: true,
+        options: [
+          { label: 'Add row', value: 'add_row' },
+          { label: 'Update row', value: 'update_row' },
+          { label: 'Lookup value', value: 'lookup' },
+        ],
+        defaultValue: 'add_row',
+      },
+      {
+        key: 'mapping',
+        label: 'Column mapping (JSON)',
+        type: 'json',
+        required: true,
+        placeholder: '{ "A": "{{first_name}}", "B": "{{email}}" }',
+        helpText: 'Map column letters to field values.',
+      },
+    ],
+  },
+];
+
+// ─────────────────────────────────────────────────────────────────────────────
+// CATEGORY 4: INTERNAL TOOLS (11) — PRIORITY 2
+// ─────────────────────────────────────────────────────────────────────────────
+
+const INTERNAL_TOOLS_ACTIONS: ActionDef[] = [
+  {
+    id: 'action_if_else',
+    label: 'If / Else',
+    category: 'Internal Tools',
+    icon: 'GitBranch',
+    color: '#64748b',
+    description: 'Creates conditional branches based on rules.',
+    configSchema: [
+      {
+        key: 'conditions',
+        label: 'Condition groups',
+        type: 'json',
+        required: true,
+        helpText: 'Build conditions using the visual condition builder.',
+        placeholder: '[{ "field": "tags", "operator": "contains", "value": "hot-lead" }]',
+      },
+      {
+        key: 'logic',
+        label: 'Condition logic',
+        type: 'select',
+        required: true,
+        options: [
+          { label: 'ALL conditions must match (AND)', value: 'and' },
+          { label: 'ANY condition must match (OR)', value: 'or' },
+        ],
+        defaultValue: 'and',
+      },
+    ],
+  },
+  {
+    id: 'action_wait',
+    label: 'Wait Step',
+    category: 'Internal Tools',
+    icon: 'Clock',
+    color: '#64748b',
+    description: 'Delays the workflow for a specific time or until a condition is met.',
+    configSchema: [
+      {
+        key: 'wait_type',
+        label: 'Wait type',
+        type: 'select',
+        required: true,
+        options: [
+          { label: 'Fixed delay', value: 'delay' },
+          { label: 'Until specific date/time', value: 'until_datetime' },
+          { label: 'Until condition is met', value: 'until_condition' },
+          { label: 'Until event occurs', value: 'until_event' },
+        ],
+        defaultValue: 'delay',
+      },
+      {
+        key: 'delay_amount',
+        label: 'Delay amount',
+        type: 'number',
+        required: false,
+        defaultValue: 1,
+        dependsOn: { key: 'wait_type', value: 'delay' },
+      },
+      {
+        key: 'delay_unit',
+        label: 'Delay unit',
+        type: 'select',
+        required: false,
+        options: [
+          { label: 'Minutes', value: 'minutes' },
+          { label: 'Hours', value: 'hours' },
+          { label: 'Days', value: 'days' },
+          { label: 'Weeks', value: 'weeks' },
+        ],
+        defaultValue: 'hours',
+        dependsOn: { key: 'wait_type', value: 'delay' },
+      },
+      {
+        key: 'max_wait_days',
+        label: 'Max wait (days)',
+        type: 'number',
+        required: false,
+        defaultValue: 30,
+        helpText: 'Move contact forward after this many days even if condition isn\'t met.',
+        dependsOn: { key: 'wait_type', value: 'until_condition' },
+      },
+    ],
+  },
+  {
+    id: 'action_goal_event',
+    label: 'Goal Event',
+    category: 'Internal Tools',
+    icon: 'Flag',
+    color: '#22c55e',
+    description: 'Directs contacts to a specific event goal, skipping unnecessary steps.',
+    configSchema: [
+      {
+        key: 'target_step_id',
+        label: 'Jump to step',
+        type: 'text',
+        required: true,
+        placeholder: 'Select target step in the flow...',
+        helpText: 'Contacts will skip directly to this step if they have already met the goal.',
+      },
+    ],
+  },
+  {
+    id: 'action_split',
+    label: 'Split',
+    category: 'Internal Tools',
+    icon: 'Shuffle',
+    color: '#f59e0b',
+    description: 'Conducts an A/B split test within a workflow.',
+    configSchema: [
+      {
+        key: 'split_type',
+        label: 'Split type',
+        type: 'select',
+        required: true,
+        options: [
+          { label: 'Equal split', value: 'equal' },
+          { label: 'Custom weights', value: 'weighted' },
+        ],
+        defaultValue: 'equal',
+      },
+      {
+        key: 'branches',
+        label: 'Number of branches',
+        type: 'number',
+        required: true,
+        defaultValue: 2,
+      },
+      {
+        key: 'weights',
+        label: 'Branch weights (%, must sum to 100)',
+        type: 'json',
+        required: false,
+        placeholder: '[50, 50]',
+        dependsOn: { key: 'split_type', value: 'weighted' },
+      },
+    ],
+  },
+  {
+    id: 'action_update_custom_value',
+    label: 'Update Custom Value',
+    category: 'Internal Tools',
+    icon: 'Variable',
+    color: '#8b5cf6',
+    description: 'Updates custom values (site-wide variables) dynamically.',
+    configSchema: [
+      { key: 'custom_value_key', label: 'Custom value key', type: 'text', required: true, placeholder: 'e.g. business_name, promo_code' },
+      { key: 'value', label: 'New value', type: 'text', required: true, placeholder: 'New value or {{variable}}' },
+    ],
+  },
+  {
+    id: 'action_go_to',
+    label: 'Go To',
+    category: 'Internal Tools',
+    icon: 'CornerDownRight',
+    color: '#06b6d4',
+    description: 'Directs contacts to another workflow or step.',
+    configSchema: [
+      {
+        key: 'target_type',
+        label: 'Go to',
+        type: 'select',
+        required: true,
+        options: [
+          { label: 'Another workflow', value: 'workflow' },
+          { label: 'Step in this workflow', value: 'step' },
+        ],
+        defaultValue: 'workflow',
+      },
+      { key: 'target_workflow_id', label: 'Target workflow', type: 'text', required: false, placeholder: 'Select workflow...', dependsOn: { key: 'target_type', value: 'workflow' } },
+      { key: 'target_step_id', label: 'Target step', type: 'text', required: false, placeholder: 'Select step...', dependsOn: { key: 'target_type', value: 'step' } },
+    ],
+  },
+  {
+    id: 'action_remove_from_workflow',
+    label: 'Remove from Workflow',
+    category: 'Internal Tools',
+    icon: 'XCircle',
+    color: '#ef4444',
+    description: 'Removes contacts from a workflow.',
+    configSchema: [
+      {
+        key: 'target',
+        label: 'Remove from',
+        type: 'select',
+        required: true,
+        options: [
+          { label: 'This workflow', value: 'current' },
+          { label: 'Specific workflow', value: 'specific' },
+          { label: 'All workflows', value: 'all' },
+        ],
+        defaultValue: 'current',
+      },
+      { key: 'workflow_id', label: 'Workflow', type: 'text', required: false, dependsOn: { key: 'target', value: 'specific' } },
+    ],
+  },
+  {
+    id: 'action_arrays',
+    label: 'Arrays',
+    category: 'Internal Tools',
+    icon: 'Braces',
+    color: '#6366f1',
+    description: 'Handles multiple values as a single unit — sort, search, or iterate.',
+    configSchema: [
+      {
+        key: 'operation',
+        label: 'Operation',
+        type: 'select',
+        required: true,
+        options: [
+          { label: 'Get item at index', value: 'get_index' },
+          { label: 'Search for value', value: 'search' },
+          { label: 'Sort array', value: 'sort' },
+          { label: 'Filter array', value: 'filter' },
+          { label: 'Join to string', value: 'join' },
+          { label: 'Count items', value: 'count' },
+        ],
+        defaultValue: 'get_index',
+      },
+      { key: 'source', label: 'Source array (variable)', type: 'text', required: true, placeholder: '{{tags}} or {{custom_field}}' },
+      { key: 'output_variable', label: 'Save result to variable', type: 'text', required: false, placeholder: 'result_value' },
+    ],
+  },
+  {
+    id: 'action_drip_mode',
+    label: 'Drip Mode',
+    category: 'Internal Tools',
+    icon: 'Droplets',
+    color: '#3b82f6',
+    description: 'Drips contacts through the workflow in batch sizes to protect sender reputation.',
+    configSchema: [
+      {
+        key: 'batch_size',
+        label: 'Batch size (contacts per interval)',
+        type: 'number',
+        required: true,
+        defaultValue: 50,
+        placeholder: '50',
+      },
+      {
+        key: 'interval_minutes',
+        label: 'Interval between batches (minutes)',
+        type: 'number',
+        required: true,
+        defaultValue: 60,
+        placeholder: '60',
+      },
+    ],
+  },
+  {
+    id: 'action_text_formatter',
+    label: 'Text Formatter',
+    category: 'Internal Tools',
+    icon: 'Type',
+    color: '#64748b',
+    description: 'Formats text into a desired format.',
+    configSchema: [
+      { key: 'input', label: 'Input text or variable', type: 'text', required: true, placeholder: '{{first_name}} or static text' },
+      {
+        key: 'operation',
+        label: 'Format operation',
+        type: 'select',
+        required: true,
+        options: [
+          { label: 'Uppercase', value: 'uppercase' },
+          { label: 'Lowercase', value: 'lowercase' },
+          { label: 'Title case', value: 'titlecase' },
+          { label: 'Trim whitespace', value: 'trim' },
+          { label: 'Replace text', value: 'replace' },
+          { label: 'Extract substring', value: 'substring' },
+          { label: 'Format date', value: 'date_format' },
+          { label: 'Format phone', value: 'phone_format' },
+          { label: 'Format currency', value: 'currency_format' },
+        ],
+        defaultValue: 'uppercase',
+      },
+      { key: 'find', label: 'Find text', type: 'text', required: false, dependsOn: { key: 'operation', value: 'replace' } },
+      { key: 'replace_with', label: 'Replace with', type: 'text', required: false, dependsOn: { key: 'operation', value: 'replace' } },
+      { key: 'output_variable', label: 'Save to variable', type: 'text', required: false, placeholder: 'formatted_value' },
+    ],
+  },
+  {
+    id: 'action_custom_code',
+    label: 'Custom Code',
+    category: 'Internal Tools',
+    icon: 'Code2',
+    color: '#334155',
+    description: 'Executes custom JavaScript code within the workflow.',
+    isPremium: true,
+    configSchema: [
+      {
+        key: 'code',
+        label: 'JavaScript code',
+        type: 'text',
+        required: true,
+        placeholder: '// Access contact via: contact\n// Return data via: return { output: value }\nconst name = contact.first_name;\nreturn { greeting: `Hello, ${name}!` };',
+        helpText: 'Variables returned from your code are available as {{output.variable_name}} in subsequent steps.',
+      },
+      {
+        key: 'timeout_seconds',
+        label: 'Timeout (seconds)',
+        type: 'number',
+        required: false,
+        defaultValue: 10,
+        helpText: 'Max execution time. Code that runs longer is cancelled.',
+      },
+    ],
+  },
+];
+
+// ─────────────────────────────────────────────────────────────────────────────
+// CATEGORY 5: WORKFLOW AI (1)
+// ─────────────────────────────────────────────────────────────────────────────
+
+const WORKFLOW_AI_ACTIONS: ActionDef[] = [
+  {
+    id: 'action_ai_prompt',
+    label: 'AI Prompt',
+    category: 'Workflow AI',
+    icon: 'Sparkles',
+    color: '#a855f7',
+    description: 'Generates AI responses based on given prompts using Claude.',
+    isPremium: true,
+    configSchema: [
+      {
+        key: 'prompt',
+        label: 'Prompt',
+        type: 'text',
+        required: true,
+        placeholder: 'Write a personalized follow-up email for {{first_name}} who is interested in {{opportunity_name}}...',
+        helpText: 'Use {{variables}} to inject contact and opportunity data.',
+      },
+      {
+        key: 'output_variable',
+        label: 'Save response to variable',
+        type: 'text',
+        required: true,
+        placeholder: 'ai_response',
+        helpText: 'Access in next steps as {{ai_response}}',
+      },
+      {
+        key: 'model',
+        label: 'AI model',
+        type: 'select',
+        required: false,
+        options: [
+          { label: 'Claude Sonnet (Recommended)', value: 'claude-sonnet' },
+          { label: 'Claude Haiku (Fast, cheaper)', value: 'claude-haiku' },
+        ],
+        defaultValue: 'claude-sonnet',
+      },
+      {
+        key: 'max_tokens',
+        label: 'Max response length (tokens)',
+        type: 'number',
+        required: false,
+        defaultValue: 500,
+      },
+    ],
+  },
+];
+
+// ─────────────────────────────────────────────────────────────────────────────
+// CATEGORY 6: ELIZA (2)
+// ─────────────────────────────────────────────────────────────────────────────
+
+const ELIZA_ACTIONS: ActionDef[] = [
+  {
+    id: 'action_eliza_booking',
+    label: 'Eliza AI Appointment Booking',
+    category: 'Eliza',
+    icon: 'Bot',
+    color: '#ec4899',
+    description: 'Automates appointment booking conversations using Eliza AI.',
+    isPremium: true,
+    configSchema: [
+      { key: 'calendar_id', label: 'Calendar', type: 'text', required: true, placeholder: 'Select calendar for Eliza to book into...' },
+      { key: 'eliza_agent_id', label: 'Eliza agent ID', type: 'text', required: true, placeholder: 'From your Eliza dashboard' },
+    ],
+  },
+  {
+    id: 'action_send_to_eliza',
+    label: 'Send to Eliza Agent Platform',
+    category: 'Eliza',
+    icon: 'ExternalLink',
+    color: '#ec4899',
+    description: 'Sends the contact to the Eliza Agent Platform for handling.',
+    isPremium: true,
+    configSchema: [
+      { key: 'campaign_id', label: 'Eliza campaign', type: 'text', required: true },
+    ],
+  },
+];
+
+// ─────────────────────────────────────────────────────────────────────────────
+// CATEGORY 7: APPOINTMENTS (2)
+// ─────────────────────────────────────────────────────────────────────────────
+
+const APPOINTMENT_ACTIONS: ActionDef[] = [
+  {
+    id: 'action_update_appointment_status',
+    label: 'Update Appointment Status',
+    category: 'Appointments',
+    icon: 'CalendarCheck',
+    color: '#06b6d4',
+    description: 'Updates appointment status.',
+    configSchema: [
+      {
+        key: 'status',
+        label: 'New status',
+        type: 'select',
+        required: true,
+        options: [
+          { label: 'Showed', value: 'showed' },
+          { label: 'No-show', value: 'noshow' },
+          { label: 'Rescheduled', value: 'rescheduled' },
+          { label: 'Completed', value: 'completed' },
+          { label: 'Cancelled', value: 'cancelled' },
+          { label: 'Invalid', value: 'invalid' },
+        ],
+        defaultValue: 'showed',
+      },
+    ],
+  },
+  {
+    id: 'action_generate_booking_link',
+    label: 'Generate One Time Booking Link',
+    category: 'Appointments',
+    icon: 'Link',
+    color: '#06b6d4',
+    description: 'Generates a one-time booking link to send to clients.',
+    configSchema: [
+      { key: 'calendar_id', label: 'Calendar', type: 'text', required: true },
+      {
+        key: 'expiry_hours',
+        label: 'Link expires after (hours)',
+        type: 'number',
+        required: false,
+        defaultValue: 48,
+      },
+      { key: 'output_variable', label: 'Save link to variable', type: 'text', required: false, defaultValue: 'booking_link' },
+    ],
+  },
+];
+
+// ─────────────────────────────────────────────────────────────────────────────
+// CATEGORY 8: OPPORTUNITIES (2)
+// ─────────────────────────────────────────────────────────────────────────────
+
+const OPPORTUNITY_ACTIONS: ActionDef[] = [
+  {
+    id: 'action_create_update_opportunity',
+    label: 'Create/Update Opportunity',
+    category: 'Opportunities',
+    icon: 'TrendingUp',
+    color: '#10b981',
+    description: 'Creates or updates an opportunity in the pipeline.',
+    configSchema: [
+      {
+        key: 'operation',
+        label: 'Operation',
+        type: 'select',
+        required: true,
+        options: [
+          { label: 'Create new opportunity', value: 'create' },
+          { label: 'Update existing opportunity', value: 'update' },
+          { label: 'Create or update', value: 'upsert' },
+        ],
+        defaultValue: 'create',
+      },
+      { key: 'title', label: 'Opportunity name', type: 'text', required: true, placeholder: '{{first_name}} {{last_name}} — Inquiry' },
+      { key: 'pipeline_id', label: 'Pipeline', type: 'pipeline', required: true },
+      { key: 'stage_id', label: 'Stage', type: 'stage', required: true },
+      {
+        key: 'value',
+        label: 'Value ($)',
+        type: 'number',
+        required: false,
+        placeholder: '0',
+      },
+      {
+        key: 'status',
+        label: 'Status',
+        type: 'select',
+        required: false,
+        options: [
+          { label: 'Open', value: 'open' },
+          { label: 'Won', value: 'won' },
+          { label: 'Lost', value: 'lost' },
+          { label: 'Abandoned', value: 'abandoned' },
+        ],
+        defaultValue: 'open',
+      },
+      { key: 'assigned_user', label: 'Assigned to', type: 'user', required: false },
+    ],
+  },
+  {
+    id: 'action_remove_opportunity',
+    label: 'Remove Opportunity',
+    category: 'Opportunities',
+    icon: 'Trash2',
+    color: '#ef4444',
+    description: 'Removes an opportunity from specific or multiple pipelines.',
+    configSchema: [
+      {
+        key: 'target',
+        label: 'Remove from',
+        type: 'select',
+        required: true,
+        options: [
+          { label: 'Specific pipeline', value: 'specific' },
+          { label: 'All pipelines', value: 'all' },
+        ],
+        defaultValue: 'specific',
+      },
+      { key: 'pipeline_id', label: 'Pipeline', type: 'pipeline', required: false, dependsOn: { key: 'target', value: 'specific' } },
+    ],
+  },
+];
+
+// ─────────────────────────────────────────────────────────────────────────────
+// CATEGORY 9: PAYMENTS (3)
+// ─────────────────────────────────────────────────────────────────────────────
+
+const PAYMENT_ACTIONS: ActionDef[] = [
+  {
+    id: 'action_stripe_charge',
+    label: 'Stripe One-Time Charge',
+    category: 'Payments',
+    icon: 'CreditCard',
+    color: '#22c55e',
+    description: 'Charges a one-time fee via Stripe using the Stripe Customer ID.',
+    isPremium: true,
+    configSchema: [
+      { key: 'amount', label: 'Amount ($)', type: 'number', required: true, placeholder: '99.00' },
+      { key: 'description', label: 'Charge description', type: 'text', required: true, placeholder: 'One-time setup fee' },
+      { key: 'stripe_customer_id_field', label: 'Stripe Customer ID (field)', type: 'field', required: true, helpText: 'Select the custom field containing the Stripe Customer ID.' },
+    ],
+  },
+  {
+    id: 'action_send_invoice',
+    label: 'Send Invoice',
+    category: 'Payments',
+    icon: 'FileText',
+    color: '#22c55e',
+    description: 'Sends an invoice created in AgentIQ to the customer.',
+    configSchema: [
+      {
+        key: 'invoice_type',
+        label: 'Invoice type',
+        type: 'select',
+        required: true,
+        options: [
+          { label: 'Create and send new invoice', value: 'create' },
+          { label: 'Send existing invoice', value: 'existing' },
+        ],
+        defaultValue: 'create',
+      },
+      { key: 'amount', label: 'Amount ($)', type: 'number', required: false, dependsOn: { key: 'invoice_type', value: 'create' } },
+      { key: 'description', label: 'Description', type: 'text', required: false, dependsOn: { key: 'invoice_type', value: 'create' } },
+      {
+        key: 'due_days',
+        label: 'Due in (days)',
+        type: 'number',
+        required: false,
+        defaultValue: 14,
+      },
+      {
+        key: 'send_via',
+        label: 'Send via',
+        type: 'select',
+        required: true,
+        options: [
+          { label: 'Email', value: 'email' },
+          { label: 'SMS', value: 'sms' },
+          { label: 'Both', value: 'both' },
+        ],
+        defaultValue: 'email',
+      },
+    ],
+  },
+  {
+    id: 'action_send_documents',
+    label: 'Send Documents and Contracts',
+    category: 'Payments',
+    icon: 'FileSignature',
+    color: '#6366f1',
+    description: 'Sends a document or contract from a template to the customer.',
+    configSchema: [
+      { key: 'template_id', label: 'Document template', type: 'text', required: true, placeholder: 'Select template...' },
+      {
+        key: 'send_via',
+        label: 'Send via',
+        type: 'select',
+        required: true,
+        options: [
+          { label: 'Email', value: 'email' },
+          { label: 'SMS', value: 'sms' },
+          { label: 'Both', value: 'both' },
+        ],
+        defaultValue: 'email',
+      },
+      {
+        key: 'expiry_days',
+        label: 'Expires after (days)',
+        type: 'number',
+        required: false,
+        defaultValue: 7,
+      },
+    ],
+  },
+];
+
+// ─────────────────────────────────────────────────────────────────────────────
+// CATEGORY 10: MARKETING (5)
+// ─────────────────────────────────────────────────────────────────────────────
+
+const MARKETING_ACTIONS: ActionDef[] = [
+  {
+    id: 'action_add_google_analytics',
+    label: 'Add to Google Analytics',
+    category: 'Marketing',
+    icon: 'BarChart2',
+    color: '#f97316',
+    description: 'Adds contact data to Google Analytics as a conversion event.',
+    isPremium: true,
+    configSchema: [
+      { key: 'measurement_id', label: 'GA4 Measurement ID', type: 'text', required: true, placeholder: 'G-XXXXXXXXXX' },
+      { key: 'event_name', label: 'Event name', type: 'text', required: true, placeholder: 'e.g. generate_lead, purchase' },
+      { key: 'value', label: 'Event value ($, optional)', type: 'number', required: false },
+    ],
+  },
+  {
+    id: 'action_add_google_adwords',
+    label: 'Add to Google AdWords',
+    category: 'Marketing',
+    icon: 'Target',
+    color: '#4285f4',
+    description: 'Adds contact to Google Ads as a conversion.',
+    isPremium: true,
+    configSchema: [
+      { key: 'conversion_id', label: 'Conversion ID', type: 'text', required: true },
+      { key: 'conversion_label', label: 'Conversion label', type: 'text', required: true },
+      { key: 'value', label: 'Conversion value ($, optional)', type: 'number', required: false },
+    ],
+  },
+  {
+    id: 'action_add_facebook_audience',
+    label: 'Add to Custom Audience (Facebook)',
+    category: 'Marketing',
+    icon: 'Facebook',
+    color: '#1877f2',
+    description: 'Adds contact to a custom audience in Facebook.',
+    isPremium: true,
+    configSchema: [
+      { key: 'audience_id', label: 'Facebook audience ID', type: 'text', required: true },
+    ],
+  },
+  {
+    id: 'action_remove_facebook_audience',
+    label: 'Remove from Custom Audience (Facebook)',
+    category: 'Marketing',
+    icon: 'Facebook',
+    color: '#1877f2',
+    description: 'Removes contact from a custom audience in Facebook.',
+    isPremium: true,
+    configSchema: [
+      { key: 'audience_id', label: 'Facebook audience ID', type: 'text', required: true },
+    ],
+  },
+  {
+    id: 'action_facebook_conversion',
+    label: 'Facebook Conversion API',
+    category: 'Marketing',
+    icon: 'Megaphone',
+    color: '#1877f2',
+    description: 'Sends conversion data to Facebook for better ad tracking.',
+    isPremium: true,
+    configSchema: [
+      { key: 'pixel_id', label: 'Facebook Pixel ID', type: 'text', required: true },
+      {
+        key: 'event_name',
+        label: 'Event name',
+        type: 'select',
+        required: true,
+        options: [
+          { label: 'Lead', value: 'Lead' },
+          { label: 'CompleteRegistration', value: 'CompleteRegistration' },
+          { label: 'Purchase', value: 'Purchase' },
+          { label: 'InitiateCheckout', value: 'InitiateCheckout' },
+          { label: 'ViewContent', value: 'ViewContent' },
+          { label: 'Schedule', value: 'Schedule' },
+          { label: 'Custom', value: 'Custom' },
+        ],
+        defaultValue: 'Lead',
+      },
+      { key: 'custom_event_name', label: 'Custom event name', type: 'text', required: false, dependsOn: { key: 'event_name', value: 'Custom' } },
+      { key: 'value', label: 'Value ($, optional)', type: 'number', required: false },
+    ],
+  },
+];
+
+// ─────────────────────────────────────────────────────────────────────────────
+// CATEGORY 11: AFFILIATE (3)
+// ─────────────────────────────────────────────────────────────────────────────
+
+const AFFILIATE_ACTIONS: ActionDef[] = [
+  {
+    id: 'action_add_affiliate',
+    label: 'Add to Affiliate Manager',
+    category: 'Affiliate',
+    icon: 'Link2',
+    color: '#f59e0b',
+    description: 'Adds a new affiliate to the affiliate manager.',
+    configSchema: [
+      { key: 'commission_type', label: 'Commission type', type: 'select', required: true, options: [{ label: 'Percentage', value: 'percentage' }, { label: 'Flat amount', value: 'flat' }], defaultValue: 'percentage' },
+      { key: 'commission_value', label: 'Commission value', type: 'number', required: true, placeholder: '20' },
+      { key: 'campaign_id', label: 'Campaign (optional)', type: 'text', required: false },
+    ],
+  },
+  {
+    id: 'action_update_affiliate',
+    label: 'Update Affiliate',
+    category: 'Affiliate',
+    icon: 'Edit3',
+    color: '#f59e0b',
+    description: 'Updates existing affiliate details.',
+    configSchema: [
+      { key: 'commission_type', label: 'Commission type', type: 'select', required: false, options: [{ label: 'Percentage', value: 'percentage' }, { label: 'Flat amount', value: 'flat' }] },
+      { key: 'commission_value', label: 'Commission value', type: 'number', required: false },
+      { key: 'status', label: 'Status', type: 'select', required: false, options: [{ label: 'Active', value: 'active' }, { label: 'Paused', value: 'paused' }, { label: 'Banned', value: 'banned' }] },
+    ],
+  },
+  {
+    id: 'action_affiliate_campaign',
+    label: 'Add/Remove from Affiliate Campaign',
+    category: 'Affiliate',
+    icon: 'Users',
+    color: '#f59e0b',
+    description: 'Adds or removes affiliate from a specific campaign.',
+    configSchema: [
+      {
+        key: 'action',
+        label: 'Action',
+        type: 'select',
+        required: true,
+        options: [{ label: 'Add to campaign', value: 'add' }, { label: 'Remove from campaign', value: 'remove' }],
+        defaultValue: 'add',
+      },
+      { key: 'campaign_id', label: 'Campaign', type: 'text', required: true },
+    ],
+  },
+];
+
+// ─────────────────────────────────────────────────────────────────────────────
+// CATEGORY 12: COURSES (2)
+// ─────────────────────────────────────────────────────────────────────────────
+
+const COURSES_ACTIONS: ActionDef[] = [
+  {
+    id: 'action_course_grant_offer',
+    label: 'Course Grant Offer',
+    category: 'Courses',
+    icon: 'Unlock',
+    color: '#22c55e',
+    description: 'Grants a course offer to a contact.',
+    configSchema: [
+      { key: 'offer_id', label: 'Course / Offer', type: 'text', required: true, placeholder: 'Select course or offer...' },
+    ],
+  },
+  {
+    id: 'action_course_revoke_offer',
+    label: 'Course Revoke Offer',
+    category: 'Courses',
+    icon: 'Lock',
+    color: '#ef4444',
+    description: 'Revokes a course offer from a contact.',
+    configSchema: [
+      { key: 'offer_id', label: 'Course / Offer', type: 'text', required: true },
+    ],
+  },
+];
+
+// ─────────────────────────────────────────────────────────────────────────────
+// CATEGORY 13: IVR (5)
+// ─────────────────────────────────────────────────────────────────────────────
+
+const IVR_ACTIONS: ActionDef[] = [
+  {
+    id: 'action_ivr_gather_input',
+    label: 'Gather Input on Call',
+    category: 'IVR',
+    icon: 'Keyboard',
+    color: '#64748b',
+    description: 'Gathers input from callers to determine their path in the IVR.',
+    configSchema: [
+      { key: 'prompt_message', label: 'Prompt message', type: 'text', required: true, placeholder: 'Press 1 for Sales, press 2 for Support...' },
+      {
+        key: 'input_type',
+        label: 'Input type',
+        type: 'select',
+        required: true,
+        options: [
+          { label: 'DTMF (keypad press)', value: 'dtmf' },
+          { label: 'Speech', value: 'speech' },
+        ],
+        defaultValue: 'dtmf',
+      },
+      { key: 'timeout_seconds', label: 'Timeout (seconds)', type: 'number', required: false, defaultValue: 10 },
+      { key: 'num_digits', label: 'Number of digits expected', type: 'number', required: false, defaultValue: 1 },
+    ],
+  },
+  {
+    id: 'action_ivr_play_message',
+    label: 'Play Message',
+    category: 'IVR',
+    icon: 'Volume2',
+    color: '#64748b',
+    description: 'Plays a message within the IVR journey.',
+    configSchema: [
+      {
+        key: 'message_type',
+        label: 'Message type',
+        type: 'select',
+        required: true,
+        options: [
+          { label: 'Text-to-speech', value: 'tts' },
+          { label: 'Audio file URL', value: 'audio' },
+        ],
+        defaultValue: 'tts',
+      },
+      { key: 'message', label: 'Message text', type: 'text', required: false, placeholder: 'Thank you for calling...', dependsOn: { key: 'message_type', value: 'tts' } },
+      { key: 'audio_url', label: 'Audio file URL', type: 'text', required: false, placeholder: 'https://...mp3', dependsOn: { key: 'message_type', value: 'audio' } },
+      {
+        key: 'voice',
+        label: 'Voice',
+        type: 'select',
+        required: false,
+        options: [
+          { label: 'Alice (Female)', value: 'alice' },
+          { label: 'Man (Male)', value: 'man' },
+          { label: 'Woman (Female)', value: 'woman' },
+        ],
+        defaultValue: 'alice',
+        dependsOn: { key: 'message_type', value: 'tts' },
+      },
+    ],
+  },
+  {
+    id: 'action_ivr_connect_call',
+    label: 'Connect to Call',
+    category: 'IVR',
+    icon: 'PhoneCall',
+    color: '#22c55e',
+    description: 'Connects the call to a specific user or number.',
+    configSchema: [
+      {
+        key: 'connect_to',
+        label: 'Connect to',
+        type: 'select',
+        required: true,
+        options: [
+          { label: 'Specific user', value: 'user' },
+          { label: 'External number', value: 'number' },
+          { label: 'Round-robin', value: 'round_robin' },
+        ],
+        defaultValue: 'user',
+      },
+      { key: 'user_id', label: 'User', type: 'user', required: false, dependsOn: { key: 'connect_to', value: 'user' } },
+      { key: 'number', label: 'Phone number', type: 'text', required: false, placeholder: '+1...' , dependsOn: { key: 'connect_to', value: 'number' } },
+    ],
+  },
+  {
+    id: 'action_ivr_end_call',
+    label: 'End Call',
+    category: 'IVR',
+    icon: 'PhoneOff',
+    color: '#ef4444',
+    description: 'Ends the call.',
+    configSchema: [
+      { key: 'farewell_message', label: 'Farewell message (optional)', type: 'text', required: false, placeholder: 'Thank you for calling. Goodbye!' },
+    ],
+  },
+  {
+    id: 'action_ivr_record_voicemail',
+    label: 'Record Voicemail',
+    category: 'IVR',
+    icon: 'Mic',
+    color: '#f97316',
+    description: 'Records a voicemail from the caller.',
+    configSchema: [
+      { key: 'prompt', label: 'Prompt message', type: 'text', required: false, placeholder: 'Please leave your message after the beep.' },
+      { key: 'max_length_seconds', label: 'Max recording length (seconds)', type: 'number', required: false, defaultValue: 60 },
+      { key: 'transcribe', label: 'Transcribe voicemail', type: 'toggle', required: false, defaultValue: true },
+    ],
+  },
+];
+
+// ─────────────────────────────────────────────────────────────────────────────
+// CATEGORY 14: COMMUNITIES (2)
+// ─────────────────────────────────────────────────────────────────────────────
+
+const COMMUNITIES_ACTIONS: ActionDef[] = [
+  {
+    id: 'action_grant_group_access',
+    label: 'Grant Group Access',
+    category: 'Communities',
+    icon: 'Users',
+    color: '#22c55e',
+    description: 'Grants access to a specific community group.',
+    configSchema: [
+      { key: 'group_id', label: 'Group', type: 'text', required: true, placeholder: 'Select group...' },
+    ],
+  },
+  {
+    id: 'action_revoke_group_access',
+    label: 'Revoke Group Access',
+    category: 'Communities',
+    icon: 'UserX',
+    color: '#ef4444',
+    description: 'Removes access from a specific community group.',
+    configSchema: [
+      { key: 'group_id', label: 'Group', type: 'text', required: true, placeholder: 'Select group...' },
+    ],
+  },
+];
+
+// ─────────────────────────────────────────────────────────────────────────────
+// MASTER REGISTRY — All 71 actions
+// ─────────────────────────────────────────────────────────────────────────────
+
+export const ALL_ACTIONS: ActionDef[] = [
+  ...CONTACT_ACTIONS,       // 15
+  ...COMMUNICATION_ACTIONS, // 16
+  ...SEND_DATA_ACTIONS,     // 2
+  ...INTERNAL_TOOLS_ACTIONS,// 11
+  ...WORKFLOW_AI_ACTIONS,   // 1
+  ...ELIZA_ACTIONS,         // 2
+  ...APPOINTMENT_ACTIONS,   // 2
+  ...OPPORTUNITY_ACTIONS,   // 2
+  ...PAYMENT_ACTIONS,       // 3
+  ...MARKETING_ACTIONS,     // 5
+  ...AFFILIATE_ACTIONS,     // 3
+  ...COURSES_ACTIONS,       // 2
+  ...IVR_ACTIONS,           // 5
+  ...COMMUNITIES_ACTIONS,   // 2
+];
+// Total: 71 ✓
+
+export const ACTIONS_BY_CATEGORY = ACTION_CATEGORIES.reduce((acc, cat) => {
+  acc[cat] = ALL_ACTIONS.filter((a) => a.category === cat);
+  return acc;
+}, {} as Record<ActionCategory, ActionDef[]>);
+
+export function getActionById(id: string): ActionDef | undefined {
+  return ALL_ACTIONS.find((a) => a.id === id);
+}
