@@ -2156,39 +2156,61 @@ export function AccountSocialPlanner({ accountId }: { accountId: number }) {
   }
 
   return (
-    <div className="-m-6 flex flex-col h-[calc(100vh-56px)] bg-gray-50">
+    <div className="-m-6 flex flex-col h-[calc(100vh-56px)] bg-gray-50 min-w-0">
       {/* ── Top bar ─── */}
-      <div className="bg-white border-b shrink-0">
-        <div className="flex items-center gap-3 px-6 py-3">
-          <div>
-            <h1 className="text-base font-bold text-gray-900">Social Planner</h1>
-            <p className="text-xs text-muted-foreground">{connectedCount} platform{connectedCount !== 1 ? "s" : ""} connected · {posts.filter(p => p.status === "scheduled").length} posts scheduled</p>
+      <div className="bg-white border-b shrink-0 min-w-0">
+
+        {/* Row 1: title · view tabs · actions */}
+        <div className="flex items-center gap-2 px-4 py-2.5 border-b border-gray-100">
+          {/* Title */}
+          <div className="flex items-center gap-2 min-w-0 shrink-0">
+            <div className="w-7 h-7 rounded-lg bg-blue-50 flex items-center justify-center shrink-0">
+              <Share2 className="w-3.5 h-3.5 text-blue-600" />
+            </div>
+            <div className="min-w-0">
+              <h1 className="text-sm font-bold text-gray-900 leading-tight">Social Planner</h1>
+              <p className="text-[10px] text-muted-foreground leading-tight">
+                {connectedCount} connected · {posts.filter(p => p.status === "scheduled").length} scheduled
+              </p>
+            </div>
           </div>
-          <div className="flex-1" />
-          <div className="hidden lg:flex items-center gap-2">
+
+          <div className="flex-1 min-w-0" />
+
+          {/* Stats pills — hidden on narrow screens */}
+          <div className="hidden xl:flex items-center gap-1.5 shrink-0">
             {stats.map(s => (
-              <div key={s.label} className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium ${s.bg} ${s.color}`}>
-                <span className="font-bold">{s.count}</span> {s.label}
+              <div key={s.label} className={`flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold ${s.bg} ${s.color}`}>
+                <span>{s.count}</span>
+                <span className="font-normal opacity-80">{s.label}</span>
               </div>
             ))}
           </div>
+
           {/* View toggle */}
-          <div className="flex items-center bg-gray-100 rounded-lg p-0.5">
+          <div className="flex items-center bg-gray-100 rounded-lg p-0.5 shrink-0">
             {([["calendar", CalIcon, "Calendar"], ["list", List, "List"], ["queue", InfinityIcon, "Queue"], ["suggestions", Sparkles, "Ideas"]] as const).map(([v, Icon, label]) => (
               <button key={v} onClick={() => setView(v)}
-                className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium transition-all ${view === v ? (v === "suggestions" ? "bg-white shadow-sm text-violet-700" : "bg-white shadow-sm text-gray-800") : "text-gray-500"}`}>
-                <Icon className="w-3.5 h-3.5" /> {label}
+                className={`flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium transition-all whitespace-nowrap ${view === v ? (v === "suggestions" ? "bg-white shadow-sm text-violet-700" : "bg-white shadow-sm text-gray-800") : "text-gray-500 hover:text-gray-700"}`}>
+                <Icon className="w-3 h-3" />
+                <span className="hidden sm:inline">{label}</span>
               </button>
             ))}
           </div>
-          {/* Hashtag Groups button */}
-          <Button size="sm" variant="outline" className="gap-1.5 h-8 text-xs" onClick={() => setHashtagGroupsOpen(true)}>
-            <BookMarked className="w-3.5 h-3.5" /> Hashtags
+
+          {/* Hashtag Groups */}
+          <Button size="sm" variant="outline" className="gap-1 h-7 text-[11px] px-2.5 shrink-0" onClick={() => setHashtagGroupsOpen(true)}>
+            <BookMarked className="w-3 h-3" />
+            <span className="hidden sm:inline">Hashtags</span>
           </Button>
-          {/* New Post dropdown */}
+
+          {/* New Post */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button size="sm" className="gap-1.5 h-8"><Plus className="w-4 h-4" /> New Post</Button>
+              <Button size="sm" className="gap-1 h-7 text-[11px] px-3 shrink-0">
+                <Plus className="w-3.5 h-3.5" />
+                <span>New Post</span>
+              </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-52">
               <DropdownMenuItem onClick={() => { setEditPost(null); setComposerOpen(true); }} className="gap-2 text-sm">
@@ -2208,42 +2230,61 @@ export function AccountSocialPlanner({ accountId }: { accountId: number }) {
           </DropdownMenu>
         </div>
 
-        {/* Platform strip */}
-        <div className="flex items-center gap-2 px-6 pb-3 overflow-x-auto">
-          {PLATFORMS.map(p => {
-            const conn = connections.find(c => c.platform === p.id);
-            const connected = conn?.isConnected;
-            return (
-              <div key={p.id} className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-medium whitespace-nowrap transition-colors ${connected ? `${p.bg} ${p.border} ${p.textColor}` : "bg-white border-gray-200 text-gray-400"}`}>
-                <PlatformIcon id={p.id} size={12} />
-                <span>{p.label}</span>
-                {connected ? (
-                  <>
-                    <CheckCircle2 className="w-3 h-3 text-green-500" />
-                    <button onClick={() => handleDisconnect(p.id)} className="ml-0.5 text-gray-400 hover:text-red-500 transition-colors" title="Disconnect"><X className="w-3 h-3" /></button>
-                  </>
-                ) : (
-                  <button onClick={() => handleConnect(p.id)} className="text-[10px] bg-blue-600 text-white px-1.5 py-0.5 rounded-full hover:bg-blue-700 transition-colors">Connect</button>
-                )}
+        {/* Row 2: Platform chips (wrapping) + compact stats on mobile */}
+        <div className="flex items-start gap-3 px-4 py-2 min-w-0">
+          {/* Platform chips — flex-wrap so they never overflow */}
+          <div className="flex items-center gap-1.5 flex-wrap flex-1 min-w-0">
+            {PLATFORMS.map(p => {
+              const conn = connections.find(c => c.platform === p.id);
+              const connected = conn?.isConnected;
+              return (
+                <div key={p.id}
+                  className={`flex items-center gap-1 px-2 py-1 rounded-md border text-[11px] font-medium whitespace-nowrap transition-colors ${connected ? `${p.bg} ${p.border} ${p.textColor}` : "bg-gray-50 border-gray-200 text-gray-400"}`}>
+                  <PlatformIcon id={p.id} size={11} />
+                  <span>{p.label}</span>
+                  {connected ? (
+                    <>
+                      <CheckCircle2 className="w-2.5 h-2.5 text-green-500 ml-0.5" />
+                      <button onClick={() => handleDisconnect(p.id)}
+                        className="ml-0.5 text-gray-300 hover:text-red-500 transition-colors" title="Disconnect">
+                        <X className="w-2.5 h-2.5" />
+                      </button>
+                    </>
+                  ) : (
+                    <button onClick={() => handleConnect(p.id)}
+                      className="ml-1 text-[9px] bg-blue-600 text-white px-1.5 py-px rounded-full hover:bg-blue-700 transition-colors font-semibold">
+                      Connect
+                    </button>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Stats on narrow screens where xl pills are hidden */}
+          <div className="xl:hidden flex items-center gap-1 shrink-0 pt-0.5">
+            {stats.map(s => (
+              <div key={s.label} className={`flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-semibold ${s.bg} ${s.color}`}>
+                <span>{s.count}</span>
               </div>
-            );
-          })}
+            ))}
+          </div>
         </div>
 
-        {/* Filter bar */}
+        {/* Filter bar — list / queue views only */}
         {view !== "calendar" && view !== "suggestions" && (
-          <div className="flex items-center gap-2 px-6 pb-3">
-            <div className="flex gap-1">
+          <div className="flex items-center gap-2 px-4 pb-2 min-w-0">
+            <div className="flex gap-1 flex-wrap">
               {["all","scheduled","published","draft","failed","pending_approval"].map(s => (
                 <button key={s} onClick={() => setStatusFilter(s)}
-                  className={`text-xs px-2.5 py-1 rounded-md font-medium transition-colors capitalize ${statusFilter === s ? "bg-blue-600 text-white" : "bg-gray-100 text-gray-600 hover:bg-gray-200"}`}>
+                  className={`text-[11px] px-2 py-0.5 rounded-md font-medium transition-colors capitalize ${statusFilter === s ? "bg-blue-600 text-white" : "bg-gray-100 text-gray-600 hover:bg-gray-200"}`}>
                   {s === "all" ? "All" : s === "pending_approval" ? "Pending" : s}
                 </button>
               ))}
             </div>
-            <div className="w-px h-4 bg-gray-200" />
+            <div className="w-px h-4 bg-gray-200 shrink-0" />
             <Select value={platformFilter} onValueChange={setPlatformFilter}>
-              <SelectTrigger className="h-7 text-xs w-36"><SelectValue /></SelectTrigger>
+              <SelectTrigger className="h-7 text-xs w-36 shrink-0"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All Platforms</SelectItem>
                 {PLATFORMS.map(p => <SelectItem key={p.id} value={p.id}>{p.label}</SelectItem>)}
@@ -2254,7 +2295,7 @@ export function AccountSocialPlanner({ accountId }: { accountId: number }) {
       </div>
 
       {/* ── Main content ─── */}
-      <div className="flex-1 overflow-hidden">
+      <div className="flex-1 overflow-hidden min-w-0">
         {view === "suggestions" && <SuggestionsView accountId={accountId} onUseCaption={handleUseSuggestion} />}
         {view === "calendar" && <CalendarView posts={posts} onPostClick={openEdit} />}
         {view === "list" && (
