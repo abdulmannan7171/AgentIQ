@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AgentIQ — Multi-Agent Development Guide</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+  :root {
+    --bg-dark: #0a0a0f;
+    --bg-card: #12121a;
+    --bg-elevated: #1a1a26;
+    --border: #2a2a3a;
+    --accent: #6c5ce7;
+    --accent-light: #a29bfe;
+    --accent-glow: rgba(108, 92, 231, 0.3);
+    --green: #00cec9;
+    --green-glow: rgba(0, 206, 201, 0.3);
+    --orange: #f39c12;
+    --red: #e74c3c;
+    --pink: #fd79a8;
+    --text: #e8e8f0;
+    --text-muted: #8888a0;
+    --text-dim: #555570;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', -apple-system, sans-serif;
+    background: var(--bg-dark);
+    color: var(--text);
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+  }
+
+  /* ── Carousel Container ── */
+  .carousel {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  .slides-wrapper {
+    display: flex;
+    height: 100%;
+    transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .slide {
+    min-width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 30px 40px 80px;
+    position: relative;
+    overflow-y: auto;
+  }
+
+  .slide-inner {
+    max-width: 1100px;
+    width: 100%;
+  }
+
+  /* ── Typography ── */
+  .slide-number {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--accent-light);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    opacity: 0.7;
+  }
+
+  h1 {
+    font-size: 44px;
+    font-weight: 900;
+    line-height: 1.1;
+    margin-bottom: 16px;
+    background: linear-gradient(135deg, #fff 0%, var(--accent-light) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  h2 {
+    font-size: 32px;
+    font-weight: 800;
+    line-height: 1.15;
+    margin-bottom: 14px;
+    color: #fff;
+  }
+
+  h3 {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: #fff;
+  }
+
+  .subtitle {
+    font-size: 20px;
+    color: var(--text-muted);
+    line-height: 1.6;
+    max-width: 700px;
+    margin-bottom: 30px;
+  }
+
+  .label {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 5px 14px;
+    border-radius: 20px;
+    margin-bottom: 20px;
+  }
+
+  .label-accent { background: var(--accent-glow); color: var(--accent-light); border: 1px solid var(--accent); }
+  .label-green  { background: var(--green-glow); color: var(--green); border: 1px solid rgba(0,206,201,0.4); }
+
+  /* ── Cards ── */
+  .card-grid {
+    display: grid;
+    gap: 16px;
+    margin-top: 20px;
+  }
+
+  .grid-2 { grid-template-columns: 1fr 1fr; }
+  .grid-3 { grid-template-columns: 1fr 1fr 1fr; }
+
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    transition: border-color 0.3s, box-shadow 0.3s;
+  }
+
+  .card:hover {
+    border-color: var(--accent);
+    box-shadow: 0 0 30px var(--accent-glow);
+  }
+
+  .card-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    margin-bottom: 14px;
+    font-weight: 700;
+  }
+
+  .icon-purple { background: var(--accent-glow); color: var(--accent-light); border: 1px solid var(--accent); }
+  .icon-green  { background: var(--green-glow); color: var(--green); border: 1px solid rgba(0,206,201,0.4); }
+  .icon-orange { background: rgba(243,156,18,0.15); color: var(--orange); border: 1px solid rgba(243,156,18,0.3); }
+  .icon-pink   { background: rgba(253,121,168,0.15); color: var(--pink); border: 1px solid rgba(253,121,168,0.3); }
+  .icon-red    { background: rgba(231,76,60,0.15); color: var(--red); border: 1px solid rgba(231,76,60,0.3); }
+
+  .card p, .card li {
+    font-size: 14px;
+    color: var(--text-muted);
+    line-height: 1.6;
+  }
+
+  .card ul {
+    list-style: none;
+    margin-top: 8px;
+  }
+
+  .card ul li::before {
+    content: "→ ";
+    color: var(--accent-light);
+    font-weight: 600;
+  }
+
+  /* ── Code Blocks ── */
+  .code-block {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-top: 16px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13.5px;
+    line-height: 1.8;
+    overflow-x: auto;
+    color: var(--text-muted);
+  }
+
+  .code-block .comment { color: var(--text-dim); }
+  .code-block .cmd { color: var(--green); }
+  .code-block .flag { color: var(--accent-light); }
+  .code-block .string { color: var(--orange); }
+
+  /* ── Flow Diagram ── */
+  .flow-diagram {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 36px;
+    margin-top: 24px;
+    text-align: center;
+  }
+
+  .flow-row {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin: 12px 0;
+  }
+
+  .flow-node {
+    padding: 12px 22px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .node-you {
+    background: linear-gradient(135deg, var(--accent), #8b5cf6);
+    color: #fff;
+    font-size: 16px;
+    padding: 14px 32px;
+    box-shadow: 0 4px 20px var(--accent-glow);
+  }
+
+  .node-agent {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+
+  .node-merge {
+    background: rgba(0,206,201,0.12);
+    border: 1px solid rgba(0,206,201,0.3);
+    color: var(--green);
+  }
+
+  .flow-arrow {
+    color: var(--text-dim);
+    font-size: 22px;
+    margin: 6px 0;
+  }
+
+  /* ── Table ── */
+  .styled-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 16px;
+  }
+
+  .styled-table th {
+    text-align: left;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .styled-table td {
+    padding: 14px 16px;
+    font-size: 14px;
+    color: var(--text-muted);
+    border-bottom: 1px solid rgba(42,42,58,0.5);
+    vertical-align: top;
+  }
+
+  .styled-table tr:hover td { background: rgba(108,92,231,0.04); }
+
+  .styled-table td:first-child {
+    color: #fff;
+    font-weight: 600;
+  }
+
+  .badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 6px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .badge-purple { background: var(--accent-glow); color: var(--accent-light); }
+  .badge-green  { background: var(--green-glow); color: var(--green); }
+
+  /* ── Navigation ── */
+  .nav-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 72px;
+    background: rgba(10,10,15,0.92);
+    backdrop-filter: blur(20px);
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 40px;
+    z-index: 100;
+  }
+
+  .nav-dots {
+    display: flex;
+    gap: 8px;
+  }
+
+  .nav-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--border);
+    cursor: pointer;
+    transition: all 0.3s;
+    border: none;
+  }
+
+  .nav-dot.active {
+    background: var(--accent);
+    box-shadow: 0 0 12px var(--accent-glow);
+    width: 28px;
+    border-radius: 5px;
+  }
+
+  .nav-btn {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 10px 24px;
+    border-radius: 10px;
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .nav-btn:hover {
+    border-color: var(--accent);
+    box-shadow: 0 0 20px var(--accent-glow);
+  }
+
+  .nav-btn:disabled { opacity: 0.3; cursor: default; }
+  .nav-btn:disabled:hover { border-color: var(--border); box-shadow: none; }
+
+  .slide-counter {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--text-dim);
+  }
+
+  /* ── Checklist ── */
+  .checklist {
+    list-style: none;
+    margin-top: 12px;
+  }
+
+  .checklist li {
+    padding: 10px 0;
+    font-size: 15px;
+    color: var(--text-muted);
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    line-height: 1.5;
+  }
+
+  .check-icon {
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .check-do    { background: var(--green-glow); color: var(--green); border: 1px solid rgba(0,206,201,0.3); }
+  .check-dont  { background: rgba(231,76,60,0.15); color: var(--red); border: 1px solid rgba(231,76,60,0.3); }
+
+  /* ── Tip Box ── */
+  .tip-box {
+    background: var(--bg-elevated);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 12px 12px 0;
+    padding: 18px 22px;
+    margin-top: 16px;
+    font-size: 14px;
+    color: var(--text-muted);
+    line-height: 1.6;
+  }
+
+  .tip-box strong { color: var(--accent-light); }
+
+  /* ── Responsive ── */
+  @media (max-width: 900px) {
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    h1 { font-size: 36px; }
+    h2 { font-size: 28px; }
+    .slide { padding: 24px; }
+  }
+
+  @media print {
+    .slide { page-break-after: always; min-height: 100vh; overflow: visible; }
+    .nav-bar { display: none; }
+    .slides-wrapper { display: block; transform: none !important; }
+    .card:hover { border-color: var(--border); box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="carousel" id="carousel">
+  <div class="slides-wrapper" id="slidesWrapper">
+
+    <!-- ═══════════════ SLIDE 1: TITLE ═══════════════ -->
+    <div class="slide">
+      <div class="slide-inner">
+        <div class="slide-number">AgentIQ Development Playbook</div>
+        <h1>Multi-Agent<br>Development Guide</h1>
+        <p class="subtitle">
+          A structured approach to running specialized Claude Code agents in parallel —
+          for faster feature development, safer patch management, and scalable team workflows.
+        </p>
+        <div style="display:flex; gap:12px; flex-wrap:wrap;">
+          <span class="label label-accent">Claude Code</span>
+          <span class="label label-green">Parallel Agents</span>
+        </div>
+        <div class="card-grid grid-3" style="margin-top:36px;">
+          <div class="card">
+            <div class="card-icon icon-purple">6</div>
+            <h3>Specialist Agents</h3>
+            <p>Backend, Frontend, Database, API Contract, Integration, Security</p>
+          </div>
+          <div class="card">
+            <div class="card-icon icon-green">3</div>
+            <h3>Execution Modes</h3>
+            <p>Multi-terminal, Git Worktrees, Headless background agents</p>
+          </div>
+          <div class="card">
+            <div class="card-icon icon-orange">&infin;</div>
+            <h3>Parallel Workflows</h3>
+            <p>Run agents simultaneously on isolated branches with zero conflicts</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════ SLIDE 2: AGENT ROSTER ═══════════════ -->
+    <div class="slide">
+      <div class="slide-inner">
+        <div class="slide-number">Slide 02 &mdash; The Team</div>
+        <h2>Senior Specialist Agents</h2>
+        <p class="subtitle">Each agent is scoped to a domain with specific expertise and constraints from the project's architecture.</p>
+
+        <table class="styled-table">
+          <thead>
+            <tr>
+              <th>Agent</th>
+              <th>Scope</th>
+              <th>Responsibilities</th>
+              <th>Key Constraint</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Backend API</td>
+              <td><span class="badge badge-purple">api-server/</span></td>
+              <td>Express 5 routes, Drizzle queries, flow executor, middleware</td>
+              <td>No direct <code>zod</code> import &mdash; use <code>@workspace/api-zod</code></td>
+            </tr>
+            <tr>
+              <td>Frontend CRM</td>
+              <td><span class="badge badge-purple">agentiq-crm/</span></td>
+              <td>React pages, Wouter routing, Radix UI, layouts, niche gating</td>
+              <td>No emojis in UI &mdash; Lucide icons only</td>
+            </tr>
+            <tr>
+              <td>Database</td>
+              <td><span class="badge badge-purple">lib/db/</span></td>
+              <td>Schema design, migrations, indexes, JSONB columns</td>
+              <td>Use <code>db:push</code> locally, never ad-hoc against prod</td>
+            </tr>
+            <tr>
+              <td>API Contract</td>
+              <td><span class="badge badge-green">api-spec/ + api-zod/</span></td>
+              <td>OpenAPI spec, Zod schemas, Orval codegen triggers</td>
+              <td>Run codegen after every spec edit</td>
+            </tr>
+            <tr>
+              <td>Integration</td>
+              <td><span class="badge badge-green">routes/ (ext)</span></td>
+              <td>Twilio SMS, Mailgun email, Facebook, Instagram APIs</td>
+              <td>Credentials from DB only &mdash; never hardcoded</td>
+            </tr>
+            <tr>
+              <td>Security / Auth</td>
+              <td><span class="badge badge-green">auth + RBAC</span></td>
+              <td>JWT middleware, role checks, audit logging, ProtectedRoute</td>
+              <td>AUTH_BYPASS=true for local dev</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ═══════════════ SLIDE 3: SKILL FILES ═══════════════ -->
+    <div class="slide">
+      <div class="slide-inner">
+        <div class="slide-number">Slide 03 &mdash; Setup</div>
+        <h2>Creating Agent Skills</h2>
+        <p class="subtitle">Define each agent as a Claude Code skill file with domain knowledge baked in.</p>
+
+        <div class="card-grid grid-2">
+          <div>
+            <h3>File Structure</h3>
+            <div class="code-block">
+<span class="comment"># Project root</span>
+.claude/skills/
+  <span class="cmd">backend-agent.md</span>
+  <span class="cmd">frontend-agent.md</span>
+  <span class="cmd">database-agent.md</span>
+  <span class="cmd">api-contract-agent.md</span>
+  <span class="cmd">integration-agent.md</span>
+  <span class="cmd">security-agent.md</span>
+            </div>
+
+            <div class="tip-box" style="margin-top:20px;">
+              <strong>Tip:</strong> Each skill file should include the agent's scope,
+              the constraints from CLAUDE.md that apply to it, and example commands
+              it commonly runs (e.g., <code>pnpm run typecheck</code>).
+            </div>
+          </div>
+
+          <div>
+            <h3>Example: backend-agent.md</h3>
+            <div class="code-block" style="font-size:12.5px; line-height:1.7;">
+<span class="comment"># Backend API Agent</span>
+<span class="comment"># Specialist for artifacts/api-server/</span>
+
+<span class="flag">## Scope</span>
+You work exclusively in the Express 5
+backend. All route handlers must return
+<span class="cmd">Promise&lt;void&gt;</span>.
+
+<span class="flag">## Constraints</span>
+- Never import zod directly
+- Use <span class="cmd">@workspace/api-zod</span> validators
+- Error format: <span class="string">{ error: string }</span>
+- No mock data &mdash; all from PostgreSQL
+
+<span class="flag">## Workflow</span>
+1. Read existing route patterns first
+2. Implement the feature
+3. Run <span class="cmd">pnpm run typecheck</span>
+4. Verify with <span class="cmd">curl</span> or test
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════ SLIDE 4: EXECUTION MODES ═══════════════ -->
+    <div class="slide">
+      <div class="slide-inner">
+        <div class="slide-number">Slide 04 &mdash; Execution</div>
+        <h2>Three Ways to Run in Parallel</h2>
+        <p class="subtitle">Choose the right execution mode based on task complexity and conflict risk.</p>
+
+        <div class="card-grid" style="grid-template-columns: 1fr;">
+
+          <div class="card">
+            <div style="display:flex; align-items:center; gap:14px; margin-bottom:14px;">
+              <div class="card-icon icon-green" style="margin:0;">A</div>
+              <div>
+                <h3 style="margin:0;">Multi-Terminal Sessions</h3>
+                <span style="font-size:12px; color:var(--text-dim);">Simplest &mdash; Best for non-overlapping files</span>
+              </div>
+            </div>
+            <div class="code-block">
+<span class="comment"># Terminal 1 &mdash; Backend</span>
+<span class="cmd">claude</span> <span class="string">"Add CRUD endpoints for invoices"</span>
+
+<span class="comment"># Terminal 2 &mdash; Frontend</span>
+<span class="cmd">claude</span> <span class="string">"Create invoices list page at /accounts/:id/invoices"</span>
+
+<span class="comment"># Terminal 3 &mdash; Database</span>
+<span class="cmd">claude</span> <span class="string">"Add invoices schema to lib/db/src/schema/"</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div style="display:flex; align-items:center; gap:14px; margin-bottom:14px;">
+              <div class="card-icon icon-purple" style="margin:0;">B</div>
+              <div>
+                <h3 style="margin:0;">Git Worktrees</h3>
+                <span style="font-size:12px; color:var(--text-dim);">Safest &mdash; Full isolation, zero merge conflicts during work</span>
+              </div>
+            </div>
+            <div class="code-block">
+<span class="comment"># Create isolated copies of the repo</span>
+<span class="cmd">git worktree add</span> <span class="string">../AgentIQ-backend</span> <span class="flag">feature/invoices-api</span>
+<span class="cmd">git worktree add</span> <span class="string">../AgentIQ-frontend</span> <span class="flag">feature/invoices-ui</span>
+
+<span class="comment"># Run an agent in each worktree</span>
+<span class="cmd">cd</span> ../AgentIQ-backend && <span class="cmd">claude</span> <span class="string">"implement invoice API routes"</span>
+<span class="cmd">cd</span> ../AgentIQ-frontend && <span class="cmd">claude</span> <span class="string">"build invoice UI pages"</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div style="display:flex; align-items:center; gap:14px; margin-bottom:14px;">
+              <div class="card-icon icon-orange" style="margin:0;">C</div>
+              <div>
+                <h3 style="margin:0;">Headless Background Agents</h3>
+                <span style="font-size:12px; color:var(--text-dim);">Most powerful &mdash; Fire-and-forget autonomous execution</span>
+              </div>
+            </div>
+            <div class="code-block">
+<span class="comment"># Launch multiple agents that run autonomously</span>
+<span class="cmd">claude</span> <span class="flag">--headless</span> <span class="string">"Fix all TypeScript errors in api-server"</span> &amp;
+<span class="cmd">claude</span> <span class="flag">--headless</span> <span class="string">"Add input validation to all POST routes"</span> &amp;
+<span class="cmd">claude</span> <span class="flag">--headless</span> <span class="string">"Implement lazy loading for account pages"</span> &amp;
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════ SLIDE 5: WORKFLOW ═══════════════ -->
+    <div class="slide">
+      <div class="slide-inner">
+        <div class="slide-number">Slide 05 &mdash; Workflow</div>
+        <h2>Orchestration Pattern</h2>
+        <p class="subtitle">You act as the orchestrator. Assign scoped tasks to specialist agents on isolated branches, then merge via PR review.</p>
+
+        <div class="flow-diagram">
+          <div class="flow-row">
+            <div class="flow-node node-you">You (Orchestrator)</div>
+          </div>
+          <div class="flow-arrow">&darr;&ensp; Assign scoped tasks on feature branches</div>
+          <div class="flow-row">
+            <div class="flow-node node-agent">DB Agent<br><small style="color:var(--text-dim)">fix/schema</small></div>
+            <div class="flow-node node-agent">API Agent<br><small style="color:var(--text-dim)">fix/api</small></div>
+            <div class="flow-node node-agent">CRM Agent<br><small style="color:var(--text-dim)">fix/ui</small></div>
+            <div class="flow-node node-agent">Auth Agent<br><small style="color:var(--text-dim)">fix/auth</small></div>
+          </div>
+          <div class="flow-arrow">&darr;&ensp; Each agent commits to its own branch</div>
+          <div class="flow-row">
+            <div class="flow-node node-merge">PR Review &rarr; Merge to dev &rarr; Test &rarr; main</div>
+          </div>
+        </div>
+
+        <div class="card-grid grid-2" style="margin-top:24px;">
+          <div class="card">
+            <h3>Step-by-Step</h3>
+            <ul class="checklist">
+              <li><span class="check-icon check-do">1</span>Create feature branches per domain</li>
+              <li><span class="check-icon check-do">2</span>Assign one agent per branch</li>
+              <li><span class="check-icon check-do">3</span>Agents work in parallel (worktree or multi-terminal)</li>
+              <li><span class="check-icon check-do">4</span>Each agent runs typecheck before committing</li>
+              <li><span class="check-icon check-do">5</span>You review PRs and merge sequentially</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Branch Naming Convention</h3>
+            <div class="code-block" style="font-size:12.5px;">
+<span class="comment"># Features</span>
+<span class="cmd">feature/</span><span class="string">{domain}</span>-<span class="string">{description}</span>
+feature/api-invoice-crud
+feature/ui-invoice-page
+
+<span class="comment"># Bug fixes</span>
+<span class="cmd">fix/</span><span class="string">{domain}</span>-<span class="string">{description}</span>
+fix/db-contact-index
+fix/auth-token-expiry
+
+<span class="comment"># Patches</span>
+<span class="cmd">patch/</span><span class="string">{ticket-id}</span>
+patch/BUG-142-sms-retry
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════ SLIDE 6: BUG FIXING ═══════════════ -->
+    <div class="slide">
+      <div class="slide-inner">
+        <div class="slide-number">Slide 06 &mdash; Bug Fixing</div>
+        <h2>Parallel Patch Strategy</h2>
+        <p class="subtitle">Triage first, then dispatch targeted fixes to specialist agents.</p>
+
+        <div class="card-grid grid-2">
+          <div class="card" style="border-left: 3px solid var(--accent);">
+            <div class="card-icon icon-purple">1</div>
+            <h3>Phase 1: Triage Agent</h3>
+            <p style="margin-bottom:12px;">Run a single agent to scan and categorize all issues:</p>
+            <div class="code-block" style="font-size:12.5px;">
+<span class="cmd">claude</span> <span class="string">"Run pnpm typecheck.
+Identify all errors.
+Group by package.
+Output a fix plan as
+a numbered checklist."</span>
+            </div>
+          </div>
+
+          <div class="card" style="border-left: 3px solid var(--green);">
+            <div class="card-icon icon-green">2</div>
+            <h3>Phase 2: Dispatch Agents</h3>
+            <p style="margin-bottom:12px;">Send each group to its specialist agent:</p>
+            <div class="code-block" style="font-size:12.5px;">
+<span class="comment"># Parallel fix agents</span>
+<span class="cmd">claude</span> <span class="flag">--headless</span> \
+  <span class="string">"Fix type errors in api-server:
+  - routes/contacts.ts:42
+  - routes/flows.ts:118"</span> &amp;
+
+<span class="cmd">claude</span> <span class="flag">--headless</span> \
+  <span class="string">"Fix type errors in agentiq-crm:
+  - pages/account/Inbox.tsx:33
+  - components/Sidebar.tsx:87"</span> &amp;
+            </div>
+          </div>
+        </div>
+
+        <div class="tip-box" style="margin-top:20px;">
+          <strong>Pro tip:</strong> Always give agents specific file paths and line numbers from the triage output.
+          Scoped tasks like "fix line 42 in contacts.ts" are 5x faster than "fix backend type errors."
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════ SLIDE 7: BEST PRACTICES ═══════════════ -->
+    <div class="slide">
+      <div class="slide-inner">
+        <div class="slide-number">Slide 07 &mdash; Best Practices</div>
+        <h2>Rules of Engagement</h2>
+        <p class="subtitle">Follow these to keep parallel agents productive and conflict-free.</p>
+
+        <div class="card-grid grid-2">
+          <div class="card">
+            <h3 style="color: var(--green);">Do</h3>
+            <ul class="checklist">
+              <li><span class="check-icon check-do">&#10003;</span>Always branch per agent &mdash; never let two agents edit the same branch</li>
+              <li><span class="check-icon check-do">&#10003;</span>Scope agents narrowly &mdash; "fix auth middleware" beats "fix the backend"</li>
+              <li><span class="check-icon check-do">&#10003;</span>Use worktrees when agents might touch overlapping files</li>
+              <li><span class="check-icon check-do">&#10003;</span>Run <code>pnpm typecheck</code> as the final step of every agent task</li>
+              <li><span class="check-icon check-do">&#10003;</span>Include file paths and line numbers in agent prompts</li>
+              <li><span class="check-icon check-do">&#10003;</span>Review every agent PR before merging</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3 style="color: var(--red);">Don't</h3>
+            <ul class="checklist">
+              <li><span class="check-icon check-dont">&#10007;</span>Don't let two agents edit the same file simultaneously</li>
+              <li><span class="check-icon check-dont">&#10007;</span>Don't give vague prompts like "improve the codebase"</li>
+              <li><span class="check-icon check-dont">&#10007;</span>Don't skip the triage step for batch bug fixes</li>
+              <li><span class="check-icon check-dont">&#10007;</span>Don't merge agent branches without running full typecheck</li>
+              <li><span class="check-icon check-dont">&#10007;</span>Don't let agents auto-push to remote &mdash; review first</li>
+              <li><span class="check-icon check-dont">&#10007;</span>Don't run headless agents on shared branches like <code>dev</code> or <code>main</code></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════ SLIDE 8: QUICK REFERENCE ═══════════════ -->
+    <div class="slide">
+      <div class="slide-inner">
+        <div class="slide-number">Slide 08 &mdash; Quick Reference</div>
+        <h2>Command Cheat Sheet</h2>
+        <p class="subtitle">Copy-paste ready commands for every scenario.</p>
+
+        <div class="card-grid grid-2">
+          <div class="card">
+            <h3>Feature Development</h3>
+            <div class="code-block" style="font-size:12px; line-height:1.7;">
+<span class="comment"># 1. Branch</span>
+<span class="cmd">git checkout -b</span> <span class="flag">feature/api-invoices</span>
+
+<span class="comment"># 2. Worktree (if parallel)</span>
+<span class="cmd">git worktree add</span> <span class="string">../AgentIQ-api</span> <span class="flag">feature/api-invoices</span>
+
+<span class="comment"># 3. Run agent</span>
+<span class="cmd">cd</span> ../AgentIQ-api
+<span class="cmd">claude</span> <span class="string">"Implement invoice CRUD in
+  artifacts/api-server/src/routes/"</span>
+
+<span class="comment"># 4. Clean up worktree</span>
+<span class="cmd">git worktree remove</span> <span class="string">../AgentIQ-api</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Batch Bug Fixing</h3>
+            <div class="code-block" style="font-size:12px; line-height:1.7;">
+<span class="comment"># 1. Triage</span>
+<span class="cmd">claude</span> <span class="string">"Run typecheck, group errors
+  by package, output fix plan"</span>
+
+<span class="comment"># 2. Dispatch (parallel)</span>
+<span class="cmd">claude</span> <span class="flag">--headless</span> <span class="string">"Fix: [list]"</span> &amp;
+<span class="cmd">claude</span> <span class="flag">--headless</span> <span class="string">"Fix: [list]"</span> &amp;
+
+<span class="comment"># 3. Verify</span>
+<span class="cmd">pnpm run typecheck</span>
+<span class="cmd">pnpm run build</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Security Audit</h3>
+            <div class="code-block" style="font-size:12px; line-height:1.7;">
+<span class="cmd">claude</span> <span class="string">"Audit all POST/PUT/DELETE
+  routes for input validation.
+  Report missing checks with
+  file:line references."</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Schema Migration</h3>
+            <div class="code-block" style="font-size:12px; line-height:1.7;">
+<span class="comment"># Sequential &mdash; DB first, then API</span>
+<span class="cmd">claude</span> <span class="string">"Add invoices table to
+  lib/db/src/schema/invoices.ts
+  then run pnpm db:push"</span>
+
+<span class="comment"># Then update API routes</span>
+<span class="cmd">claude</span> <span class="string">"Add invoice routes using
+  the new invoices schema"</span>
+            </div>
+          </div>
+        </div>
+
+        <div style="text-align:center; margin-top:36px; padding:24px; border-radius:12px; background:var(--bg-card); border:1px solid var(--border);">
+          <p style="color:var(--text-dim); font-size:14px; margin-bottom:6px;">AgentIQ Multi-Agent Development Guide</p>
+          <p style="color:var(--text-dim); font-size:12px;">Export to PDF: <code>Ctrl+P</code> &rarr; Save as PDF &ensp;|&ensp; Optimized for print</p>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /slides-wrapper -->
+</div><!-- /carousel -->
+
+<!-- ── Navigation Bar ── -->
+<div class="nav-bar">
+  <button class="nav-btn" id="prevBtn" onclick="navigate(-1)" disabled>
+    &#8592; Prev
+  </button>
+  <div style="display:flex; align-items:center; gap:20px;">
+    <div class="nav-dots" id="navDots"></div>
+    <span class="slide-counter" id="slideCounter">1 / 8</span>
+  </div>
+  <button class="nav-btn" id="nextBtn" onclick="navigate(1)">
+    Next &#8594;
+  </button>
+</div>
+
+<script>
+  const totalSlides = 8;
+  let current = 0;
+  const wrapper = document.getElementById('slidesWrapper');
+  const counter = document.getElementById('slideCounter');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const dotsContainer = document.getElementById('navDots');
+
+  // Create dots
+  for (let i = 0; i < totalSlides; i++) {
+    const dot = document.createElement('button');
+    dot.className = 'nav-dot' + (i === 0 ? ' active' : '');
+    dot.onclick = () => goTo(i);
+    dotsContainer.appendChild(dot);
+  }
+
+  function goTo(index) {
+    current = Math.max(0, Math.min(index, totalSlides - 1));
+    wrapper.style.transform = `translateX(-${current * 100}%)`;
+    counter.textContent = `${current + 1} / ${totalSlides}`;
+    prevBtn.disabled = current === 0;
+    nextBtn.disabled = current === totalSlides - 1;
+    document.querySelectorAll('.nav-dot').forEach((d, i) => {
+      d.className = 'nav-dot' + (i === current ? ' active' : '');
+    });
+  }
+
+  function navigate(dir) { goTo(current + dir); }
+
+  // Keyboard navigation
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); navigate(1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); navigate(-1); }
+    if (e.key === 'Home') { e.preventDefault(); goTo(0); }
+    if (e.key === 'End') { e.preventDefault(); goTo(totalSlides - 1); }
+  });
+
+  // Touch support
+  let touchStartX = 0;
+  document.addEventListener('touchstart', (e) => { touchStartX = e.touches[0].clientX; });
+  document.addEventListener('touchend', (e) => {
+    const diff = touchStartX - e.changedTouches[0].clientX;
+    if (Math.abs(diff) > 50) navigate(diff > 0 ? 1 : -1);
+  });
+</script>
+
+</body>
+</html>

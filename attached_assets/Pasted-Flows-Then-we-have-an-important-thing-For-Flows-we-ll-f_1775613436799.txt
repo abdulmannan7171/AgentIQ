@@ -1,0 +1,638 @@
+Flows
+
+Then we have an important thing
+
+For ‘Flows’, we’ll follow the GHL ‘Workflow builder UI’...
+
+More info (IMP)
+{✅ Node-Based UI (Primary term)
+Used in tools like:
+Zapier (Paths)
+Node-RED
+Unreal Engine (Blueprints)
+✅ Directed Acyclic Graph (DAG) UI
+More technical/backend term
+Means:
+Flow moves in one direction
+No infinite loops (unless explicitly handled)
+✅ Visual Programming Interface
+Lets users “program” logic visually instead of coding
+✅ Flow-Based Programming UI
+Logic is defined as a flow of data between blocks
+🔹 3. Why This UI Feels Powerful
+
+Because it combines:
+
+🧱 Modular Blocks
+
+Each node is independent and reusable
+
+🔀 Branching (Decision Trees)
+
+If/Else creates multi-path flows
+
+🔗 Visual Connections
+
+You can literally see the logic
+
+⚡ Event-Driven Layout
+
+Starts with a trigger, then flows
+
+🔹 4. UI Components Breakdown
+🟢 Nodes (Blocks)
+Trigger
+Action
+Condition (If/Else)
+Wait step
+🔵 Connectors (Edges)
+Lines connecting nodes
+Define execution path
+🟡 Canvas
+Infinite scroll workspace
+Drag & zoom support
+⚙️ Side Panel (Inspector)
+Configure selected node
+🔹 5. Similar UI Examples (Same Pattern)
+
+This same UI style is used in:
+
+Zapier (Paths & Zaps)
+Node-RED
+Unreal Engine (Blueprints)
+Figma (prototyping flows partially)
+🔹 6. Why Companies Use This UI Pattern
+
+Because it provides:
+
+📈 Scalability
+
+Handles simple → very complex flows
+
+👁️ Visual Clarity
+
+You see the entire automation
+
+🧠 Low-Code Experience
+
+Non-developers can build logic
+
+🔄 Flexibility
+
+Easy to modify, reorder, branch
+
+🔹 7. Simple Definition (Best Answer)
+
+👉 The GHL workflow builder UI is:
+
+A Node-Based Visual Workflow Builder using a Directed Acyclic Graph (DAG) interface
+
+🔹 8. Quick Analogy
+
+Think of it like:
+
+Flowchart + drag-and-drop programming
+Like building logic with Lego blocks 🧱
+🔹 9. Bonus (If You Want to Go Deeper)
+
+If you're designing something similar, this UI is usually built using:
+
+React Flow (frontend library)
+Canvas/WebGL rendering
+State machines under the hood}
+
+
+
+Here is how our flow Ui should be similar to…
+
+
+Customer’s should be able to create folders as well and keep their ‘Flows’ in folders, so they are organized.
+
+Stats, Total Enrolled, Active Enrolled .. will not be for folders but for ‘Flows’
+
+
+
+
+But ‘Last Updated, Created On’ will be for both folders and Flows.
+
+
+
+
+And most important, this is how our ‘Flow’ builder should be 
+
+
+
+
+
+Workflow Setting:
+
+
+
+
+Enrollment History: (Which contact was enroll/added to this flow), is tracked
+
+
+
+
+Execution logs are one step further from Enrollment history, they show, the tracking of each action of the flow, if there at any time some contact showed any error, mean for example a (contact was added to flow whose phone number was missing, and we had SMS action in flow, then it will show error and on hower, it’ll show the phone no. eas missing.)
+
+
+
+
+
+
+Then on clicking 
+
+‘New Trigger’
+
+It open a panel on right side:
+
+
+
+
+We should have similar UI to this with search bar to find trigger. Here we’ll hae a list of only triggers
+
+
+
+
+
+
+Then Clicking the + icon, we’ll be able to add actions
+
+
+
+Similar to the trigger panel, we’ll have an actions panel, with the list of only actions.
+
+
+We can add multiple triggers, and actions, triggers will be on the top in row, and actional will be bellow, under triggers..
+
+
+
+
+
+
+
+Now, let’s fix some important action steps. 
+
+When someone choses, e.g. email as an action
+It will open the editor in the right as shown below
+
+
+Action Name: Customer can rename the action name in flow so it’s helpful for them e.g. for Email, they can name it ‘Send Email to Customer or something they like’, just a feature of flows. If it’s easy.
+
+* Please follow this as a standard for all our actions it’s for all the Actions 
+
+Customer can also select their designed templates in email builder here
+
+
+
+It should  show all the available templates in builder in the drop-down…
+
+
+[{🔹 Workflow Action: Send Email (GHL)
+
+👉 Purpose:
+Automatically send an email to a contact as part of a workflow.
+
+⚙️ What it does
+Sends emails based on triggers/events (e.g., form submission, tag added, pipeline stage change)
+Works with:
+Templates
+Custom-written emails
+🔧 Key Configurations
+📧 Email Content
+Use:
+Pre-built template OR
+Write email directly in builder
+👤 Sender Details
+From Name
+From Email (must be configured domain/email service)
+🎯 Recipient
+Usually the contact in the workflow
+Can also send to:
+Custom email
+Assigned user
+🧠 Personalization
+Insert custom values like:
+{{contact.name}}
+{{contact.email}}
+📎 Advanced Options
+Add attachments
+Use HTML/design editor
+Enable tracking (opens/clicks)}
+
+]
+
+
+
+
+Same for ‘Send SMS’ action.
+
+
+
+‘’
+
+
+For SMS, we can skip the template field for now..
+
+
+
+
+Webhook- Action (Existing) let’s rename it ‘Outbound Webhook’
+
+
+We also have to modify our webhook action
+
+
+https://help.gohighlevel.com/support/solutions/articles/155000003299-workflow-action-webhook-outbound-
+
+We’ve to add a custom data option, 
+
+[Configuring the Webhook Details
+
+
+Properly configuring your webhook is crucial for it to function correctly. This section breaks down each field in the Webhook configuration panel, explaining its purpose and how to fill it out to ensure your data is sent to the right place with the right information.
+
+
+
+Once you add the Webhook action, the configuration panel will appear. Here's how to set it up:
+
+
+
+Action Name: Give your webhook a descriptive name that explains its purpose (e.g., "Send New Lead to Slack" or "Update External DB"). This helps you easily identify the step in your workflow later.
+
+Method: Select the HTTP method for the request. POST is the most common method for sending data and is selected by default.
+
+URL: Enter the unique URL of the external service that will receive the data. This is the most critical field; ensure it is copied and pasted correctly from the destination service.
+
+
+
+
+Adding Custom Data
+
+
+You can include additional custom information in your webhook payload.
+
+
+
+1.  Under the CUSTOM DATA section, click the + Add item button.
+
+
+2.  A new row with a Key and a Value field will appear.
+
+
+3.  Key: This is the label for the data field you are sending (e.g., `lead_source` or `product_interest`). This should be a simple text string without spaces.
+
+
+4.  Value: This is the data you want to send. You can use plain text or insert dynamic data using custom values (e.g., `{{contact.source}}` or `{{custom_fields.product_id}}`).
+
+
+
+
+After filling in all the details, click the blue Save Action button at the bottom of the panel to save your configuration.]
+
+
+
+Please also create another webhook action by the name of ‘Custom Webhook’
+
+The key difference here is instead of ‘Custom Data’, we’ll have RAW BODY, large code editor field, where custom can add jSON as bellow to pass data
+
+
+
+
+
+https://help.gohighlevel.com/support/solutions/articles/155000003305-workflow-action-custom-webhook
+
+Everything should be fully functional.
+
+
+
+Now, we’ll not have editor in the Action, Editor or further detail will open-up in the panel on right side for every actions, for facebook DC, insta or any any other.
+
+
+
+Same for tag actions or any any other
+
+
+
+
+
+
+Now Let’s add expand the functionality of our wait as we’re now adding the functionality of calendars
+
+
+For tag actions, we should have a drop-down to select from.
+
+
+
+Before Appointemt -> How mny hours/munies/secords before appointment booked time
+
+After Appointment -> How many minutes/secords/hours After
+
+Exact -> Exact time of appointment
+
+
+
+Time Based - Event/Appointment Time	
+
+Wait until before or after event start time or appointment time	Until [exact time]
+
+After [months + days + hours + minutes]
+
+Before [months + days + hours + minutes]	If already in the past [next step / specific step / skip all]
+Here we can add anther action in our flows, Set Event Start Date
+
+
+
+{What is the Set Event Start Date Step in Workflows?
+The "Set Event Start Date/Time" action is a tool within a workflow management system that allows you to define a specific date and time to serve as the reference point for subsequent steps in your workflow. It's especially useful for scheduling tasks, reminders, or actions that need to occur before or after a particular event.
+
+
+
+Once this action is set, you can use the "Wait" steps in your workflow to Wait for Event/Appointment Time to pause the execution until a specified time relative to this event date. For example, you could set up reminders to go out several days before an event or schedule a follow-up action for several days after the event.
+
+
+
+This tool offers flexibility and automation, enabling effective time management within your workflow. It's particularly valuable for managing webinars, conferences, meetings, and events.
+
+What are the benefits of this feature?
+The "Set Event Start Date/Time" action offers several practical benefits for managing workflows and events:
+
+
+
+Automated scheduling: This action allows you to schedule tasks, reminders, or emails to occur at specific times relative to an event automatically. This can greatly reduce manual work and ensure nothing gets overlooked or forgotten.
+
+
+
+Timely reminders: If you manage events such as webinars or conferences, this action can automatically send reminders to attendees a certain number of days or hours before the event starts, increasing engagement and attendance rates.
+
+
+
+Follow-up actions: You can also use this action to schedule follow-up tasks or communications after an event. For example, you could automatically send out a survey or a thank you email several days after an event.
+
+
+
+Flexibility: The "Set Event Start Date/Time" action isn't limited to specific dates. It can be used with any date-related field, so you could set it up to trigger tasks based on individual customer dates, like renewal dates or birthdays.
+
+
+
+Recurring Events: It can also handle recurring events. For instance, if you run weekly webinars, you can set up your workflow to automatically send out reminders each week and then reset the event date for the following week.
+
+
+
+Time-specific Actions: Some actions need to happen at a specific time, such as a social media post or a sales announcement. This action lets you schedule those actions precisely.
+
+What are some practical usage cases of this Workflow Action?
+Webinar Management: If you're organizing a webinar, you can use the "Set Event Start Date/Time" action to specify the webinar date and time. Then, you can add "Wait for Event/Appointment Time" steps to send out reminder emails a week, a day, and an hour before the webinar starts. A follow-up email could be set to go out a day or two after the event to thank participants and share additional resources.
+
+
+
+Subscription Renewals: For a service with annual renewals, you can pair this action with a custom date field for each customer's renewal date. Using "Wait for Event/Appointment Time" steps, reminders can go out a month, a week, and a day before each customer's renewal date, nudging them to renew and providing necessary instructions.
+
+
+
+Conference Planning: When organizing a conference, set the conference date as the event start date, and use "Wait for Event/Appointment Time" steps to automate communications like early bird registration reminders, ticket purchase reminders, event schedules, or last-minute updates.
+
+
+
+Birthday Promotions: For businesses that offer special promotions for customers' birthdays, this action can be paired with a custom field for each customer's birthday. A "Wait for Event/Appointment Time" step can be set up to send a birthday greeting and a special birthday discount.
+
+
+
+Product Launches: If you're launching a new product, the launch date can be established as the event start date. You can set up a series of "Wait for Event/Appointment Time" steps to send out teaser emails leading up to the launch, a launch announcement on the day, and follow-up communications after the launch.
+
+
+
+Training Sessions: If you're providing training sessions, use the "Set Event Start Date/Time" action to mark the session's start. Then, use the "Wait for Event/Appointment Time" steps to send out session details, reminders a few days before the session, and last-minute reminders an hour before it starts. You can also schedule a follow-up email to share session recordings or materials.
+
+
+
+Product Trials: For a product or service with a free trial period, you can set the trial expiration date as the event start date. Using the "Wait for Event/Appointment Time" steps, send reminders to users a week, three days, and one day before their trial expires, encouraging them to purchase the full version.
+
+
+
+Sales or Promotions: If your business has a sale or promotion, set the start date/time of the sale as the event date. You can then schedule "Wait for Event/Appointment Time" steps to send out teaser emails, launch the sale, and send last-chance reminders as the sale ends.
+
+
+
+Annual Checkups or Maintenance: If your business involves annual checkups or maintenance, like an HVAC business or a dentist's office, you can set each customer's next appointment date as the event start date. Then use the "Wait for Event/Appointment Time" steps to remind customers of their upcoming appointment and follow up afterward.
+
+
+
+Project Deadlines: If you're managing a project with a specific deadline, you can use the "Set Event Start Date/Time" action to mark the deadline and then use the "Wait for Event/Appointment Time" steps to send out reminders or tasks to the team in the lead-up to the deadline.
+
+}
+
+
+
+We can also add ‘If/Else’ Action:
+
+
+
+
+
+
+
+
+
+
+
+We should have this mapping feature in our email action, sms action, webhook data places and where ever it can help our customer. We should have it also helpfull places, where ever it is suitable, and we should have drop-down available at every suitable place
+
+
+{🔹 1. What is If/Else (Core Concept)
+
+The If/Else action is a decision-making block inside a workflow.
+
+👉 It checks a condition and then splits contacts into different paths (branches) depending on the result.
+
+Simple logic:
+IF condition is TRUE → go to Path A
+ELSE (false) → go to Path B
+
+📌 Think of it like:
+
+“If lead opened email → send offer
+Else → resend email”
+
+🔹 2. How It Works (Internal Logic)
+
+When a contact reaches the If/Else step:
+
+System evaluates condition(s)
+It checks contact data (tags, behavior, fields, etc.)
+Contact is routed into one matching branch only
+Workflow continues from that branch
+
+👉 This creates dynamic automation based on real-time data
+
+🔹 3. Structure of If/Else
+🧩 A. Condition
+
+The rule you define:
+
+Email opened?
+Tag exists?
+Appointment booked?
+Custom field value?
+🌿 B. Branches
+
+Each branch = a path in workflow.
+
+Example:
+
+Branch 1 → “Opened Email”
+Branch 2 → “Clicked Link”
+Branch 3 → “Did Nothing”
+Default → “None (Else)”
+⚠️ C. “None” (Else) Branch
+Always exists
+Runs when no condition matches
+Cannot be deleted
+Used as fallback logic
+🔗 D. Segments (Advanced Logic)
+
+Inside a branch, you can combine conditions:
+
+AND → All conditions must be true
+OR → Any condition can be true
+
+Example:
+
+Tag = "Lead" AND Country = "USA"
+🔹 4. Types of Conditions You Can Use
+
+You can evaluate:
+
+📊 Contact Data
+Tags
+Custom fields
+Pipeline stage
+📧 Behavior
+Email opened
+Link clicked
+Form submitted
+📅 Time & Date
+Before / after a date
+Time of day (new feature)
+💰 Numeric / Monetary
+Deal value
+Score
+📆 Appointment Filters
+Rescheduled?
+Start date / End date
+🔹 5. Dynamic Values (Advanced Feature)
+
+Instead of fixed values, you can compare live data from workflow:
+
+Example:
+
+Compare invoice amount from previous step
+Compare calculated score
+
+👉 This removes hardcoding and makes workflows flexible
+
+🔹 6. Multiple Branching (Not Just Yes/No)
+
+Old logic:
+
+IF → YES / NO
+
+New GHL logic:
+
+Branch 1 → Condition A
+Branch 2 → Condition B
+Branch 3 → Condition C
+Else → None
+
+👉 You can create multiple decision paths, not just two.
+
+🔹 7. New Features (Important)
+✅ Duplicate Branch
+Copy existing logic quickly
+🔄 Reorder Branches
+Drag & drop branches
+✏️ Rename “None” Branch
+Better readability
+📦 Scenario Recipes
+Prebuilt condition templates (faster setup)
+⏰ Time-of-Day Conditions
+Trigger logic based on time
+🔹 8. Operators You Can Use
+
+Depending on field type:
+
+Text
+Is / Is Not
+Contains / Does Not Contain
+Numbers
+Greater than / Less than
+Dates
+Before / After / On
+Empty checks
+Is empty / Is not empty
+🔹 9. Example Use Cases (Real Scenarios)
+📧 1. Email Follow-up
+IF opened → send offer
+ELSE → resend email
+📅 2. Appointment Logic
+IF appointment rescheduled → send reminder
+ELSE → continue normal flow
+💰 3. Lead Qualification
+IF value ≥ $25,000 → high-priority pipeline
+ELSE → standard nurture
+🕒 4. Time-Based Logic
+IF current time = morning → assign task today
+ELSE → delay
+🏷️ 5. Tag-Based Segmentation
+IF tag = “Hot Lead” → notify sales
+ELSE → drip campaign
+🔹 10. Key Benefits
+⚡ Automation Power
+
+No manual sorting—everything runs automatically
+
+🎯 Personalization
+
+Each contact gets a custom journey
+
+📈 Scalability
+
+Handle complex logic easily
+
+👁️ Visual Clarity
+
+You can clearly see decision points in workflow
+
+🔹 11. Important Rules / Behavior
+A contact goes down only ONE branch
+“None” runs if nothing matches
+Order of branches can matter (priority)
+Conditions must be accurate (avoid exact-match mistakes)
+🔹 12. Simple Mental Model
+
+Think of If/Else as a traffic controller 🚦
+
+Condition = traffic rule
+Branches = roads
+Contact = car
+
+👉 Based on rules, the system sends the contact down the correct road.
+
+🔹 13. Common Mistakes
+
+❌ Using exact match instead of “contains”
+❌ Forgetting fallback (None branch)
+❌ Too many separate workflows instead of one If/Else
+❌ Not using AND/OR properly
+
+🔹 14. Summary
+
+👉 If/Else is the brain of your workflow
+
+It:
+
+Evaluates conditions
+Splits logic into paths
+Personalizes automation
+Makes workflows intelligent}

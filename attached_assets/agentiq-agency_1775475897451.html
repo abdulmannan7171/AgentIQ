@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AgentIQ — Agency Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0b0c10;--bg2:#111318;--bg3:#16181f;--bg4:#1c1e27;--bg5:#22242e;
+  --blue:#3b82f6;--blue2:#60a5fa;--blue-s:rgba(59,130,246,0.12);
+  --green:#10b981;--green-s:rgba(16,185,129,0.1);
+  --amber:#f59e0b;--amber-s:rgba(245,158,11,0.1);
+  --red:#ef4444;--red-s:rgba(239,68,68,0.1);
+  --purple:#8b5cf6;--purple-s:rgba(139,92,246,0.1);
+  --w1:#f1f2f5;--w2:#9ca3af;--w3:#4b5563;--w4:#2a2d38;
+  --b1:rgba(255,255,255,0.06);--b2:rgba(255,255,255,0.1);--b3:rgba(255,255,255,0.16);
+  --r:8px;--r-lg:12px;--sans:'Sora',system-ui,sans-serif;
+}
+html,body{height:100%;overflow:hidden}
+body{font-family:var(--sans);background:var(--bg);color:var(--w1);display:flex;flex-direction:column;-webkit-font-smoothing:antialiased}
+
+/* TOPBAR */
+.topbar{height:52px;background:var(--bg2);border-bottom:1px solid var(--b1);display:flex;align-items:center;padding:0 20px;gap:16px;flex-shrink:0;z-index:10}
+.topbar-logo{font-size:16px;font-weight:600;color:var(--w1);letter-spacing:-0.3px;margin-right:8px}
+.topbar-logo span{color:var(--blue2)}
+.topbar-divider{width:1px;height:20px;background:var(--b1)}
+.topbar-agency{font-size:13px;color:var(--w2);font-weight:400}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.pulse-status{display:flex;align-items:center;gap:6px;background:var(--green-s);border:1px solid rgba(16,185,129,0.2);border-radius:100px;padding:4px 12px;font-size:11px;font-weight:500;color:var(--green)}
+.pulse-dot{width:5px;height:5px;border-radius:50%;background:var(--green);animation:pd 2s infinite}
+@keyframes pd{0%,100%{opacity:1}50%{opacity:0.3}}
+.notif-btn{width:32px;height:32px;border-radius:var(--r);background:var(--bg4);border:1px solid var(--b1);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--w2);font-size:14px;position:relative}
+.notif-badge{position:absolute;top:-3px;right:-3px;width:14px;height:14px;border-radius:50%;background:var(--red);color:#fff;font-size:8px;font-weight:600;display:flex;align-items:center;justify-content:center;border:2px solid var(--bg2)}
+.user-chip{display:flex;align-items:center;gap:8px;background:var(--bg4);border:1px solid var(--b1);border-radius:var(--r);padding:4px 10px;cursor:pointer}
+.user-av{width:24px;height:24px;border-radius:50%;background:var(--blue);display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:600;color:#fff}
+.user-name{font-size:12px;color:var(--w2)}
+
+/* LAYOUT */
+.app-body{display:flex;flex:1;overflow:hidden}
+
+/* SIDEBAR */
+.sidebar{width:200px;background:var(--bg2);border-right:1px solid var(--b1);display:flex;flex-direction:column;flex-shrink:0;overflow-y:auto;padding:12px 0}
+.nav-group{margin-bottom:20px}
+.nav-group-label{font-size:10px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--w3);padding:0 14px;margin-bottom:4px}
+.nav-item{display:flex;align-items:center;gap:9px;padding:7px 14px;font-size:12px;font-weight:400;color:var(--w2);cursor:pointer;border-right:2px solid transparent;transition:all 0.15s;user-select:none}
+.nav-item:hover{background:var(--bg4);color:var(--w1)}
+.nav-item.active{background:rgba(59,130,246,0.08);color:var(--blue2);border-right-color:var(--blue)}
+.nav-icon{width:16px;height:16px;flex-shrink:0;opacity:0.7;font-size:13px;display:flex;align-items:center;justify-content:center}
+.nav-item.active .nav-icon{opacity:1}
+.nav-badge{margin-left:auto;background:var(--blue-s);color:var(--blue2);font-size:9px;font-weight:600;padding:2px 6px;border-radius:10px}
+.nav-badge-red{background:var(--red-s);color:var(--red)}
+.sidebar-footer{margin-top:auto;padding:12px 14px;border-top:1px solid var(--b1)}
+.plan-chip{background:var(--blue-s);border:1px solid rgba(59,130,246,0.2);border-radius:var(--r);padding:8px 10px}
+.plan-name{font-size:11px;font-weight:500;color:var(--blue2)}
+.plan-detail{font-size:10px;color:var(--w3);margin-top:2px}
+
+/* MAIN */
+.main{flex:1;overflow-y:auto;display:flex;flex-direction:column}
+.page{display:none;flex-direction:column;flex:1;padding:20px}
+.page.active{display:flex}
+
+/* PAGE HEADER */
+.page-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:20px}
+.page-title{font-size:17px;font-weight:600;color:var(--w1)}
+.page-sub{font-size:12px;color:var(--w3);margin-top:2px}
+.header-actions{display:flex;gap:8px;align-items:center}
+.btn{font-size:12px;font-weight:500;padding:7px 14px;border-radius:var(--r);cursor:pointer;border:none;font-family:var(--sans);transition:all 0.15s}
+.btn-ghost{background:transparent;border:1px solid var(--b2);color:var(--w2)}
+.btn-ghost:hover{border-color:var(--b3);color:var(--w1)}
+.btn-primary{background:var(--blue);color:#fff}
+.btn-primary:hover{background:#2563eb}
+.btn-sm{font-size:11px;padding:5px 10px}
+
+/* METRICS */
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.metric{background:var(--bg3);border:1px solid var(--b1);border-radius:var(--r-lg);padding:14px 16px}
+.metric-label{font-size:10px;color:var(--w3);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:6px}
+.metric-val{font-size:22px;font-weight:600;color:var(--w1);letter-spacing:-0.5px}
+.metric-change{font-size:11px;margin-top:4px;display:flex;align-items:center;gap:4px}
+.up{color:var(--green)}.down{color:var(--red)}.neutral{color:var(--w3)}
+
+/* GRID LAYOUT */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:10px}
+.col-span-2{grid-column:span 2}
+
+/* CARDS */
+.card{background:var(--bg3);border:1px solid var(--b1);border-radius:var(--r-lg);padding:14px 16px}
+.card-title{font-size:11px;font-weight:600;color:var(--w3);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between}
+.card-link{font-size:11px;color:var(--blue2);cursor:pointer;font-weight:400;text-transform:none;letter-spacing:0}
+
+/* ACCOUNT ROWS */
+.account-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--b1);cursor:pointer;transition:background 0.1s}
+.account-row:last-child{border-bottom:none}
+.account-row:hover{background:var(--bg4);margin:0 -16px;padding:8px 16px;border-radius:6px}
+.acc-av{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;color:#fff;flex-shrink:0}
+.acc-name{font-size:13px;color:var(--w1);font-weight:500;flex:1}
+.acc-sub{font-size:11px;color:var(--w3)}
+.niche-tag{font-size:10px;font-weight:500;padding:2px 7px;border-radius:100px}
+.home-tag{background:var(--amber-s);color:var(--amber);border:1px solid rgba(245,158,11,0.2)}
+.med-tag{background:var(--blue-s);color:var(--blue2);border:1px solid rgba(59,130,246,0.2)}
+.status-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.s-active{background:var(--green)}
+.s-warn{background:var(--amber)}
+.s-off{background:var(--w3)}
+.acc-mrr{font-size:12px;font-weight:500;color:var(--w1)}
+
+/* INBOX */
+.inbox-item{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--b1);cursor:pointer}
+.inbox-item:last-child{border-bottom:none}
+.inbox-item:hover .inbox-preview{color:var(--w2)}
+.i-av{width:28px;height:28px;border-radius:50%;background:var(--bg5);display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--w2);flex-shrink:0;font-weight:500}
+.i-name{font-size:12px;font-weight:500;color:var(--w1);display:flex;align-items:center;gap:6px}
+.i-preview{font-size:11px;color:var(--w3);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px}
+.i-time{font-size:10px;color:var(--w3);margin-left:auto;flex-shrink:0}
+.pulse-tag{font-size:9px;font-weight:600;background:var(--blue-s);color:var(--blue2);padding:1px 5px;border-radius:10px}
+.unread-dot{width:6px;height:6px;border-radius:50%;background:var(--blue);flex-shrink:0;margin-top:4px}
+
+/* PIPELINE */
+.pipe-board{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.pipe-col{}
+.pipe-col-header{font-size:10px;font-weight:600;color:var(--w3);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between}
+.pipe-col-count{font-size:10px;background:var(--bg5);color:var(--w3);padding:1px 6px;border-radius:10px;font-weight:500}
+.pipe-card{background:var(--bg4);border:1px solid var(--b1);border-radius:var(--r);padding:9px 10px;margin-bottom:6px;cursor:pointer;transition:border-color 0.15s}
+.pipe-card:hover{border-color:var(--b3)}
+.pc-name{font-size:12px;font-weight:500;color:var(--w1)}
+.pc-company{font-size:10px;color:var(--w3);margin-top:1px}
+.pc-val{font-size:11px;color:var(--w2);margin-top:5px}
+.pc-tag{display:inline-block;font-size:9px;font-weight:500;padding:2px 6px;border-radius:10px;margin-top:4px}
+.tag-hot{background:var(--red-s);color:var(--red)}
+.tag-warm{background:var(--amber-s);color:var(--amber)}
+.tag-cool{background:var(--blue-s);color:var(--blue2)}
+.tag-done{background:var(--green-s);color:var(--green)}
+
+/* PULSE ACTIVITY */
+.pulse-event{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--b1)}
+.pulse-event:last-child{border-bottom:none}
+.pe-icon{width:26px;height:26px;border-radius:6px;background:var(--blue-s);display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0}
+.pe-text{font-size:12px;color:var(--w2);line-height:1.5;flex:1}
+.pe-text strong{color:var(--w1);font-weight:500}
+.pe-time{font-size:10px;color:var(--w3);flex-shrink:0;margin-left:auto;margin-top:2px}
+
+/* REPORTS TABLE */
+.data-table{width:100%;border-collapse:collapse}
+.data-table th{font-size:10px;font-weight:600;color:var(--w3);text-transform:uppercase;letter-spacing:0.06em;padding:6px 10px;text-align:left;border-bottom:1px solid var(--b1)}
+.data-table td{font-size:12px;color:var(--w2);padding:9px 10px;border-bottom:1px solid var(--b1)}
+.data-table tr:last-child td{border-bottom:none}
+.data-table td:first-child{color:var(--w1);font-weight:500}
+.data-table tr:hover td{background:var(--bg4)}
+
+/* MINI CHART */
+.sparkline{display:flex;align-items:flex-end;gap:3px;height:36px;margin-top:8px}
+.spark-bar{flex:1;border-radius:3px 3px 0 0;background:var(--blue-s);transition:background 0.15s}
+.spark-bar:hover{background:var(--blue)}
+.spark-bar.this{background:var(--blue)}
+
+/* FLOWS */
+.flow-item{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--b1)}
+.flow-item:last-child{border-bottom:none}
+.flow-icon{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0}
+.flow-name{font-size:12px;font-weight:500;color:var(--w1);flex:1}
+.flow-sub{font-size:11px;color:var(--w3);margin-top:1px}
+.flow-toggle{width:28px;height:16px;border-radius:100px;border:none;cursor:pointer;transition:background 0.2s;flex-shrink:0;position:relative}
+.flow-toggle.on{background:var(--green)}
+.flow-toggle.off{background:var(--w4)}
+.flow-toggle::after{content:'';position:absolute;top:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:left 0.2s}
+.flow-toggle.on::after{left:14px}
+.flow-toggle.off::after{left:2px}
+.flow-count{font-size:11px;color:var(--w3);margin-right:8px}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--b2);border-radius:2px}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="topbar-logo">Agent<span>IQ</span></div>
+  <div class="topbar-divider"></div>
+  <div class="topbar-agency">Apex Marketing Agency</div>
+  <div class="topbar-right">
+    <div class="pulse-status"><span class="pulse-dot"></span>Pulse active · 23 leads overnight</div>
+    <div class="notif-btn">🔔<span class="notif-badge">4</span></div>
+    <div class="user-chip"><div class="user-av">AM</div><div class="user-name">Abdul M.</div></div>
+  </div>
+</div>
+
+<div class="app-body">
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="nav-group">
+    <div class="nav-group-label">Overview</div>
+    <div class="nav-item active" onclick="nav('home',this)"><div class="nav-icon">⊞</div>Home</div>
+    <div class="nav-item" onclick="nav('inbox',this)"><div class="nav-icon">✉</div>Inbox<span class="nav-badge nav-badge-red">12</span></div>
+    <div class="nav-item" onclick="nav('pulse',this)"><div class="nav-icon">◉</div>Pulse activity</div>
+  </div>
+  <div class="nav-group">
+    <div class="nav-group-label">Agency CRM</div>
+    <div class="nav-item" onclick="nav('pipeline',this)"><div class="nav-icon">◈</div>Pipeline</div>
+    <div class="nav-item" onclick="nav('contacts',this)"><div class="nav-icon">◎</div>Contacts</div>
+    <div class="nav-item" onclick="nav('calendar',this)"><div class="nav-icon">◷</div>Calendar</div>
+  </div>
+  <div class="nav-group">
+    <div class="nav-group-label">Accounts</div>
+    <div class="nav-item" onclick="nav('accounts',this)"><div class="nav-icon">▦</div>All accounts<span class="nav-badge">8</span></div>
+    <div class="nav-item" onclick="nav('flows',this)"><div class="nav-icon">⟳</div>Flows</div>
+    <div class="nav-item" onclick="nav('reports',this)"><div class="nav-icon">↗</div>Reports</div>
+    <div class="nav-item" onclick="nav('reputation',this)"><div class="nav-icon">★</div>Reputation</div>
+  </div>
+  <div class="nav-group">
+    <div class="nav-group-label">Platform</div>
+    <div class="nav-item" onclick="nav('whitelabel',this)"><div class="nav-icon">◫</div>White label</div>
+    <div class="nav-item" onclick="nav('integrations',this)"><div class="nav-icon">⊟</div>Integrations</div>
+    <div class="nav-item" onclick="nav('referrals',this)"><div class="nav-icon">$</div>Referrals</div>
+    <div class="nav-item" onclick="nav('billing',this)"><div class="nav-icon">⊛</div>Billing</div>
+  </div>
+  <div class="sidebar-footer">
+    <div class="plan-chip">
+      <div class="plan-name">Agency plan</div>
+      <div class="plan-detail">$247/mo · 8/20 accounts</div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+<!-- HOME PAGE -->
+<div class="page active" id="page-home">
+  <div class="page-header">
+    <div><div class="page-title">Good morning, Abdul</div><div class="page-sub">Monday, 6 April 2026 · Pulse handled 23 leads overnight across 8 accounts</div></div>
+    <div class="header-actions">
+      <button class="btn btn-ghost" onclick="nav('accounts',document.querySelector('.nav-item:nth-child(1)'))">+ Add account</button>
+      <button class="btn btn-primary">View Pulse log</button>
+    </div>
+  </div>
+  <div class="metrics">
+    <div class="metric"><div class="metric-label">Monthly MRR</div><div class="metric-val">$2,470</div><div class="metric-change up">▲ +$247 this month</div></div>
+    <div class="metric"><div class="metric-label">Active accounts</div><div class="metric-val">8</div><div class="metric-change up">▲ +2 this month</div></div>
+    <div class="metric"><div class="metric-label">Leads by Pulse</div><div class="metric-val">147</div><div class="metric-change neutral">This month · all accounts</div></div>
+    <div class="metric"><div class="metric-label">Avg response time</div><div class="metric-val">38s</div><div class="metric-change up">▲ Pulse only · was 4.2min</div></div>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">Recent accounts <span class="card-link" onclick="nav('accounts',null)">View all →</span></div>
+      <div class="account-row"><div class="acc-av" style="background:#3b82f6">HC</div><div><div class="acc-name">Houston HVAC Co.</div><div class="acc-sub">14 leads this month</div></div><div class="niche-tag home-tag">Home</div><div class="status-dot s-active"></div><div class="acc-mrr">$297</div></div>
+      <div class="account-row"><div class="acc-av" style="background:#8b5cf6">GA</div><div><div class="acc-name">Glow Aesthetics</div><div class="acc-sub">22 leads this month</div></div><div class="niche-tag med-tag">Med Spa</div><div class="status-dot s-active"></div><div class="acc-mrr">$397</div></div>
+      <div class="account-row"><div class="acc-av" style="background:#f59e0b">TR</div><div><div class="acc-name">TopRoof Pro</div><div class="acc-sub">8 leads this month</div></div><div class="niche-tag home-tag">Home</div><div class="status-dot s-active"></div><div class="acc-mrr">$197</div></div>
+      <div class="account-row"><div class="acc-av" style="background:#10b981">AS</div><div><div class="acc-name">Aurora Skin Studio</div><div class="acc-sub">Last login 6 days ago</div></div><div class="niche-tag med-tag">Med Spa</div><div class="status-dot s-warn"></div><div class="acc-mrr">$297</div></div>
+      <div class="account-row"><div class="acc-av" style="background:#ef4444">CP</div><div><div class="acc-name">ClearPipe Plumbing</div><div class="acc-sub">11 leads this month</div></div><div class="niche-tag home-tag">Home</div><div class="status-dot s-active"></div><div class="acc-mrr">$197</div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Inbox — needs attention <span class="card-link" onclick="nav('inbox',null)">Open inbox →</span></div>
+      <div class="inbox-item"><div class="unread-dot"></div><div class="i-av">JM</div><div style="flex:1;min-width:0"><div class="i-name">James Mitchell <span class="pulse-tag">Pulse replied</span></div><div class="i-preview">My AC stopped working — it's 95 degrees inside</div></div><div class="i-time">2:14am</div></div>
+      <div class="inbox-item"><div class="unread-dot"></div><div class="i-av">SR</div><div style="flex:1;min-width:0"><div class="i-name">Sarah Reynolds</div><div class="i-preview">Interested in the Botox package you mentioned</div></div><div class="i-time">7:42am</div></div>
+      <div class="inbox-item"><div class="i-av" style="opacity:0.5"></div><div class="i-av">KL</div><div style="flex:1;min-width:0"><div class="i-name">Kevin Lee <span class="pulse-tag">Pulse replied</span></div><div class="i-preview">Got your estimate — one question about the materials</div></div><div class="i-time">8:01am</div></div>
+      <div class="inbox-item"><div class="unread-dot"></div><div class="i-av">MP</div><div style="flex:1;min-width:0"><div class="i-name">Maria Patel</div><div class="i-preview">Can I reschedule my laser appointment to Friday?</div></div><div class="i-time">8:33am</div></div>
+      <div class="inbox-item"><div class="i-av">DR</div><div style="flex:1;min-width:0"><div class="i-name">David Rodriguez <span class="pulse-tag">Booked</span></div><div class="i-preview">Great — looking forward to Thursday's install</div></div><div class="i-time">9:12am</div></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">Pulse activity — last 24 hours</div>
+    <div class="pulse-event"><div class="pe-icon">📞</div><div class="pe-text"><strong>Emergency lead recovered</strong> — James Mitchell called at 2:13am re: broken AC. Pulse responded in 34s, qualified emergency, dispatched tech. <strong>Houston HVAC Co.</strong></div><div class="pe-time">2:14am</div></div>
+    <div class="pulse-event"><div class="pe-icon">📅</div><div class="pe-text"><strong>Appointment booked</strong> — David Rodriguez booked HVAC installation for Thu Apr 9. Pulse handled full scheduling conversation. Value: <strong>$6,800</strong></div><div class="pe-time">9:13am</div></div>
+    <div class="pulse-event"><div class="pe-icon">⭐</div><div class="pe-text"><strong>Review request sent</strong> — Karen Smith completed AC repair yesterday. Pulse sent personalised review request: "Hi Karen, glad Mike fixed your AC today!" <strong>TopRoof Pro</strong></div><div class="pe-time">10:02am</div></div>
+    <div class="pulse-event"><div class="pe-icon">💉</div><div class="pe-text"><strong>Treatment follow-up sent</strong> — Emma Clarke had Botox 14 days ago. Pulse sent day-14 check-in automatically. <strong>Glow Aesthetics</strong></div><div class="pe-time">10:30am</div></div>
+    <div class="pulse-event"><div class="pe-icon">🔄</div><div class="pe-text"><strong>Package renewal recovered</strong> — Lisa Wang had 2 sessions left in 10-session package. Pulse messaged proactively, package renewed. Revenue recovered: <strong>$1,200</strong></div><div class="pe-time">11:15am</div></div>
+  </div>
+</div>
+
+<!-- ACCOUNTS PAGE -->
+<div class="page" id="page-accounts">
+  <div class="page-header">
+    <div><div class="page-title">Accounts</div><div class="page-sub">8 active accounts · $2,470 MRR total</div></div>
+    <div class="header-actions">
+      <select class="btn btn-ghost" style="font-family:var(--sans);cursor:pointer"><option>All niches</option><option>Home Services</option><option>Med Spa</option></select>
+      <button class="btn btn-primary">+ New account</button>
+    </div>
+  </div>
+  <div class="card">
+    <table class="data-table">
+      <thead><tr><th>Account</th><th>Niche</th><th>Leads (30d)</th><th>Pulse calls</th><th>Monthly fee</th><th>Status</th><th>Last active</th><th></th></tr></thead>
+      <tbody>
+        <tr><td><div style="display:flex;align-items:center;gap:8px"><div class="acc-av" style="background:#3b82f6;width:24px;height:24px;font-size:9px">HC</div>Houston HVAC Co.</div></td><td><span class="niche-tag home-tag">Home</span></td><td>14</td><td>47</td><td>$297</td><td><span style="color:var(--green);font-size:11px">● Active</span></td><td style="color:var(--w3)">Today</td><td><button class="btn btn-ghost btn-sm">Open →</button></td></tr>
+        <tr><td><div style="display:flex;align-items:center;gap:8px"><div class="acc-av" style="background:#8b5cf6;width:24px;height:24px;font-size:9px">GA</div>Glow Aesthetics</div></td><td><span class="niche-tag med-tag">Med Spa</span></td><td>22</td><td>61</td><td>$397</td><td><span style="color:var(--green);font-size:11px">● Active</span></td><td style="color:var(--w3)">Today</td><td><button class="btn btn-ghost btn-sm">Open →</button></td></tr>
+        <tr><td><div style="display:flex;align-items:center;gap:8px"><div class="acc-av" style="background:#f59e0b;width:24px;height:24px;font-size:9px">TR</div>TopRoof Pro</div></td><td><span class="niche-tag home-tag">Home</span></td><td>8</td><td>19</td><td>$197</td><td><span style="color:var(--green);font-size:11px">● Active</span></td><td style="color:var(--w3)">Yesterday</td><td><button class="btn btn-ghost btn-sm">Open →</button></td></tr>
+        <tr><td><div style="display:flex;align-items:center;gap:8px"><div class="acc-av" style="background:#10b981;width:24px;height:24px;font-size:9px">AS</div>Aurora Skin Studio</div></td><td><span class="niche-tag med-tag">Med Spa</span></td><td>9</td><td>24</td><td>$297</td><td><span style="color:var(--amber);font-size:11px">⚠ At risk</span></td><td style="color:var(--w3)">6 days ago</td><td><button class="btn btn-ghost btn-sm">Open →</button></td></tr>
+        <tr><td><div style="display:flex;align-items:center;gap:8px"><div class="acc-av" style="background:#ef4444;width:24px;height:24px;font-size:9px">CP</div>ClearPipe Plumbing</div></td><td><span class="niche-tag home-tag">Home</span></td><td>11</td><td>33</td><td>$197</td><td><span style="color:var(--green);font-size:11px">● Active</span></td><td style="color:var(--w3)">Today</td><td><button class="btn btn-ghost btn-sm">Open →</button></td></tr>
+        <tr><td><div style="display:flex;align-items:center;gap:8px"><div class="acc-av" style="background:#06b6d4;width:24px;height:24px;font-size:9px">VS</div>VitalSpa Wellness</div></td><td><span class="niche-tag med-tag">Med Spa</span></td><td>17</td><td>42</td><td>$397</td><td><span style="color:var(--green);font-size:11px">● Active</span></td><td style="color:var(--w3)">Today</td><td><button class="btn btn-ghost btn-sm">Open →</button></td></tr>
+        <tr><td><div style="display:flex;align-items:center;gap:8px"><div class="acc-av" style="background:#84cc16;width:24px;height:24px;font-size:9px">SE</div>Southwest Electric</div></td><td><span class="niche-tag home-tag">Home</span></td><td>6</td><td>14</td><td>$197</td><td><span style="color:var(--green);font-size:11px">● Active</span></td><td style="color:var(--w3)">2 days ago</td><td><button class="btn btn-ghost btn-sm">Open →</button></td></tr>
+        <tr><td><div style="display:flex;align-items:center;gap:8px"><div class="acc-av" style="background:#f43f5e;width:24px;height:24px;font-size:9px">LB</div>LuxeBody Clinic</div></td><td><span class="niche-tag med-tag">Med Spa</span></td><td>13</td><td>38</td><td>$297</td><td><span style="color:var(--green);font-size:11px">● Active</span></td><td style="color:var(--w3)">Today</td><td><button class="btn btn-ghost btn-sm">Open →</button></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- PIPELINE PAGE -->
+<div class="page" id="page-pipeline">
+  <div class="page-header">
+    <div><div class="page-title">Pipeline</div><div class="page-sub">Agency sales pipeline · acquiring new clients</div></div>
+    <div class="header-actions"><button class="btn btn-ghost">Filter</button><button class="btn btn-primary">+ Add deal</button></div>
+  </div>
+  <div class="card" style="overflow-x:auto">
+    <div class="pipe-board" style="min-width:700px">
+      <div class="pipe-col">
+        <div class="pipe-col-header">Prospecting <span class="pipe-col-count">3</span></div>
+        <div class="pipe-card"><div class="pc-name">Mike Torres</div><div class="pc-company">Dallas HVAC Services</div><div class="pc-val">Est. $297/mo</div><div class="pc-tag tag-hot">Hot lead</div></div>
+        <div class="pipe-card"><div class="pc-name">Jennifer Wu</div><div class="pc-company">Zen Beauty Clinic</div><div class="pc-val">Est. $397/mo</div><div class="pc-tag tag-warm">Warm</div></div>
+        <div class="pipe-card"><div class="pc-name">Carlos Mendez</div><div class="pc-company">Pro Roofing LLC</div><div class="pc-val">Est. $197/mo</div><div class="pc-tag tag-cool">New</div></div>
+      </div>
+      <div class="pipe-col">
+        <div class="pipe-col-header">Demo booked <span class="pipe-col-count">2</span></div>
+        <div class="pipe-card"><div class="pc-name">Stephanie Park</div><div class="pc-company">Glow Med Spa</div><div class="pc-val">Est. $397/mo</div><div class="pc-tag tag-hot">Demo Thu 2pm</div></div>
+        <div class="pipe-card"><div class="pc-name">Ryan Mitchell</div><div class="pc-company">Quick Plumb Inc.</div><div class="pc-val">Est. $197/mo</div><div class="pc-tag tag-warm">Demo Fri 10am</div></div>
+      </div>
+      <div class="pipe-col">
+        <div class="pipe-col-header">Proposal sent <span class="pipe-col-count">2</span></div>
+        <div class="pipe-card"><div class="pc-name">Amanda Foster</div><div class="pc-company">AirPro HVAC</div><div class="pc-val">$297/mo · 60d free</div><div class="pc-tag tag-warm">Awaiting decision</div></div>
+        <div class="pipe-card"><div class="pc-name">Kevin Zhao</div><div class="pc-company">Serenity Aesthetics</div><div class="pc-val">$397/mo · 60d free</div><div class="pc-tag tag-hot">Reviewing today</div></div>
+      </div>
+      <div class="pipe-col">
+        <div class="pipe-col-header">Onboarding <span class="pipe-col-count">1</span></div>
+        <div class="pipe-card"><div class="pc-name">Lisa Chen</div><div class="pc-company">PureAir Systems</div><div class="pc-val">$297/mo · starts Apr 10</div><div class="pc-tag tag-done">Setup in progress</div></div>
+      </div>
+      <div class="pipe-col">
+        <div class="pipe-col-header">Active client <span class="pipe-col-count">8</span></div>
+        <div class="pipe-card"><div class="pc-name">Houston HVAC Co.</div><div class="pc-company">Since Jan 2026</div><div class="pc-val">$297/mo · 14 leads</div><div class="pc-tag tag-done">Healthy</div></div>
+        <div class="pipe-card"><div class="pc-name">Glow Aesthetics</div><div class="pc-company">Since Feb 2026</div><div class="pc-val">$397/mo · 22 leads</div><div class="pc-tag tag-done">Healthy</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- INBOX PAGE -->
+<div class="page" id="page-inbox">
+  <div class="page-header">
+    <div><div class="page-title">Inbox</div><div class="page-sub">All conversations across 8 accounts · 12 need attention</div></div>
+    <div class="header-actions">
+      <select class="btn btn-ghost" style="font-family:var(--sans)"><option>All accounts</option><option>Houston HVAC Co.</option><option>Glow Aesthetics</option></select>
+      <select class="btn btn-ghost" style="font-family:var(--sans)"><option>All channels</option><option>SMS</option><option>Email</option><option>DM</option></select>
+    </div>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">Needs human attention</div>
+      <div class="inbox-item"><div class="unread-dot"></div><div class="i-av">JM</div><div style="flex:1;min-width:0"><div class="i-name">James Mitchell <span class="pulse-tag">Pulse handled</span></div><div class="i-preview" style="max-width:none">Emergency AC at 2am — Pulse dispatched tech, needs confirmation</div><div style="font-size:10px;color:var(--w3);margin-top:2px">Houston HVAC · SMS · 2:14am</div></div><div class="i-time">2:14am</div></div>
+      <div class="inbox-item"><div class="unread-dot"></div><div class="i-av">SR</div><div style="flex:1;min-width:0"><div class="i-name">Sarah Reynolds</div><div class="i-preview" style="max-width:none">Interested in Botox package — asking about pricing</div><div style="font-size:10px;color:var(--w3);margin-top:2px">Glow Aesthetics · Instagram DM · 7:42am</div></div><div class="i-time">7:42am</div></div>
+      <div class="inbox-item"><div class="unread-dot"></div><div class="i-av">MP</div><div style="flex:1;min-width:0"><div class="i-name">Maria Patel</div><div class="i-preview" style="max-width:none">Wants to reschedule laser — Pulse opened rebook flow</div><div style="font-size:10px;color:var(--w3);margin-top:2px">Aurora Skin · Email · 8:33am</div></div><div class="i-time">8:33am</div></div>
+      <div class="inbox-item"><div class="unread-dot"></div><div class="i-av">TK</div><div style="flex:1;min-width:0"><div class="i-name">Tom Kowalski</div><div class="i-preview" style="max-width:none">Estimate question — specific about shingle brand</div><div style="font-size:10px;color:var(--w3);margin-top:2px">TopRoof Pro · SMS · 9:44am</div></div><div class="i-time">9:44am</div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Pulse handled — no action needed</div>
+      <div class="inbox-item"><div class="i-av">KL</div><div style="flex:1;min-width:0"><div class="i-name">Kevin Lee <span class="pulse-tag">Booked</span></div><div class="i-preview" style="max-width:none">HVAC install booked for Thu — Pulse closed the conversation</div><div style="font-size:10px;color:var(--w3);margin-top:2px">Houston HVAC · SMS · 8:01am</div></div><div class="i-time">8:01am</div></div>
+      <div class="inbox-item"><div class="i-av">DR</div><div style="flex:1;min-width:0"><div class="i-name">David Rodriguez <span class="pulse-tag">Confirmed</span></div><div class="i-preview" style="max-width:none">Thu appointment confirmed — reminder sent automatically</div><div style="font-size:10px;color:var(--w3);margin-top:2px">Houston HVAC · SMS · 9:12am</div></div><div class="i-time">9:12am</div></div>
+      <div class="inbox-item"><div class="i-av">EW</div><div style="flex:1;min-width:0"><div class="i-name">Emma Wilson <span class="pulse-tag">Rebooked</span></div><div class="i-preview" style="max-width:none">No-show recovery — rebooked for next Tuesday automatically</div><div style="font-size:10px;color:var(--w3);margin-top:2px">Glow Aesthetics · SMS · 10:05am</div></div><div class="i-time">10:05am</div></div>
+      <div class="inbox-item"><div class="i-av">LW</div><div style="flex:1;min-width:0"><div class="i-name">Lisa Wang <span class="pulse-tag">Renewed</span></div><div class="i-preview" style="max-width:none">Package renewal — Pulse recovered $1,200 automatically</div><div style="font-size:10px;color:var(--w3);margin-top:2px">VitalSpa · SMS · 11:15am</div></div><div class="i-time">11:15am</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- FLOWS PAGE -->
+<div class="page" id="page-flows">
+  <div class="page-header">
+    <div><div class="page-title">Flows</div><div class="page-sub">Automations running across all accounts</div></div>
+    <div class="header-actions"><button class="btn btn-ghost">Templates</button><button class="btn btn-primary">+ New flow</button></div>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">Home Services flows</div>
+      <div class="flow-item"><div class="flow-icon" style="background:var(--amber-s)">🔧</div><div style="flex:1"><div class="flow-name">Emergency call recovery</div><div class="flow-sub">Missed call → Pulse SMS in 30s · All home accounts</div></div><div class="flow-count">47 fired</div><button class="flow-toggle on" onclick="this.classList.toggle('on');this.classList.toggle('off')"></button></div>
+      <div class="flow-item"><div class="flow-icon" style="background:var(--amber-s)">📅</div><div style="flex:1"><div class="flow-name">Maintenance reminder engine</div><div class="flow-sub">11-month post-job reminder · per equipment type</div></div><div class="flow-count">12 fired</div><button class="flow-toggle on" onclick="this.classList.toggle('on');this.classList.toggle('off')"></button></div>
+      <div class="flow-item"><div class="flow-icon" style="background:var(--amber-s)">📋</div><div style="flex:1"><div class="flow-name">Estimate follow-up</div><div class="flow-sub">48hr no-response → contextual follow-up</div></div><div class="flow-count">8 fired</div><button class="flow-toggle on" onclick="this.classList.toggle('on');this.classList.toggle('off')"></button></div>
+      <div class="flow-item"><div class="flow-icon" style="background:var(--amber-s)">⭐</div><div style="flex:1"><div class="flow-name">Personalised review request</div><div class="flow-sub">Job complete → review with tech name + service</div></div><div class="flow-count">31 fired</div><button class="flow-toggle on" onclick="this.classList.toggle('on');this.classList.toggle('off')"></button></div>
+      <div class="flow-item"><div class="flow-icon" style="background:var(--amber-s)">🌡️</div><div style="flex:1"><div class="flow-name">Seasonal demand campaign</div><div class="flow-sub">Pre-season outreach · 3 weeks before peak</div></div><div class="flow-count">Scheduled</div><button class="flow-toggle off" onclick="this.classList.toggle('on');this.classList.toggle('off')"></button></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Med Spa flows</div>
+      <div class="flow-item"><div class="flow-icon" style="background:var(--blue-s)">💉</div><div style="flex:1"><div class="flow-name">Treatment journey — Botox</div><div class="flow-sub">Day 2, 14, 60, 90 post-visit sequence</div></div><div class="flow-count">24 active</div><button class="flow-toggle on" onclick="this.classList.toggle('on');this.classList.toggle('off')"></button></div>
+      <div class="flow-item"><div class="flow-icon" style="background:var(--blue-s)">💆</div><div style="flex:1"><div class="flow-name">Treatment journey — Laser</div><div class="flow-sub">Aftercare day 1, 3, 7 + rebook prompt</div></div><div class="flow-count">11 active</div><button class="flow-toggle on" onclick="this.classList.toggle('on');this.classList.toggle('off')"></button></div>
+      <div class="flow-item"><div class="flow-icon" style="background:var(--blue-s)">📦</div><div style="flex:1"><div class="flow-name">Package expiry recovery</div><div class="flow-sub">2 sessions left → renewal message</div></div><div class="flow-count">6 fired</div><button class="flow-toggle on" onclick="this.classList.toggle('on');this.classList.toggle('off')"></button></div>
+      <div class="flow-item"><div class="flow-icon" style="background:var(--blue-s)">📸</div><div style="flex:1"><div class="flow-name">Before/after photo request</div><div class="flow-sub">Timed post-treatment consent + photo ask</div></div><div class="flow-count">9 fired</div><button class="flow-toggle on" onclick="this.classList.toggle('on');this.classList.toggle('off')"></button></div>
+      <div class="flow-item"><div class="flow-icon" style="background:var(--blue-s)">💌</div><div style="flex:1"><div class="flow-name">No-show rebook</div><div class="flow-sub">Cancellation → instant rebook conversation</div></div><div class="flow-count">7 fired</div><button class="flow-toggle on" onclick="this.classList.toggle('on');this.classList.toggle('off')"></button></div>
+    </div>
+  </div>
+</div>
+
+<!-- REPORTS PAGE -->
+<div class="page" id="page-reports">
+  <div class="page-header">
+    <div><div class="page-title">Reports</div><div class="page-sub">AI-written performance reports for all accounts</div></div>
+    <div class="header-actions"><button class="btn btn-ghost">This month</button><button class="btn btn-primary">Send all reports</button></div>
+  </div>
+  <div class="metrics">
+    <div class="metric"><div class="metric-label">Total leads (30d)</div><div class="metric-val">147</div><div class="metric-change up">▲ +23% vs last month</div></div>
+    <div class="metric"><div class="metric-label">Pulse bookings</div><div class="metric-val">89</div><div class="metric-change up">▲ 60% conversion rate</div></div>
+    <div class="metric"><div class="metric-label">Revenue recovered</div><div class="metric-val">$8,400</div><div class="metric-change up">▲ Flows + Pulse</div></div>
+    <div class="metric"><div class="metric-label">Reviews generated</div><div class="metric-val">31</div><div class="metric-change up">▲ avg 4.8 stars</div></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Account performance this month</div>
+    <table class="data-table">
+      <thead><tr><th>Account</th><th>Leads</th><th>Booked</th><th>Conv %</th><th>Revenue</th><th>Reviews</th><th>Report</th></tr></thead>
+      <tbody>
+        <tr><td>Houston HVAC Co.</td><td>14</td><td>9</td><td style="color:var(--green)">64%</td><td>$18,200</td><td>⭐ 4.9</td><td><button class="btn btn-ghost btn-sm">Send →</button></td></tr>
+        <tr><td>Glow Aesthetics</td><td>22</td><td>16</td><td style="color:var(--green)">73%</td><td>$24,800</td><td>⭐ 4.8</td><td><button class="btn btn-ghost btn-sm">Send →</button></td></tr>
+        <tr><td>TopRoof Pro</td><td>8</td><td>4</td><td style="color:var(--amber)">50%</td><td>$31,600</td><td>⭐ 4.7</td><td><button class="btn btn-ghost btn-sm">Send →</button></td></tr>
+        <tr><td>Aurora Skin Studio</td><td>9</td><td>5</td><td style="color:var(--amber)">56%</td><td>$11,200</td><td>⭐ 4.9</td><td><button class="btn btn-ghost btn-sm">Send →</button></td></tr>
+        <tr><td>ClearPipe Plumbing</td><td>11</td><td>7</td><td style="color:var(--green)">64%</td><td>$8,900</td><td>⭐ 4.6</td><td><button class="btn btn-ghost btn-sm">Send →</button></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- PLACEHOLDER PAGES -->
+<div class="page" id="page-pulse"><div class="page-header"><div><div class="page-title">Pulse activity</div><div class="page-sub">Full AI agent log — every action Pulse took</div></div></div><div class="card" style="text-align:center;padding:48px"><div style="font-size:32px;margin-bottom:12px">◉</div><div style="font-size:14px;color:var(--w2)">Pulse activity log — coming in full build</div><div style="font-size:12px;color:var(--w3);margin-top:6px">Every conversation, qualification, booking, and follow-up logged here</div></div></div>
+<div class="page" id="page-contacts"><div class="page-header"><div><div class="page-title">Contacts</div><div class="page-sub">All contacts across all accounts</div></div></div><div class="card" style="text-align:center;padding:48px"><div style="font-size:32px;margin-bottom:12px">◎</div><div style="font-size:14px;color:var(--w2)">Contacts database — coming in full build</div><div style="font-size:12px;color:var(--w3);margin-top:6px">Search, filter, and Score contacts across every account</div></div></div>
+<div class="page" id="page-calendar"><div class="page-header"><div><div class="page-title">Calendar</div><div class="page-sub">All bookings across accounts</div></div></div><div class="card" style="text-align:center;padding:48px"><div style="font-size:32px;margin-bottom:12px">◷</div><div style="font-size:14px;color:var(--w2)">Calendar view — coming in full build</div></div></div>
+<div class="page" id="page-reputation"><div class="page-header"><div><div class="page-title">Reputation</div></div></div><div class="card" style="text-align:center;padding:48px"><div style="font-size:14px;color:var(--w2)">Review management — coming in full build</div></div></div>
+<div class="page" id="page-whitelabel"><div class="page-header"><div><div class="page-title">White label</div><div class="page-sub">Brand AgentIQ as your own product</div></div></div><div class="card" style="text-align:center;padding:48px"><div style="font-size:14px;color:var(--w2)">White label settings — coming in full build</div></div></div>
+<div class="page" id="page-integrations"><div class="page-header"><div><div class="page-title">Integrations</div></div></div><div class="card" style="text-align:center;padding:48px"><div style="font-size:14px;color:var(--w2)">Integrations — coming in full build</div></div></div>
+<div class="page" id="page-referrals"><div class="page-header"><div><div class="page-title">Referrals</div><div class="page-sub">Earn 20% recurring for every agency you refer</div></div></div><div class="card" style="text-align:center;padding:48px"><div style="font-size:14px;color:var(--w2)">Referral dashboard — coming in full build</div></div></div>
+<div class="page" id="page-billing"><div class="page-header"><div><div class="page-title">Billing</div></div></div><div class="card" style="text-align:center;padding:48px"><div style="font-size:14px;color:var(--w2)">Billing & subscription — coming in full build</div></div></div>
+
+</div>
+</div>
+
+<script>
+function nav(page, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const pg = document.getElementById('page-' + page);
+  if (pg) pg.classList.add('active');
+  if (el) el.classList.add('active');
+}
+</script>
+</body>
+</html>

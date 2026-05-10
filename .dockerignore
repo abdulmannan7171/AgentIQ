@@ -1,0 +1,25 @@
+# Dependencies (re-installed inside Docker)
+node_modules
+**/node_modules
+
+# Build outputs (rebuilt inside Docker)
+**/dist
+
+# Git
+.git
+.gitignore
+
+# Local env files (inject via deployment platform env vars)
+.env
+.env.*
+
+# Packages not needed for api-server build
+artifacts/agentiq-crm
+artifacts/mockup-sandbox
+lib/api-client-react
+lib/api-spec
+
+# Misc
+*.md
+.claude
+.agents

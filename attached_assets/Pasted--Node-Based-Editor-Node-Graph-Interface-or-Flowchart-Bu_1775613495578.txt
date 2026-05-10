@@ -1,0 +1,121 @@
+🧠 Node-Based Editor (Node Graph Interface)
+
+or
+
+🔗 Flowchart Builder UI
+🔹 1. Core UI Pattern
+
+GHL uses a node graph system, where:
+
+Each block = a node
+Connections = edges (lines)
+Flow direction = top → bottom (or left → right)
+🧩 Structure Looks Like:
+Trigger → Action → If/Else → Action → End
+
+Each step is a visual block you can drag, connect, and configure
+
+🔹 2. Technical Name of This UI Pattern
+
+Here are the correct industry terms 👇
+
+✅ Node-Based UI (Primary term)
+Used in tools like:
+Zapier (Paths)
+Node-RED
+Unreal Engine (Blueprints)
+✅ Directed Acyclic Graph (DAG) UI
+More technical/backend term
+Means:
+Flow moves in one direction
+No infinite loops (unless explicitly handled)
+✅ Visual Programming Interface
+Lets users “program” logic visually instead of coding
+✅ Flow-Based Programming UI
+Logic is defined as a flow of data between blocks
+🔹 3. Why This UI Feels Powerful
+
+Because it combines:
+
+🧱 Modular Blocks
+
+Each node is independent and reusable
+
+🔀 Branching (Decision Trees)
+
+If/Else creates multi-path flows
+
+🔗 Visual Connections
+
+You can literally see the logic
+
+⚡ Event-Driven Layout
+
+Starts with a trigger, then flows
+
+🔹 4. UI Components Breakdown
+🟢 Nodes (Blocks)
+Trigger
+Action
+Condition (If/Else)
+Wait step
+🔵 Connectors (Edges)
+Lines connecting nodes
+Define execution path
+🟡 Canvas
+Infinite scroll workspace
+Drag & zoom support
+⚙️ Side Panel (Inspector)
+Configure selected node
+🔹 5. Similar UI Examples (Same Pattern)
+
+This same UI style is used in:
+
+Zapier (Paths & Zaps)
+Node-RED
+Unreal Engine (Blueprints)
+Figma (prototyping flows partially)
+🔹 6. Why Companies Use This UI Pattern
+
+Because it provides:
+
+📈 Scalability
+
+Handles simple → very complex flows
+
+👁️ Visual Clarity
+
+You see the entire automation
+
+🧠 Low-Code Experience
+
+Non-developers can build logic
+
+🔄 Flexibility
+
+Easy to modify, reorder, branch
+
+🔹 7. Simple Definition (Best Answer)
+
+👉 The GHL workflow builder UI is:
+
+A Node-Based Visual Workflow Builder using a Directed Acyclic Graph (DAG) interface
+
+🔹 8. Quick Analogy
+
+Think of it like:
+
+Flowchart + drag-and-drop programming
+Like building logic with Lego blocks 🧱
+🔹 9. Bonus (If You Want to Go Deeper)
+
+If you're designing something similar, this UI is usually built using:
+
+React Flow (frontend library)
+Canvas/WebGL rendering
+State machines under the hood
+🔹 Final Summary
+UI Type → Node-Based Editor
+Structure → Graph (DAG)
+Style → Visual Programming Interface
+Purpose → Build workflows visually without code

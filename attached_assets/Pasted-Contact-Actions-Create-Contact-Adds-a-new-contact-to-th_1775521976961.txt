@@ -1,0 +1,63 @@
+Contact Actions
+
+
+Create Contact: 
+
+Adds a new contact to the system, useful for managing new leads.
+Useful for: Automates lead capture and organization.
+Find Contact: 
+
+Locates a contact in the system based on provided data.
+Useful for: Helpful for finding existing contacts for updates or referencing.
+Update Contact Field: 
+
+Modifies a specific field on a contact.
+Useful for: Allows for dynamic updating of contact information.
+Add Contact Tag: 
+
+Adds a tag to a contact for organization and segmentation.
+Useful for: Facilitates better contact management and targeting.
+Remove Contact Tag: 
+
+Removes a tag from a contact.
+Useful for: Helps maintain contact list organization and segmentation.
+Assign to User: 
+
+Assigns a contact to a user in the system.
+Useful for: Enables personalized communication and task allocation.
+Remove Assigned User: 
+
+Removes the assigned user from a contact.
+Useful for: Helps in reassigning or managing contacts.
+Edit Conversation: 
+
+Edits a conversation by marking it, archiving, or unarchiving.
+Useful for: Facilitates conversation management within HighLevel.
+Disable/Enable DND: 
+
+Disables or enables "Do Not Disturb" for a contact.
+Useful for: Controls outbound communication to manage contact preferences.
+Add Note: 
+
+Adds a custom note to a contact.
+Useful for: Allows for manual tracking of contact interactions.
+Add Task: 
+
+Creates a task related to a contact.  Attaches to the contact if one exists; creates a contact-less task if the workflow is running without a contact. Pair with Inbound Webhook to create internal tasks even when no contact exists.
+Useful for: Helps in managing follow-ups and actions.
+Copy Contact: 
+
+Duplicates a contact into another sub-account.
+Useful for: Facilitates data sharing and management across accounts.
+Delete Contact: 
+
+Removes a contact from the system.
+Useful for: Helps in contact list maintenance.
+Modify Contact Engagement Score: 
+
+Adjusts a contact's engagement score.
+Useful for: Assists in evaluating contact interaction and responsiveness.
+Add/Remove Contact Followers: 
+
+Adds or removes followers to/from a contact.
+Useful for: Facilitates shared contact visibility within teams or departments.

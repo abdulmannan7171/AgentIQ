@@ -1,0 +1,24 @@
+{
+  "name": "workspace",
+  "version": "0.0.0",
+  "license": "MIT",
+  "scripts": {
+    "preinstall": "node ./scripts/ensure-pnpm.mjs",
+    "build": "pnpm run typecheck && pnpm -r --if-present run build",
+    "typecheck:libs": "tsc --build",
+    "typecheck": "pnpm run typecheck:libs && pnpm -r --filter \"./artifacts/**\" --filter \"./scripts\" --if-present run typecheck",
+    "docker:up": "docker compose up -d",
+    "docker:down": "docker compose down",
+    "db:push": "node ./scripts/db-push.mjs",
+    "dev:api": "node ./scripts/dev-api.mjs",
+    "dev:crm": "pnpm --filter @workspace/agentiq-crm run dev",
+    "dev:mockup": "pnpm --filter @workspace/mockup-sandbox run dev",
+    "seed:auth": "dotenv -e .env -- node --loader tsx scripts/seed-auth.ts"
+  },
+  "private": true,
+  "devDependencies": {
+    "dotenv": "^16.6.1",
+    "typescript": "~5.9.2",
+    "prettier": "^3.8.1"
+  }
+}

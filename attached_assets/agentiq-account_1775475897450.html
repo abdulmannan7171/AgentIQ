@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Houston HVAC Co. — Powered by Apex Marketing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f8f9fc;--bg2:#ffffff;--bg3:#f1f3f8;--bg4:#e8ebf4;
+  --amber:#d97706;--amber-l:#fffbeb;--amber-b:#fef3c7;
+  --blue:#2563eb;--blue-l:#eff6ff;--blue-b:#dbeafe;
+  --green:#059669;--green-l:#f0fdf4;--green-b:#d1fae5;
+  --red:#dc2626;--red-l:#fef2f2;
+  --ink:#111827;--ink2:#374151;--ink3:#6b7280;--ink4:#9ca3af;
+  --bdr:rgba(0,0,0,0.07);--bdr2:rgba(0,0,0,0.12);
+  --r:8px;--r-lg:12px;--sans:'Sora',system-ui,sans-serif;
+}
+html,body{height:100%;overflow:hidden}
+body{font-family:var(--sans);background:var(--bg);color:var(--ink);display:flex;flex-direction:column;-webkit-font-smoothing:antialiased}
+
+/* TOPBAR — white-labeled as agency brand */
+.topbar{height:52px;background:var(--bg2);border-bottom:1px solid var(--bdr);display:flex;align-items:center;padding:0 20px;gap:16px;flex-shrink:0}
+.topbar-logo{font-size:15px;font-weight:600;color:var(--ink);letter-spacing:-0.3px}
+.topbar-logo span{color:var(--amber)}
+.topbar-divider{width:1px;height:18px;background:var(--bdr)}
+.topbar-company{font-size:12px;color:var(--ink3)}
+.topbar-niche{font-size:10px;font-weight:600;padding:3px 9px;border-radius:100px;background:var(--amber-b);color:var(--amber);border:1px solid rgba(217,119,6,0.2)}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.pulse-badge{display:flex;align-items:center;gap:5px;background:var(--green-l);border:1px solid rgba(5,150,105,0.2);border-radius:100px;padding:4px 10px;font-size:11px;font-weight:500;color:var(--green)}
+.pulse-dot{width:5px;height:5px;border-radius:50%;background:var(--green);animation:pd 2s infinite}
+@keyframes pd{0%,100%{opacity:1}50%{opacity:0.3}}
+.user-chip{display:flex;align-items:center;gap:8px;background:var(--bg3);border:1px solid var(--bdr);border-radius:var(--r);padding:4px 10px;cursor:pointer}
+.user-av{width:24px;height:24px;border-radius:50%;background:var(--amber);display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:600;color:#fff}
+.user-name{font-size:12px;color:var(--ink2)}
+
+/* LAYOUT */
+.app-body{display:flex;flex:1;overflow:hidden}
+
+/* SIDEBAR */
+.sidebar{width:196px;background:var(--bg2);border-right:1px solid var(--bdr);display:flex;flex-direction:column;flex-shrink:0;padding:12px 0;overflow-y:auto}
+.nav-group{margin-bottom:18px}
+.nav-group-label{font-size:10px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--ink4);padding:0 14px;margin-bottom:4px}
+.nav-item{display:flex;align-items:center;gap:9px;padding:7px 14px;font-size:12px;color:var(--ink3);cursor:pointer;border-right:2px solid transparent;transition:all 0.15s;user-select:none}
+.nav-item:hover{background:var(--bg3);color:var(--ink)}
+.nav-item.active{background:var(--amber-l);color:var(--amber);border-right-color:var(--amber);font-weight:500}
+.nav-icon{font-size:13px;width:16px;text-align:center;flex-shrink:0}
+.nav-badge{margin-left:auto;background:var(--amber-b);color:var(--amber);font-size:9px;font-weight:600;padding:2px 6px;border-radius:10px}
+.nav-badge-green{background:var(--green-b);color:var(--green)}
+.sidebar-footer{margin-top:auto;padding:12px 14px;border-top:1px solid var(--bdr)}
+.powered-by{font-size:10px;color:var(--ink4);text-align:center}
+.powered-by strong{color:var(--ink3)}
+
+/* MAIN */
+.main{flex:1;overflow-y:auto}
+.page{display:none;padding:20px}
+.page.active{display:block}
+
+/* PAGE HEADER */
+.page-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:20px}
+.page-title{font-size:17px;font-weight:600;color:var(--ink)}
+.page-sub{font-size:12px;color:var(--ink3);margin-top:2px}
+.header-actions{display:flex;gap:8px}
+.btn{font-size:12px;font-weight:500;padding:7px 14px;border-radius:var(--r);cursor:pointer;border:none;font-family:var(--sans);transition:all 0.15s}
+.btn-ghost{background:transparent;border:1px solid var(--bdr2);color:var(--ink2)}
+.btn-ghost:hover{background:var(--bg3)}
+.btn-primary{background:var(--amber);color:#fff}
+.btn-primary:hover{background:#b45309}
+.btn-sm{font-size:11px;padding:5px 10px}
+
+/* METRICS */
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.metric{background:var(--bg2);border:1px solid var(--bdr);border-radius:var(--r-lg);padding:14px 16px}
+.metric-label{font-size:10px;color:var(--ink4);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:6px}
+.metric-val{font-size:22px;font-weight:600;color:var(--ink);letter-spacing:-0.5px}
+.metric-change{font-size:11px;margin-top:4px}
+.up{color:var(--green)}.down{color:var(--red)}.neutral{color:var(--ink4)}
+
+/* CARDS */
+.card{background:var(--bg2);border:1px solid var(--bdr);border-radius:var(--r-lg);padding:14px 16px;margin-bottom:12px}
+.card-title{font-size:11px;font-weight:600;color:var(--ink3);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between}
+.card-link{font-size:11px;color:var(--amber);cursor:pointer;font-weight:500;text-transform:none;letter-spacing:0}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:12px}
+
+/* PIPELINE — niche specific HVAC stages */
+.pipe-board{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;overflow-x:auto}
+.pipe-col-header{font-size:10px;font-weight:600;color:var(--ink3);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between}
+.pipe-col-count{font-size:9px;background:var(--bg3);color:var(--ink4);padding:1px 6px;border-radius:10px}
+.pipe-card{background:var(--bg3);border:1px solid var(--bdr);border-radius:var(--r);padding:9px 10px;margin-bottom:6px;cursor:pointer;transition:all 0.15s}
+.pipe-card:hover{border-color:var(--amber);background:#fff}
+.pc-name{font-size:12px;font-weight:500;color:var(--ink)}
+.pc-detail{font-size:11px;color:var(--ink3);margin-top:2px}
+.pc-val{font-size:11px;color:var(--ink2);font-weight:500;margin-top:5px}
+.pc-tag{display:inline-block;font-size:9px;font-weight:500;padding:2px 6px;border-radius:10px;margin-top:4px}
+.tag-emergency{background:var(--red-l);color:var(--red)}
+.tag-follow{background:var(--amber-b);color:var(--amber)}
+.tag-booked{background:var(--green-b);color:var(--green)}
+.tag-done{background:var(--blue-b);color:var(--blue)}
+
+/* INBOX */
+.inbox-item{display:flex;gap:10px;padding:10px;border-radius:var(--r);cursor:pointer;transition:background 0.1s;margin-bottom:4px}
+.inbox-item:hover{background:var(--bg3)}
+.inbox-item.unread{background:var(--amber-l);border:1px solid rgba(217,119,6,0.1)}
+.i-av{width:32px;height:32px;border-radius:50%;background:var(--bg4);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--ink3);flex-shrink:0;font-weight:500}
+.i-name{font-size:13px;font-weight:500;color:var(--ink);display:flex;align-items:center;gap:6px}
+.i-preview{font-size:12px;color:var(--ink3);margin-top:2px}
+.i-time{font-size:10px;color:var(--ink4);margin-left:auto;flex-shrink:0}
+.pulse-tag{font-size:9px;font-weight:600;background:var(--green-b);color:var(--green);padding:1px 6px;border-radius:10px}
+.channel-tag{font-size:9px;background:var(--bg3);color:var(--ink4);padding:1px 6px;border-radius:10px}
+
+/* LEADS / CONTACTS */
+.lead-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--bdr)}
+.lead-row:last-child{border-bottom:none}
+.l-av{width:28px;height:28px;border-radius:50%;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--ink3);flex-shrink:0;font-weight:500}
+.l-name{font-size:13px;font-weight:500;color:var(--ink);flex:1}
+.l-sub{font-size:11px;color:var(--ink4)}
+.score-pill{font-size:10px;font-weight:600;padding:2px 8px;border-radius:100px}
+.score-hot{background:var(--red-l);color:var(--red)}
+.score-warm{background:var(--amber-b);color:var(--amber)}
+.score-cool{background:var(--blue-l);color:var(--blue)}
+
+/* CALENDAR */
+.cal-header{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:8px}
+.cal-day-name{font-size:10px;font-weight:600;color:var(--ink4);text-align:center;text-transform:uppercase;letter-spacing:0.05em;padding:4px 0}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal-cell{min-height:60px;background:var(--bg3);border-radius:6px;padding:6px;cursor:pointer;transition:background 0.1s;border:1px solid transparent}
+.cal-cell:hover{background:var(--bg4)}
+.cal-cell.today{border-color:var(--amber);background:var(--amber-l)}
+.cal-cell.has-event{background:#fff;border-color:var(--bdr2)}
+.cal-num{font-size:11px;font-weight:500;color:var(--ink3)}
+.cal-cell.today .cal-num{color:var(--amber);font-weight:600}
+.cal-event{font-size:9px;font-weight:500;padding:2px 4px;border-radius:3px;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ev-amber{background:var(--amber-b);color:var(--amber)}
+.ev-green{background:var(--green-b);color:var(--green)}
+.ev-blue{background:var(--blue-b);color:var(--blue)}
+
+/* NICHE FEATURES — home services specific */
+.niche-feature{background:linear-gradient(135deg,var(--amber-l),#fff);border:1px solid rgba(217,119,6,0.2);border-radius:var(--r-lg);padding:14px 16px;margin-bottom:12px}
+.nf-header{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.nf-icon{width:28px;height:28px;border-radius:7px;background:var(--amber-b);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.nf-title{font-size:13px;font-weight:500;color:var(--amber)}
+.nf-body{font-size:12px;color:var(--ink2);line-height:1.6}
+.nf-stat{display:flex;gap:16px;margin-top:10px;padding-top:10px;border-top:1px solid rgba(217,119,6,0.15)}
+.nf-stat-item{text-align:center}
+.nf-stat-val{font-size:16px;font-weight:600;color:var(--amber)}
+.nf-stat-label{font-size:10px;color:var(--ink4)}
+
+/* UPCOMING JOBS */
+.job-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--bdr)}
+.job-row:last-child{border-bottom:none}
+.job-date{width:44px;text-align:center;flex-shrink:0}
+.job-day{font-size:18px;font-weight:600;color:var(--ink);line-height:1}
+.job-month{font-size:10px;color:var(--ink4);text-transform:uppercase}
+.job-info{flex:1}
+.job-name{font-size:13px;font-weight:500;color:var(--ink)}
+.job-detail{font-size:11px;color:var(--ink3);margin-top:1px}
+.job-val{font-size:13px;font-weight:600;color:var(--ink)}
+.job-status{font-size:10px;font-weight:500;padding:3px 8px;border-radius:100px}
+.js-confirmed{background:var(--green-b);color:var(--green)}
+.js-pending{background:var(--amber-b);color:var(--amber)}
+
+/* REVIEWS */
+.review-row{padding:10px 0;border-bottom:1px solid var(--bdr)}
+.review-row:last-child{border-bottom:none}
+.review-stars{color:var(--amber);font-size:12px;margin-bottom:3px}
+.review-name{font-size:12px;font-weight:500;color:var(--ink)}
+.review-text{font-size:12px;color:var(--ink3);margin-top:3px;line-height:1.5}
+.review-date{font-size:10px;color:var(--ink4);margin-top:4px}
+.review-response{background:var(--bg3);border-radius:var(--r);padding:7px 10px;margin-top:6px;font-size:11px;color:var(--ink3);border-left:2px solid var(--amber)}
+
+/* DATA TABLE */
+.data-table{width:100%;border-collapse:collapse}
+.data-table th{font-size:10px;font-weight:600;color:var(--ink4);text-transform:uppercase;letter-spacing:0.06em;padding:6px 8px;text-align:left;border-bottom:1px solid var(--bdr)}
+.data-table td{font-size:12px;color:var(--ink3);padding:9px 8px;border-bottom:1px solid var(--bdr)}
+.data-table tr:last-child td{border-bottom:none}
+.data-table td:first-child{color:var(--ink);font-weight:500}
+
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(0,0,0,0.12);border-radius:2px}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR — shows agency brand, not AgentIQ -->
+<div class="topbar">
+  <div class="topbar-logo">Apex<span>Pro</span></div>
+  <div class="topbar-divider"></div>
+  <div class="topbar-company">Houston HVAC Co.</div>
+  <div class="topbar-niche">Home Services</div>
+  <div class="topbar-right">
+    <div class="pulse-badge"><span class="pulse-dot"></span>AI active · 8 leads today</div>
+    <div class="user-chip"><div class="user-av">RH</div><div class="user-name">Robert H.</div></div>
+  </div>
+</div>
+
+<div class="app-body">
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="nav-group">
+    <div class="nav-group-label">Overview</div>
+    <div class="nav-item active" onclick="nav('home',this)"><div class="nav-icon">⊞</div>Home</div>
+    <div class="nav-item" onclick="nav('inbox',this)"><div class="nav-icon">✉</div>Inbox<span class="nav-badge">5</span></div>
+  </div>
+  <div class="nav-group">
+    <div class="nav-group-label">Jobs & leads</div>
+    <div class="nav-item" onclick="nav('pipeline',this)"><div class="nav-icon">◈</div>Pipeline</div>
+    <div class="nav-item" onclick="nav('contacts',this)"><div class="nav-icon">◎</div>Contacts</div>
+    <div class="nav-item" onclick="nav('calendar',this)"><div class="nav-icon">◷</div>Calendar</div>
+    <div class="nav-item" onclick="nav('jobs',this)"><div class="nav-icon">🔧</div>Upcoming jobs</div>
+  </div>
+  <div class="nav-group">
+    <div class="nav-group-label">Home Services AI</div>
+    <div class="nav-item" onclick="nav('emergency',this)"><div class="nav-icon">🚨</div>Emergency recovery<span class="nav-badge nav-badge-green">ON</span></div>
+    <div class="nav-item" onclick="nav('maintenance',this)"><div class="nav-icon">📅</div>Maintenance engine</div>
+    <div class="nav-item" onclick="nav('seasonal',this)"><div class="nav-icon">🌡️</div>Seasonal forecast</div>
+  </div>
+  <div class="nav-group">
+    <div class="nav-group-label">Business</div>
+    <div class="nav-item" onclick="nav('reviews',this)"><div class="nav-icon">★</div>Reviews</div>
+    <div class="nav-item" onclick="nav('reports',this)"><div class="nav-icon">↗</div>Reports</div>
+    <div class="nav-item" onclick="nav('invoices',this)"><div class="nav-icon">$</div>Invoices</div>
+  </div>
+  <div class="sidebar-footer">
+    <div class="powered-by">Powered by <strong>Apex Marketing</strong></div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+<!-- HOME -->
+<div class="page active" id="page-home">
+  <div class="page-header">
+    <div><div class="page-title">Good morning, Robert</div><div class="page-sub">Monday, 6 Apr · AI handled 8 leads overnight · 3 jobs scheduled this week</div></div>
+    <div class="header-actions"><button class="btn btn-primary">+ New lead</button></div>
+  </div>
+  <div class="metrics">
+    <div class="metric"><div class="metric-label">Leads this month</div><div class="metric-val">14</div><div class="metric-change up">▲ +4 vs last month</div></div>
+    <div class="metric"><div class="metric-label">Jobs booked</div><div class="metric-val">9</div><div class="metric-change up">▲ 64% conversion</div></div>
+    <div class="metric"><div class="metric-label">Revenue (30d)</div><div class="metric-val">$18.2K</div><div class="metric-change up">▲ +$3.1K vs last month</div></div>
+    <div class="metric"><div class="metric-label">Google reviews</div><div class="metric-val">4.9 ⭐</div><div class="metric-change up">▲ +6 this month</div></div>
+  </div>
+
+  <!-- EMERGENCY RECOVERY FEATURE — unique to home services -->
+  <div class="niche-feature">
+    <div class="nf-header">
+      <div class="nf-icon">🚨</div>
+      <div><div class="nf-title">Emergency call recovery — active last night</div></div>
+    </div>
+    <div class="nf-body">James Mitchell called at 2:13am about a broken AC unit. Your AI responded in 34 seconds, confirmed it was an emergency, and dispatched a technician automatically. Without this, that job would have gone to a competitor by morning.</div>
+    <div class="nf-stat">
+      <div class="nf-stat-item"><div class="nf-stat-val">34s</div><div class="nf-stat-label">Response time</div></div>
+      <div class="nf-stat-item"><div class="nf-stat-val">$340</div><div class="nf-stat-label">Job value recovered</div></div>
+      <div class="nf-stat-item"><div class="nf-stat-val">8</div><div class="nf-stat-label">Recoveries this month</div></div>
+      <div class="nf-stat-item"><div class="nf-stat-val">$2.1K</div><div class="nf-stat-label">Total revenue saved</div></div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">Upcoming jobs this week</div>
+      <div class="job-row">
+        <div class="job-date"><div class="job-day">7</div><div class="job-month">Apr</div></div>
+        <div class="job-info"><div class="job-name">Linda Torres — AC tune-up</div><div class="job-detail">2847 Oak Street · Tech: Mike R.</div></div>
+        <div class="job-val">$180</div>
+        <div class="job-status js-confirmed">Confirmed</div>
+      </div>
+      <div class="job-row">
+        <div class="job-date"><div class="job-day">9</div><div class="job-month">Apr</div></div>
+        <div class="job-info"><div class="job-name">David Rodriguez — HVAC install</div><div class="job-detail">5 Elm Drive · Full day · Crew of 3</div></div>
+        <div class="job-val">$6,800</div>
+        <div class="job-status js-confirmed">Confirmed</div>
+      </div>
+      <div class="job-row">
+        <div class="job-date"><div class="job-day">10</div><div class="job-month">Apr</div></div>
+        <div class="job-info"><div class="job-name">Amy Wilson — Duct cleaning</div><div class="job-detail">1209 Pine Ave · 3 hrs</div></div>
+        <div class="job-val">$380</div>
+        <div class="job-status js-pending">Awaiting confirm</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Recent inbox <span class="card-link" onclick="nav('inbox',null)">View all →</span></div>
+      <div class="inbox-item unread">
+        <div class="i-av">JM</div>
+        <div style="flex:1;min-width:0">
+          <div class="i-name">James Mitchell <span class="pulse-tag">AI handled</span></div>
+          <div class="i-preview">Emergency AC — dispatched overnight ✓</div>
+        </div>
+        <div class="i-time">2:14am</div>
+      </div>
+      <div class="inbox-item">
+        <div class="i-av">RC</div>
+        <div style="flex:1;min-width:0">
+          <div class="i-name">Rob Chen <span class="channel-tag">SMS</span></div>
+          <div class="i-preview">Question about the HVAC replacement estimate</div>
+        </div>
+        <div class="i-time">8:45am</div>
+      </div>
+      <div class="inbox-item">
+        <div class="i-av">KS</div>
+        <div style="flex:1;min-width:0">
+          <div class="i-name">Karen Smith <span class="pulse-tag">Review sent</span></div>
+          <div class="i-preview">Left 5-star review on Google ⭐⭐⭐⭐⭐</div>
+        </div>
+        <div class="i-time">10:12am</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Maintenance reminders due this month — 11 customers</div>
+    <table class="data-table">
+      <thead><tr><th>Customer</th><th>Equipment</th><th>Last service</th><th>Due date</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td>Patricia Green</td><td>Carrier AC Unit</td><td>Apr 2025</td><td>Apr 15, 2026</td><td><span style="color:var(--amber);font-size:11px">Reminder sent</span></td></tr>
+        <tr><td>Tom Kowalski</td><td>Lennox Furnace</td><td>Apr 2025</td><td>Apr 18, 2026</td><td><span style="color:var(--ink4);font-size:11px">Pending</span></td></tr>
+        <tr><td>Sandra Cole</td><td>Trane HVAC System</td><td>May 2025</td><td>May 3, 2026</td><td><span style="color:var(--ink4);font-size:11px">Upcoming</span></td></tr>
+        <tr><td>Marcus Webb</td><td>Rheem Water Heater</td><td>May 2025</td><td>May 7, 2026</td><td><span style="color:var(--ink4);font-size:11px">Upcoming</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- PIPELINE — HVAC specific stages -->
+<div class="page" id="page-pipeline">
+  <div class="page-header">
+    <div><div class="page-title">Pipeline</div><div class="page-sub">HVAC jobs pipeline · New Lead → Estimate → Scheduled → Complete → Review</div></div>
+    <div class="header-actions"><button class="btn btn-primary">+ New lead</button></div>
+  </div>
+  <div class="card" style="overflow-x:auto">
+    <div class="pipe-board" style="min-width:760px">
+      <div>
+        <div class="pipe-col-header">New lead <span class="pipe-col-count">4</span></div>
+        <div class="pipe-card"><div class="pc-name">James Mitchell</div><div class="pc-detail">Emergency AC · 4729 Maple Dr</div><div class="pc-val">Est. $340</div><div class="pc-tag tag-emergency">Emergency</div></div>
+        <div class="pipe-card"><div class="pc-name">Linda Torres</div><div class="pc-detail">AC tune-up inquiry</div><div class="pc-val">Est. $180</div><div class="pc-tag tag-booked">AI qualified</div></div>
+        <div class="pipe-card"><div class="pc-name">Frank Diaz</div><div class="pc-detail">Heating system check</div><div class="pc-val">Est. $240</div></div>
+        <div class="pipe-card"><div class="pc-name">Mary Johnson</div><div class="pc-detail">New AC install enquiry</div><div class="pc-val">Est. $4,800+</div><div class="pc-tag tag-follow">Hot lead</div></div>
+      </div>
+      <div>
+        <div class="pipe-col-header">Estimate sent <span class="pipe-col-count">3</span></div>
+        <div class="pipe-card"><div class="pc-name">Rob Chen</div><div class="pc-detail">HVAC replacement</div><div class="pc-val">$4,200 · Sent 2d ago</div><div class="pc-tag tag-follow">Follow-up due</div></div>
+        <div class="pipe-card"><div class="pc-name">Amy Wilson</div><div class="pc-detail">Duct cleaning + service</div><div class="pc-val">$380 · Sent today</div></div>
+        <div class="pipe-card"><div class="pc-name">Greg Palmer</div><div class="pc-detail">AC capacitor repair</div><div class="pc-val">$290 · Sent 3d ago</div><div class="pc-tag tag-follow">AI following up</div></div>
+      </div>
+      <div>
+        <div class="pipe-col-header">Estimate approved <span class="pipe-col-count">1</span></div>
+        <div class="pipe-card"><div class="pc-name">Amy Wilson</div><div class="pc-detail">Duct cleaning approved</div><div class="pc-val">$380 confirmed</div><div class="pc-tag tag-booked">Schedule now</div></div>
+      </div>
+      <div>
+        <div class="pipe-col-header">Job scheduled <span class="pipe-col-count">2</span></div>
+        <div class="pipe-card"><div class="pc-name">David Rodriguez</div><div class="pc-detail">HVAC install · Thu Apr 9</div><div class="pc-val">$6,800</div><div class="pc-tag tag-booked">Reminder sent</div></div>
+        <div class="pipe-card"><div class="pc-name">Linda Torres</div><div class="pc-detail">AC tune-up · Mon Apr 7</div><div class="pc-val">$180</div><div class="pc-tag tag-booked">Tomorrow</div></div>
+      </div>
+      <div>
+        <div class="pipe-col-header">Completed <span class="pipe-col-count">9</span></div>
+        <div class="pipe-card"><div class="pc-name">Karen Smith</div><div class="pc-detail">AC repair · Apr 4</div><div class="pc-val">$340 paid</div><div class="pc-tag tag-done">Review ⭐⭐⭐⭐⭐</div></div>
+        <div class="pipe-card"><div class="pc-name">Patricia Green</div><div class="pc-detail">Tune-up · Apr 2</div><div class="pc-val">$180 paid</div><div class="pc-tag tag-done">Review sent</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- INBOX -->
+<div class="page" id="page-inbox">
+  <div class="page-header">
+    <div><div class="page-title">Inbox</div><div class="page-sub">All conversations · SMS, Email, and DMs · 5 need your attention</div></div>
+    <div class="header-actions">
+      <select class="btn btn-ghost" style="font-family:var(--sans)"><option>All channels</option><option>SMS</option><option>Email</option></select>
+    </div>
+  </div>
+  <div class="grid-2">
+    <div>
+      <div style="font-size:11px;font-weight:600;color:var(--ink3);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px">Needs your reply</div>
+      <div class="inbox-item unread"><div class="i-av">RC</div><div style="flex:1;min-width:0"><div class="i-name">Rob Chen <span class="channel-tag">SMS</span></div><div class="i-preview">One question about the Carrier vs Trane for the replacement — which do you recommend for my home size?</div></div><div class="i-time">8:45am</div></div>
+      <div class="inbox-item unread"><div class="i-av">TK</div><div style="flex:1;min-width:0"><div class="i-name">Tom Kowalski <span class="channel-tag">SMS</span></div><div class="i-preview">What shingles are included in the estimate you sent?</div></div><div class="i-time">9:20am</div></div>
+      <div class="inbox-item unread"><div class="i-av">MJ</div><div style="flex:1;min-width:0"><div class="i-name">Mary Johnson <span class="channel-tag">Email</span></div><div class="i-preview">Hi, I got your estimate — can you do financing?</div></div><div class="i-time">10:30am</div></div>
+    </div>
+    <div>
+      <div style="font-size:11px;font-weight:600;color:var(--ink3);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px">AI handled — no action needed</div>
+      <div class="inbox-item"><div class="i-av">JM</div><div style="flex:1;min-width:0"><div class="i-name">James Mitchell <span class="pulse-tag">Dispatched</span></div><div class="i-preview">Emergency AC at 2am — AI responded, confirmed emergency, dispatched tech</div></div><div class="i-time">2:14am</div></div>
+      <div class="inbox-item"><div class="i-av">LT</div><div style="flex:1;min-width:0"><div class="i-name">Linda Torres <span class="pulse-tag">Booked</span></div><div class="i-preview">AC tune-up booked for Monday — AI handled full scheduling</div></div><div class="i-time">7:30am</div></div>
+      <div class="inbox-item"><div class="i-av">KS</div><div style="flex:1;min-width:0"><div class="i-name">Karen Smith <span class="pulse-tag">Review left</span></div><div class="i-preview">Left 5-star Google review — AI sent personalised request</div></div><div class="i-time">10:12am</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- CONTACTS -->
+<div class="page" id="page-contacts">
+  <div class="page-header">
+    <div><div class="page-title">Contacts</div><div class="page-sub">All customers and leads · AI-scored by likelihood to book</div></div>
+    <div class="header-actions"><input type="text" placeholder="Search contacts..." style="font-family:var(--sans);font-size:12px;padding:7px 12px;border:1px solid var(--bdr2);border-radius:var(--r);background:var(--bg2);color:var(--ink);outline:none;width:200px"><button class="btn btn-primary">+ Add contact</button></div>
+  </div>
+  <div class="card">
+    <table class="data-table">
+      <thead><tr><th>Name</th><th>Phone</th><th>Equipment</th><th>Last job</th><th>AI Score</th><th>Next action</th></tr></thead>
+      <tbody>
+        <tr><td>James Mitchell</td><td>555-0192</td><td>Carrier AC Unit</td><td>Last night</td><td><span class="score-pill score-hot">Hot</span></td><td style="color:var(--amber)">Follow-up call</td></tr>
+        <tr><td>David Rodriguez</td><td>555-0847</td><td>HVAC System</td><td>Scheduled Apr 9</td><td><span class="score-pill score-warm">Warm</span></td><td style="color:var(--ink4)">Pre-job reminder</td></tr>
+        <tr><td>Rob Chen</td><td>555-0312</td><td>Old Lennox unit</td><td>Estimate sent</td><td><span class="score-pill score-hot">Hot</span></td><td style="color:var(--amber)">Close estimate</td></tr>
+        <tr><td>Karen Smith</td><td>555-0671</td><td>Trane AC</td><td>Apr 4 — completed</td><td><span class="score-pill score-cool">Loyal</span></td><td style="color:var(--ink4)">Maintenance Apr 25</td></tr>
+        <tr><td>Patricia Green</td><td>555-0234</td><td>Carrier Furnace</td><td>Apr 2 — completed</td><td><span class="score-pill score-cool">Loyal</span></td><td style="color:var(--ink4)">Review sent</td></tr>
+        <tr><td>Linda Torres</td><td>555-0558</td><td>Rheem AC</td><td>Booked Apr 7</td><td><span class="score-pill score-warm">Warm</span></td><td style="color:var(--ink4)">Reminder tomorrow</td></tr>
+        <tr><td>Amy Wilson</td><td>555-0789</td><td>Ductwork</td><td>Estimate approved</td><td><span class="score-pill score-hot">Hot</span></td><td style="color:var(--amber)">Schedule job</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- CALENDAR -->
+<div class="page" id="page-calendar">
+  <div class="page-header">
+    <div><div class="page-title">Calendar</div><div class="page-sub">April 2026 · 3 jobs scheduled this week</div></div>
+    <div class="header-actions"><button class="btn btn-ghost">← March</button><button class="btn btn-ghost">May →</button><button class="btn btn-primary">+ Book job</button></div>
+  </div>
+  <div class="card">
+    <div class="cal-header">
+      <div class="cal-day-name">Mon</div><div class="cal-day-name">Tue</div><div class="cal-day-name">Wed</div>
+      <div class="cal-day-name">Thu</div><div class="cal-day-name">Fri</div><div class="cal-day-name">Sat</div><div class="cal-day-name">Sun</div>
+    </div>
+    <div class="cal-grid">
+      <div class="cal-cell"><div class="cal-num">31</div></div>
+      <div class="cal-cell"><div class="cal-num">1</div></div>
+      <div class="cal-cell has-event"><div class="cal-num">2</div><div class="cal-event ev-green">Patricia — Tune-up</div></div>
+      <div class="cal-cell has-event"><div class="cal-num">3</div><div class="cal-event ev-green">Emergency call</div></div>
+      <div class="cal-cell has-event"><div class="cal-num">4</div><div class="cal-event ev-green">Karen — AC repair</div></div>
+      <div class="cal-cell"><div class="cal-num">5</div></div>
+      <div class="cal-cell"><div class="cal-num">6</div></div>
+      <div class="cal-cell today has-event"><div class="cal-num">7</div><div class="cal-event ev-amber">Linda — AC tune-up</div></div>
+      <div class="cal-cell"><div class="cal-num">8</div></div>
+      <div class="cal-cell has-event"><div class="cal-num">9</div><div class="cal-event ev-amber">David — HVAC install</div><div class="cal-event ev-blue">$6,800 · Full day</div></div>
+      <div class="cal-cell has-event"><div class="cal-num">10</div><div class="cal-event ev-amber">Amy — Duct clean</div></div>
+      <div class="cal-cell"><div class="cal-num">11</div></div>
+      <div class="cal-cell"><div class="cal-num">12</div></div>
+      <div class="cal-cell"><div class="cal-num">13</div></div>
+      <div class="cal-cell"><div class="cal-num">14</div></div>
+      <div class="cal-cell"><div class="cal-num">15</div></div>
+      <div class="cal-cell has-event"><div class="cal-num">16</div><div class="cal-event ev-blue">Rob Chen — HVAC</div></div>
+      <div class="cal-cell"><div class="cal-num">17</div></div>
+      <div class="cal-cell"><div class="cal-num">18</div></div>
+      <div class="cal-cell"><div class="cal-num">19</div></div>
+      <div class="cal-cell"><div class="cal-num">20</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- REVIEWS -->
+<div class="page" id="page-reviews">
+  <div class="page-header">
+    <div><div class="page-title">Reviews</div><div class="page-sub">Google reviews · 4.9 avg · 31 total · AI writes all responses</div></div>
+    <div class="header-actions"><button class="btn btn-primary">Request review</button></div>
+  </div>
+  <div class="metrics" style="grid-template-columns:repeat(3,1fr)">
+    <div class="metric"><div class="metric-label">Average rating</div><div class="metric-val">4.9 ⭐</div><div class="metric-change up">▲ +0.1 this month</div></div>
+    <div class="metric"><div class="metric-label">Reviews this month</div><div class="metric-val">6</div><div class="metric-change up">▲ AI sent 31 requests</div></div>
+    <div class="metric"><div class="metric-label">Response rate</div><div class="metric-val">100%</div><div class="metric-change up">▲ AI responds to all</div></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Recent reviews</div>
+    <div class="review-row">
+      <div class="review-stars">⭐⭐⭐⭐⭐</div>
+      <div class="review-name">Karen Smith · Apr 5, 2026</div>
+      <div class="review-text">"Mike was amazing — showed up on time, fixed our AC in under an hour, and explained everything clearly. Best HVAC service we've had in years!"</div>
+      <div class="review-response">AI response sent: "Thank you Karen! We're so glad Mike could get your AC running quickly — staying cool is our priority. We look forward to serving you again!"</div>
+    </div>
+    <div class="review-row">
+      <div class="review-stars">⭐⭐⭐⭐⭐</div>
+      <div class="review-name">Patricia Green · Apr 3, 2026</div>
+      <div class="review-text">"Great annual tune-up service as always. The AI reminder was a nice touch — I completely forgot it was due!"</div>
+      <div class="review-response">AI response sent: "Thanks Patricia! We're glad the reminder was helpful — that's exactly what it's there for. See you next year!"</div>
+    </div>
+    <div class="review-row">
+      <div class="review-stars">⭐⭐⭐⭐</div>
+      <div class="review-name">Frank Diaz · Mar 28, 2026</div>
+      <div class="review-text">"Good service overall. Took a bit longer than expected but the technician was professional and the work was quality."</div>
+      <div class="review-response">AI response sent: "Thank you Frank — we appreciate your patience and your feedback. We're always working to improve our timing. Hope to serve you again soon!"</div>
+    </div>
+  </div>
+</div>
+
+<!-- EMERGENCY RECOVERY — unique niche feature -->
+<div class="page" id="page-emergency">
+  <div class="page-header">
+    <div><div class="page-title">Emergency call recovery</div><div class="page-sub">AI-exclusive feature · Home Services accounts only</div></div>
+  </div>
+  <div class="niche-feature">
+    <div class="nf-header"><div class="nf-icon">🚨</div><div><div class="nf-title">How it works</div></div></div>
+    <div class="nf-body">When a customer calls and nobody answers, your AI texts them within 30 seconds. It asks if it's an emergency or can wait, qualifies the urgency, and either dispatches a tech or schedules a next-day appointment — all without you waking up. HVAC companies lose an average of $250,000/year in missed after-hours leads.</div>
+    <div class="nf-stat">
+      <div class="nf-stat-item"><div class="nf-stat-val">8</div><div class="nf-stat-label">Recoveries this month</div></div>
+      <div class="nf-stat-item"><div class="nf-stat-val">$2,100</div><div class="nf-stat-label">Revenue recovered</div></div>
+      <div class="nf-stat-item"><div class="nf-stat-val">34s</div><div class="nf-stat-label">Avg response time</div></div>
+      <div class="nf-stat-item"><div class="nf-stat-val">100%</div><div class="nf-stat-label">Uptime</div></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">Recovery log this month</div>
+    <table class="data-table">
+      <thead><tr><th>Customer</th><th>Time</th><th>Type</th><th>Outcome</th><th>Value</th></tr></thead>
+      <tbody>
+        <tr><td>James Mitchell</td><td>2:13am Apr 6</td><td>Emergency AC</td><td style="color:var(--green)">Tech dispatched</td><td>$340</td></tr>
+        <tr><td>Susan Park</td><td>11:47pm Apr 3</td><td>No heating</td><td style="color:var(--green)">Next-day booked</td><td>$280</td></tr>
+        <tr><td>Tom Watts</td><td>9:14pm Apr 1</td><td>AC not cooling</td><td style="color:var(--green)">Next-day booked</td><td>$220</td></tr>
+        <tr><td>Elena Cruz</td><td>7:32pm Mar 29</td><td>Emergency heat</td><td style="color:var(--green)">Tech dispatched</td><td>$410</td></tr>
+        <tr><td>Brian Cole</td><td>10:55pm Mar 27</td><td>AC trip</td><td style="color:var(--amber)">Left voicemail</td><td>—</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- PLACEHOLDER PAGES -->
+<div class="page" id="page-jobs"><div style="padding:20px"><div class="page-header"><div><div class="page-title">Upcoming jobs</div></div></div><div class="card" style="text-align:center;padding:48px"><div style="font-size:14px;color:var(--ink2)">Full job management view — coming in full build</div></div></div></div>
+<div class="page" id="page-maintenance"><div style="padding:20px"><div class="page-header"><div><div class="page-title">Maintenance engine</div></div></div><div class="card" style="text-align:center;padding:48px"><div style="font-size:14px;color:var(--ink2)">Maintenance reminder engine — full details coming in build</div></div></div></div>
+<div class="page" id="page-seasonal"><div style="padding:20px"><div class="page-header"><div><div class="page-title">Seasonal demand forecast</div></div></div><div class="card" style="text-align:center;padding:48px"><div style="font-size:14px;color:var(--ink2)">Seasonal AI forecasting — coming in build</div></div></div></div>
+<div class="page" id="page-reports"><div style="padding:20px"><div class="page-header"><div><div class="page-title">Reports</div></div></div><div class="card" style="text-align:center;padding:48px"><div style="font-size:14px;color:var(--ink2)">AI-written weekly reports — coming in build</div></div></div></div>
+<div class="page" id="page-invoices"><div style="padding:20px"><div class="page-header"><div><div class="page-title">Invoices</div></div></div><div class="card" style="text-align:center;padding:48px"><div style="font-size:14px;color:var(--ink2)">Invoice management — coming in build</div></div></div></div>
+
+</div>
+</div>
+
+<script>
+function nav(page, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const pg = document.getElementById('page-' + page);
+  if (pg) pg.classList.add('active');
+  if (el) el.classList.add('active');
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,1117 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: AgentIQ CRM API specification
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: agency
+    description: Agency-level operations
+  - name: accounts
+    description: Client account operations
+  - name: contacts
+    description: Contact management
+  - name: pipeline
+    description: Pipeline and deal management
+  - name: inbox
+    description: Unified inbox
+  - name: automations
+    description: Flow automations
+  - name: calendar
+    description: Calendar and bookings
+  - name: reviews
+    description: Reputation management
+  - name: reports
+    description: Analytics and reports
+  - name: pulse
+    description: AI Pulse agent activity
+
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  # Agency
+  /agency/stats:
+    get:
+      operationId: getAgencyStats
+      tags: [agency]
+      summary: Get agency-level stats
+      responses:
+        "200":
+          description: Agency stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AgencyStats"
+
+  /agency/pulse-activity:
+    get:
+      operationId: getAgencyPulseActivity
+      tags: [agency]
+      summary: Get recent Pulse AI activity across all accounts
+      responses:
+        "200":
+          description: Pulse activity list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PulseEvent"
+
+  /agency/inbox:
+    get:
+      operationId: getAgencyInbox
+      tags: [agency]
+      summary: Get all inbox messages across all accounts
+      responses:
+        "200":
+          description: Agency inbox messages
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AgencyInboxMessage"
+
+  /agency/flows:
+    get:
+      operationId: getAgencyFlows
+      tags: [agency]
+      summary: Get all flows across all accounts grouped by niche
+      responses:
+        "200":
+          description: Agency flows
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AgencyFlows"
+
+  /agency/reports:
+    get:
+      operationId: getAgencyReports
+      tags: [agency]
+      summary: Get agency-wide performance reports
+      responses:
+        "200":
+          description: Agency reports
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AgencyReports"
+
+  # Accounts
+  /accounts:
+    get:
+      operationId: listAccounts
+      tags: [accounts]
+      summary: List all client accounts
+      responses:
+        "200":
+          description: Accounts list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Account"
+    post:
+      operationId: createAccount
+      tags: [accounts]
+      summary: Create a new account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateAccountBody"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Account"
+
+  /accounts/{accountId}:
+    get:
+      operationId: getAccount
+      tags: [accounts]
+      summary: Get a single account
+      parameters:
+        - name: accountId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Account
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Account"
+
+  /accounts/{accountId}/stats:
+    get:
+      operationId: getAccountStats
+      tags: [accounts]
+      summary: Get stats for an account
+      parameters:
+        - name: accountId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Account stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AccountStats"
+
+  # Contacts
+  /accounts/{accountId}/contacts:
+    get:
+      operationId: listContacts
+      tags: [contacts]
+      summary: List contacts for an account
+      parameters:
+        - name: accountId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Contacts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Contact"
+    post:
+      operationId: createContact
+      tags: [contacts]
+      summary: Create a contact
+      parameters:
+        - name: accountId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateContactBody"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Contact"
+
+  # Pipeline
+  /accounts/{accountId}/pipeline:
+    get:
+      operationId: getPipeline
+      tags: [pipeline]
+      summary: Get pipeline deals for an account
+      parameters:
+        - name: accountId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Pipeline
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Pipeline"
+
+  /accounts/{accountId}/pipeline/deals:
+    post:
+      operationId: createDeal
+      tags: [pipeline]
+      summary: Create a pipeline deal
+      parameters:
+        - name: accountId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateDealBody"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Deal"
+
+  /accounts/{accountId}/pipeline/deals/{dealId}:
+    patch:
+      operationId: updateDeal
+      tags: [pipeline]
+      summary: Update a deal (stage, value, etc.)
+      parameters:
+        - name: accountId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: dealId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateDealBody"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Deal"
+
+  # Inbox
+  /accounts/{accountId}/inbox:
+    get:
+      operationId: listInboxMessages
+      tags: [inbox]
+      summary: List inbox messages
+      parameters:
+        - name: accountId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Messages
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/InboxMessage"
+
+  # Automations / Flows
+  /accounts/{accountId}/flows:
+    get:
+      operationId: listFlows
+      tags: [automations]
+      summary: List automation flows
+      parameters:
+        - name: accountId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Flows
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Flow"
+
+  /accounts/{accountId}/flows/{flowId}/toggle:
+    patch:
+      operationId: toggleFlow
+      tags: [automations]
+      summary: Toggle a flow on/off
+      parameters:
+        - name: accountId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: flowId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Updated flow
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Flow"
+
+  # Calendar
+  /accounts/{accountId}/calendar:
+    get:
+      operationId: listAppointments
+      tags: [calendar]
+      summary: List appointments/jobs
+      parameters:
+        - name: accountId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Appointments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Appointment"
+
+  # Reviews
+  /accounts/{accountId}/reviews:
+    get:
+      operationId: listReviews
+      tags: [reviews]
+      summary: List reviews
+      parameters:
+        - name: accountId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Reviews
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Review"
+
+  /accounts/{accountId}/reviews/summary:
+    get:
+      operationId: getReviewSummary
+      tags: [reviews]
+      summary: Get review stats summary
+      parameters:
+        - name: accountId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Review summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReviewSummary"
+
+  # Reports
+  /accounts/{accountId}/reports/overview:
+    get:
+      operationId: getReportsOverview
+      tags: [reports]
+      summary: Get reports overview data
+      parameters:
+        - name: accountId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Reports overview
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReportsOverview"
+
+  # Pulse
+  /accounts/{accountId}/pulse/activity:
+    get:
+      operationId: getPulseActivity
+      tags: [pulse]
+      summary: Get Pulse AI activity for an account
+      responses:
+        "200":
+          description: Pulse activity
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PulseEvent"
+      parameters:
+        - name: accountId
+          in: path
+          required: true
+          schema:
+            type: integer
+
+  # Niche-specific: Home Services
+  /accounts/{accountId}/seasonal-forecast:
+    get:
+      operationId: getSeasonalForecast
+      tags: [accounts]
+      summary: Get seasonal demand forecast (Home Services)
+      parameters:
+        - name: accountId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Seasonal forecast
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SeasonalForecast"
+
+  # Niche-specific: Med Spa
+  /accounts/{accountId}/memberships:
+    get:
+      operationId: listMemberships
+      tags: [accounts]
+      summary: List memberships/packages (Med Spa)
+      parameters:
+        - name: accountId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Memberships
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Membership"
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required: [status]
+
+    AgencyStats:
+      type: object
+      properties:
+        totalAccounts:
+          type: integer
+        activeAccounts:
+          type: integer
+        totalMrr:
+          type: number
+        totalLeadsToday:
+          type: integer
+        totalLeadsHandledByAi:
+          type: integer
+        homeServicesCount:
+          type: integer
+        medSpaCount:
+          type: integer
+      required: [totalAccounts, activeAccounts, totalMrr, totalLeadsToday, totalLeadsHandledByAi, homeServicesCount, medSpaCount]
+
+    PulseEvent:
+      type: object
+      properties:
+        id:
+          type: integer
+        accountId:
+          type: integer
+        accountName:
+          type: string
+        niche:
+          type: string
+          enum: [home_services, med_spa]
+        type:
+          type: string
+        description:
+          type: string
+        outcome:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+      required: [id, accountId, accountName, niche, type, description, timestamp]
+
+    AgencyInboxMessage:
+      type: object
+      properties:
+        id:
+          type: integer
+        accountId:
+          type: integer
+        accountName:
+          type: string
+        niche:
+          type: string
+          enum: [home_services, med_spa]
+        contactName:
+          type: string
+        channel:
+          type: string
+        preview:
+          type: string
+        isRead:
+          type: boolean
+        pulseHandled:
+          type: boolean
+        pulseTag:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, accountId, accountName, niche, contactName, channel, preview, isRead, pulseHandled, createdAt]
+
+    AgencyFlowItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: string
+        isActive:
+          type: boolean
+        fireCount:
+          type: integer
+        niche:
+          type: string
+          enum: [home_services, med_spa]
+      required: [id, name, description, isActive, fireCount, niche]
+
+    AgencyFlows:
+      type: object
+      properties:
+        homeServices:
+          type: array
+          items:
+            $ref: "#/components/schemas/AgencyFlowItem"
+        medSpa:
+          type: array
+          items:
+            $ref: "#/components/schemas/AgencyFlowItem"
+      required: [homeServices, medSpa]
+
+    AgencyAccountReport:
+      type: object
+      properties:
+        accountId:
+          type: integer
+        accountName:
+          type: string
+        niche:
+          type: string
+          enum: [home_services, med_spa]
+        leads:
+          type: integer
+        booked:
+          type: integer
+        conversionPct:
+          type: number
+        revenue:
+          type: number
+        reviewRating:
+          type: number
+        reviewCount:
+          type: integer
+      required: [accountId, accountName, niche, leads, booked, conversionPct, revenue, reviewRating, reviewCount]
+
+    AgencyReports:
+      type: object
+      properties:
+        totalLeads:
+          type: integer
+        pulseBookings:
+          type: integer
+        revenueRecovered:
+          type: number
+        reviewsGenerated:
+          type: integer
+        accounts:
+          type: array
+          items:
+            $ref: "#/components/schemas/AgencyAccountReport"
+      required: [totalLeads, pulseBookings, revenueRecovered, reviewsGenerated, accounts]
+
+    Account:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        niche:
+          type: string
+          enum: [home_services, med_spa]
+        subNiche:
+          type: string
+        agencyBrand:
+          type: string
+        status:
+          type: string
+          enum: [active, warning, inactive]
+        mrr:
+          type: number
+        leadsThisMonth:
+          type: integer
+        aiHandledPercent:
+          type: integer
+        primaryColor:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, name, niche, agencyBrand, status, mrr, leadsThisMonth, aiHandledPercent, createdAt]
+
+    CreateAccountBody:
+      type: object
+      properties:
+        name:
+          type: string
+        niche:
+          type: string
+          enum: [home_services, med_spa]
+        subNiche:
+          type: string
+        agencyBrand:
+          type: string
+        mrr:
+          type: number
+      required: [name, niche, agencyBrand]
+
+    AccountStats:
+      type: object
+      properties:
+        accountId:
+          type: integer
+        newLeads:
+          type: integer
+        leadsChange:
+          type: integer
+        revenue:
+          type: number
+        revenueChange:
+          type: number
+        aiHandled:
+          type: integer
+        aiHandledChange:
+          type: integer
+        avgResponseTime:
+          type: string
+        responseChange:
+          type: number
+        pipelineValue:
+          type: number
+        closedDeals:
+          type: integer
+        reviewRating:
+          type: number
+        totalReviews:
+          type: integer
+      required: [accountId, newLeads, leadsChange, revenue, revenueChange, aiHandled, aiHandledChange, avgResponseTime, responseChange, pipelineValue, closedDeals, reviewRating, totalReviews]
+
+    Contact:
+      type: object
+      properties:
+        id:
+          type: integer
+        accountId:
+          type: integer
+        name:
+          type: string
+        phone:
+          type: string
+        email:
+          type: string
+        score:
+          type: string
+          enum: [hot, warm, cool]
+        lastContact:
+          type: string
+          format: date-time
+        tags:
+          type: array
+          items:
+            type: string
+        address:
+          type: string
+        treatmentHistory:
+          type: array
+          items:
+            type: string
+        membershipStatus:
+          type: string
+      required: [id, accountId, name, score, lastContact, tags]
+
+    CreateContactBody:
+      type: object
+      properties:
+        name:
+          type: string
+        phone:
+          type: string
+        email:
+          type: string
+        address:
+          type: string
+      required: [name]
+
+    Pipeline:
+      type: object
+      properties:
+        accountId:
+          type: integer
+        niche:
+          type: string
+        stages:
+          type: array
+          items:
+            $ref: "#/components/schemas/PipelineStage"
+        totalValue:
+          type: number
+      required: [accountId, niche, stages, totalValue]
+
+    PipelineStage:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        deals:
+          type: array
+          items:
+            $ref: "#/components/schemas/Deal"
+      required: [id, name, deals]
+
+    Deal:
+      type: object
+      properties:
+        id:
+          type: integer
+        accountId:
+          type: integer
+        contactName:
+          type: string
+        title:
+          type: string
+        stage:
+          type: string
+        value:
+          type: number
+        tags:
+          type: array
+          items:
+            type: string
+        daysInStage:
+          type: integer
+        assignedTo:
+          type: string
+        serviceType:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, accountId, contactName, title, stage, value, tags, daysInStage, createdAt]
+
+    CreateDealBody:
+      type: object
+      properties:
+        contactName:
+          type: string
+        title:
+          type: string
+        stage:
+          type: string
+        value:
+          type: number
+        serviceType:
+          type: string
+      required: [contactName, title, stage]
+
+    UpdateDealBody:
+      type: object
+      properties:
+        stage:
+          type: string
+        value:
+          type: number
+        assignedTo:
+          type: string
+
+    InboxMessage:
+      type: object
+      properties:
+        id:
+          type: integer
+        accountId:
+          type: integer
+        contactName:
+          type: string
+        channel:
+          type: string
+          enum: [sms, email, instagram, facebook, webchat]
+        preview:
+          type: string
+        isUnread:
+          type: boolean
+        isAiHandled:
+          type: boolean
+        timestamp:
+          type: string
+          format: date-time
+        avatarInitials:
+          type: string
+      required: [id, accountId, contactName, channel, preview, isUnread, isAiHandled, timestamp, avatarInitials]
+
+    Flow:
+      type: object
+      properties:
+        id:
+          type: integer
+        accountId:
+          type: integer
+        name:
+          type: string
+        description:
+          type: string
+        isActive:
+          type: boolean
+        triggersThisMonth:
+          type: integer
+        category:
+          type: string
+        nicheSpecific:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+          nullable: true
+        updatedAt:
+          type: string
+          format: date-time
+          nullable: true
+      required: [id, accountId, name, description, isActive, triggersThisMonth, category, nicheSpecific]
+
+    Appointment:
+      type: object
+      properties:
+        id:
+          type: integer
+        accountId:
+          type: integer
+        contactName:
+          type: string
+        serviceType:
+          type: string
+        date:
+          type: string
+          format: date
+        time:
+          type: string
+        status:
+          type: string
+          enum: [confirmed, pending, completed, cancelled]
+        value:
+          type: number
+        assignedTo:
+          type: string
+        address:
+          type: string
+      required: [id, accountId, contactName, serviceType, date, time, status, value]
+
+    Review:
+      type: object
+      properties:
+        id:
+          type: integer
+        accountId:
+          type: integer
+        contactName:
+          type: string
+        rating:
+          type: integer
+        text:
+          type: string
+        source:
+          type: string
+          enum: [google, yelp, facebook]
+        isAiResponded:
+          type: boolean
+        aiResponse:
+          type: string
+        date:
+          type: string
+          format: date
+        serviceType:
+          type: string
+      required: [id, accountId, contactName, rating, text, source, isAiResponded, date]
+
+    ReviewSummary:
+      type: object
+      properties:
+        accountId:
+          type: integer
+        averageRating:
+          type: number
+        totalReviews:
+          type: integer
+        reviewsThisMonth:
+          type: integer
+        responseRate:
+          type: number
+        starBreakdown:
+          type: object
+          properties:
+            five: { type: integer }
+            four: { type: integer }
+            three: { type: integer }
+            two: { type: integer }
+            one: { type: integer }
+          required: [five, four, three, two, one]
+      required: [accountId, averageRating, totalReviews, reviewsThisMonth, responseRate, starBreakdown]
+
+    ReportsOverview:
+      type: object
+      properties:
+        accountId:
+          type: integer
+        revenueByMonth:
+          type: array
+          items:
+            type: object
+            properties:
+              month: { type: string }
+              revenue: { type: number }
+            required: [month, revenue]
+        leadSources:
+          type: array
+          items:
+            type: object
+            properties:
+              source: { type: string }
+              count: { type: integer }
+              percent: { type: number }
+            required: [source, count, percent]
+        aiPerformance:
+          type: object
+          properties:
+            totalHandled: { type: integer }
+            booked: { type: integer }
+            bookingRate: { type: number }
+            avgResponseSeconds: { type: number }
+          required: [totalHandled, booked, bookingRate, avgResponseSeconds]
+        topFlows:
+          type: array
+          items:
+            type: object
+            properties:
+              name: { type: string }
+              triggers: { type: integer }
+              conversions: { type: integer }
+            required: [name, triggers, conversions]
+      required: [accountId, revenueByMonth, leadSources, aiPerformance, topFlows]
+
+    SeasonalForecast:
+      type: object
+      properties:
+        accountId:
+          type: integer
+        currentSeason:
+          type: string
+        demandLevel:
+          type: string
+          enum: [low, normal, high, peak]
+        predictedPeakWeeks:
+          type: integer
+        recommendedActions:
+          type: array
+          items:
+            type: string
+        forecastByMonth:
+          type: array
+          items:
+            type: object
+            properties:
+              month: { type: string }
+              demandScore: { type: integer }
+              isCurrentMonth: { type: boolean }
+            required: [month, demandScore, isCurrentMonth]
+      required: [accountId, currentSeason, demandLevel, predictedPeakWeeks, recommendedActions, forecastByMonth]
+
+    Membership:
+      type: object
+      properties:
+        id:
+          type: integer
+        accountId:
+          type: integer
+        contactName:
+          type: string
+        packageName:
+          type: string
+        totalSessions:
+          type: integer
+        usedSessions:
+          type: integer
+        remainingSessions:
+          type: integer
+        expiryDate:
+          type: string
+          format: date
+        status:
+          type: string
+          enum: [active, expiring, expired]
+        autoRenewalEnabled:
+          type: boolean
+      required: [id, accountId, contactName, packageName, totalSessions, usedSessions, remainingSessions, expiryDate, status, autoRenewalEnabled]
+
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: "JWT access token. Get one from POST /api/auth/login. Example: Bearer eyJ..."
+
+security:
+  - bearerAuth: []
